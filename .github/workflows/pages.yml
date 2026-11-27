@@ -7,6 +7,7 @@ on:
       - "docs/index.html"
       - "docs/privacy.html"
       - "docs/code-signing.html"
+      - "docs/llms.txt"
       - "docs/robots.txt"
       - "docs/sitemap.xml"
       - "docs/.nojekyll"
@@ -37,7 +38,7 @@ jobs:
       - name: Stage public site assets
         run: |
           mkdir -p _site
-          for f in index.html privacy.html code-signing.html robots.txt sitemap.xml .nojekyll; do
+          for f in index.html privacy.html code-signing.html llms.txt robots.txt sitemap.xml .nojekyll; do
             if [ -f "docs/$f" ]; then cp "docs/$f" "_site/"; fi
           done
           for d in assets screenshots; do

@@ -60,7 +60,7 @@ Taskbar and Floating Widget
 - Docks neatly beside the Windows 11 system tray, adapting cleanly when tray icons expand or collapse.
 - Handles Start Menu, Search, Quick Settings, and fullscreen apps reliably without interfering with taskbar clicks.
 - Switch anytime between Compact 2-Line Stacked mode, 1-Line Horizontal Inline mode, or a draggable Floating Pill and Floating Glass Card with mini sparklines.
-- Renders sharp Windows 11 DirectWrite typography by default, with an optional Ultra RAM Optimization for Widget mode for ultra-low memory footprint.
+- Renders sharp, crystal-clear Windows 11 typography at < 3 MB RAM with 0% idle GPU by default, with an optional Ultra RAM Optimization mode (~1 MB RAM) for an ultra-low memory footprint.
 
 Real-Time Live Monitor
 - Inspect live download and upload throughput graphs across Last 60s, Last 5 Min, Last 15 Min, Last 1 Hour, or custom ranges from 1 to 180 minutes, including Full Screen view.
@@ -80,19 +80,19 @@ All settings, logs, and usage databases remain 100% locally on your Windows PC. 
 ```
 
 ### Product Features *(up to 20 items, max 200 chars each — paste one line per box, without manual bullets)*
-1. `Always-on Windows 11 taskbar speed widget with ~13 MB RAM and 0% idle GPU`
+1. `Always-on Windows 11 taskbar speed widget with < 3 MB RAM (~1 MB Ultra RAM) and 0% idle GPU`
 2. `On-demand Fluent 2 dashboard that frees 100% of dashboard memory when closed`
 3. `Floating compact pill and draggable glass card with live mini sparklines`
 4. `Live throughput graphs (60s, 5m, 15m, 1h, custom) with Full Screen mode`
 5. `100% local Wi-Fi data usage history (Day, Week, Month, Year drill-downs)`
-6. `Windows 30-day SRUM network usage viewer with CSV report export`
+6. `Windows 30-day network usage viewer with CSV report export`
 7. `Built-in speed test measuring download, upload, ping, and jitter`
 8. `22 vector arrow packs, 16 Dark & Light themes, Mica & Acrylic glass backdrops`
 9. `18 interface languages, flexible unit modes, and zero ads or telemetry`
 
 ### What's New *(leave blank on initial v1.0.0 submission; use below for future updates, max 1,500 chars)*
 ```text
-Initial v1.0.0 Windows 11 release featuring crisp DirectWrite taskbar rendering, optional Ultra RAM Optimization for Widget mode, Start/Search/Tray Z-order improvements, and improved Windows Tracker empty-network fallback.
+Initial v1.0.0 Windows 11 release featuring a featherlight < 3 MB RAM taskbar speed widget (0% idle GPU), optional Ultra RAM Optimization mode (~1 MB RAM), 18 built-in offline languages, 16 themes, Start/Search/Tray Z-order improvements, and improved Windows Tracker empty-network fallback.
 ```
 
 ### Search Terms *(7 keywords, max 40 chars each, <= 21 words total)*
@@ -111,8 +111,8 @@ Initial v1.0.0 Windows 11 release featuring crisp DirectWrite taskbar rendering,
 - **Architecture:** x64 (Windows 11)
 - **OS Minimum:** Windows 10 version 2004 (Build 19041) / Recommended: Windows 11 (22H2 or later)
 - **Store Tile Icon (`300x300` PNG):** `packaging/msix/Assets/StoreTile-300x300.png`
-- **Desktop Screenshots (`>= 1366x768` PNG, 1 required, 4–5 recommended):** Capture and upload from `docs/screenshots/`:
-  - `live_monitor.png`, `data_usage.png`, `taskbar_widget.png`, `appearance.png`, `speed_test.png`
+- **Desktop Screenshots (`>= 1366x768` PNG for Partner Center upload, derived from privacy-sanitized `docs/screenshots/`):**
+  - `live_monitor.webp`, `data_usage.webp`, `windows_tracker.webp`, `taskbar_widget.webp`, `floating_widget.webp`, `appearance.webp`, `themes.webp`, `speed_test.webp`, `ram_footprint.webp`
 
 ---
 

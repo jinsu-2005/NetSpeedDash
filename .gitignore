@@ -42,6 +42,8 @@ Desktop.ini
 .DS_Store
 
 # Ignore stray root/scratch screenshots while keeping curated showcase media
+ScreenShots/
+screenshots/
 /*.png
 /*.jpg
 /*.jpeg

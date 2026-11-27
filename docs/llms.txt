@@ -1,0 +1,45 @@
+# NetSpeedDash
+
+> Featherlight Windows 11 taskbar and floating network speed monitor with live bandwidth graphs, 100% local Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 built-in offline languages. Zero ads, zero accounts, zero telemetry.
+
+## Quick Facts
+
+- **Developer:** Jinsu J (@jinsu-2005)
+- **Current Version:** v1.0.0
+- **Platform:** Windows 11 (x64)
+- **Website:** https://jinsu-2005.github.io/NetSpeedDash/
+- **Repository:** https://github.com/jinsu-2005/NetSpeedDash
+- **License:** GNU General Public License v3.0 (source code) + Trademark & Brand Notice (`LICENSE-brand.txt`)
+- **Memory Footprint:** Under 3 MB RAM default (`< 3 MB RAM`), or `~1 MB RAM` in Ultra RAM mode
+- **Idle GPU Usage:** 0% idle GPU
+- **Offline Languages:** 18 built-in languages with zero internet translation requests
+- **Themes & Arrow Styles:** 16 Dark & Light designer themes (plus Custom Theme import/export and Mica/Acrylic/Solid backdrops) and 22 built-in arrow styles
+
+## Core Features
+
+1. **Taskbar & Floating Speed Widget:** Docks neatly beside the Windows 11 system tray, adapts automatically to Light and Dark taskbars, supports fullscreen and offline auto-hide, and switches anytime to a draggable floating pill, horizontal bar, or glass card with position locking and Ctrl-override click-through.
+2. **Real-Time Live Monitor:** Live Download and Upload curves (`60s`, `3m`, `5m`, `60m`, custom `1–180m`), hover inspection tooltips, Today total comparison, Full Screen mode, active Wi-Fi name and signal strength, link speed, local IP, and latency.
+3. **100% Local Data Usage Tracking:** Hourly, daily, weekly, monthly, and yearly Wi-Fi usage history (App Tracker), Windows 30-day usage history (Windows Tracker), optional per-app breakdown with Live Active Apps, and CSV export. All logs stay strictly offline on your PC.
+4. **Built-In Speed Test:** One-click download, upload, ping, and jitter test via Cloudflare Edge with live dial, waveform, and local test history.
+5. **18 Built-In Offline Languages:** English (`en`), Simplified Chinese (`zh-CN`), Russian (`ru-RU`), Spanish (`es-ES`), Portuguese Brazil (`pt-BR`), German (`de-DE`), Japanese (`ja-JP`), French (`fr-FR`), Polish (`pl-PL`), Korean (`ko-KR`), Turkish (`tr-TR`), Traditional Chinese (`zh-TW`), Italian (`it-IT`), Hungarian (`hu-HU`), Dutch (`nl-NL`), Tamil (`ta-IN`), Hindi (`hi-IN`), and Slovenian (`sl-SI`).
+
+## Downloads (Windows 11 x64 — v1.0.0)
+
+- **Windows Installer (.exe):** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.0.exe
+- **Portable Archive (.zip):** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Portable-1.0.0-x64.zip
+- **SHA-256 Checksums:** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/SHA256SUMS.txt
+- **All GitHub Releases:** https://github.com/jinsu-2005/NetSpeedDash/releases
+- **Microsoft Store:** Coming soon (MSIX submission in progress)
+
+## Privacy & Code Signing Policy
+
+- **Privacy Guarantee:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+- **Privacy Policy:** https://jinsu-2005.github.io/NetSpeedDash/privacy.html
+- **Code Signing:** Free code signing provided by SignPath.io, certificate by SignPath Foundation
+- **Maintainers:** Committers and reviewers: Jinsu J (@jinsu-2005); Approvers: Jinsu J (@jinsu-2005)
+- **Code Signing Policy:** https://jinsu-2005.github.io/NetSpeedDash/code-signing.html
+
+## Related Links
+
+- Complete Feature Guide: https://github.com/jinsu-2005/NetSpeedDash/blob/main/FEATURES.md
+- Sitemap: https://jinsu-2005.github.io/NetSpeedDash/sitemap.xml

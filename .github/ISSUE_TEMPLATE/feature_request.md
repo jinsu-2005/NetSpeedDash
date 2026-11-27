@@ -13,7 +13,7 @@ Describe what you'd like to accomplish or what feels missing today.
 How should this feature work in NetSpeedDash?
 
 ## Lightweight Architecture Fit
-Remember that NetSpeedDash keeps `--bar` around ~13 MB RAM with 0% idle GPU and 100% local/private storage. If your idea adds UI or background work, should it live in the on-demand Dashboard or remain opt-in?
+Remember that NetSpeedDash keeps the always-on widget under 3 MB RAM (~1 MB in Ultra RAM mode) with 0% idle GPU and 100% local/private storage. If your idea adds UI or background work, should it live in the on-demand Dashboard or remain opt-in?
 
 ## Mockups or References (Optional)
 Add any sketches, screenshots, or examples here.

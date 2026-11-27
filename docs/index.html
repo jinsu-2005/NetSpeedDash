@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NetSpeedDash — Windows 11 Taskbar Network Speed Monitor &amp; Local Data Usage Tracker</title>
-  <meta name="description" content="NetSpeedDash is a free, open-source Windows 11 taskbar and floating network speed monitor with live bandwidth charts, 100% local Wi-Fi and per-app data usage tracking, built-in speed test, and zero telemetry.">
-  <meta name="keywords" content="Windows 11 network speed monitor, taskbar internet speed widget, floating bandwidth monitor, Wi-Fi data usage tracker, per-app network usage Windows 11, NetSpeedDash, MSIX, open source">
-  <meta name="author" content="Jinsu J">
-  <meta name="robots" content="index, follow">
+  <title>NetSpeedDash — Free Windows 11 Network Speed Monitor &amp; Usage Tracker</title>
+  <meta name="description" content="Ultra-light Windows 11 taskbar and floating network speed monitor under 3 MB RAM with 0% idle GPU, live graphs, offline Wi-Fi and app usage tracking, built-in speed test, 16 themes, and 18 offline languages.">
+  <meta name="keywords" content="Windows 11 network speed monitor, taskbar speed meter, internet speed taskbar widget, data usage tracker Windows 11, NetSpeedDash, free network monitor, offline speed test">
+  <meta name="author" content="Jinsu J (@jinsu-2005)">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b101b">
   <link rel="canonical" href="https://jinsu-2005.github.io/NetSpeedDash/">
+
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
 
-  <!-- Open Graph -->
+  <!-- OpenGraph & Twitter Cards -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NetSpeedDash — Windows 11 Taskbar Speed Monitor &amp; Data Usage Tracker">
-  <meta property="og:description" content="Live upload and download speeds right in your Windows 11 taskbar or floating widget, plus 100% local Wi-Fi and per-app usage history, speed test, and 16 Fluent themes. Zero telemetry.">
-  <meta property="og:url" content="https://jinsu-2005.github.io/NetSpeedDash/">
-  <meta property="og:image" content="https://jinsu-2005.github.io/NetSpeedDash/assets/logo.png">
   <meta property="og:site_name" content="NetSpeedDash">
-
-  <!-- Twitter Card -->
+  <meta property="og:title" content="NetSpeedDash — Live Network Speeds on Your Windows 11 Taskbar">
+  <meta property="og:description" content="Under 3 MB RAM, 0% idle GPU, 100% offline Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 built-in languages. Free and open source.">
+  <meta property="og:url" content="https://jinsu-2005.github.io/NetSpeedDash/">
+  <meta property="og:image" content="https://jinsu-2005.github.io/NetSpeedDash/screenshots/live_monitor.webp">
+  <meta property="og:image:alt" content="NetSpeedDash dashboard showing real-time download and upload speed graphs on Windows 11">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="NetSpeedDash — Windows 11 Network Speed Monitor">
-  <meta name="twitter:description" content="Ultra-light Windows 11 taskbar speed widget, local Wi-Fi &amp; per-app data usage tracker, and built-in speed test. Free &amp; open source with zero telemetry.">
-  <meta name="twitter:image" content="https://jinsu-2005.github.io/NetSpeedDash/assets/logo.png">
+  <meta name="twitter:description" content="Under 3 MB RAM, 0% idle GPU, 18 offline languages, 16 themes, zero ads or telemetry.">
+  <meta name="twitter:image" content="https://jinsu-2005.github.io/NetSpeedDash/screenshots/live_monitor.webp">
 
-  <!-- Structured Data: SoftwareApplication + FAQPage -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,10 +38,23 @@
         "name": "NetSpeedDash",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows 11",
+        "processorRequirements": "x64",
         "softwareVersion": "1.0.0",
-        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "datePublished": "2026-11-27",
+        "memoryRequirements": "< 3 MB RAM default (~1 MB RAM in Ultra RAM mode), 0% idle GPU",
+        "description": "Free, open-source Windows 11 taskbar and floating network speed monitor with live bandwidth graphs, 100% offline Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 offline languages.",
         "url": "https://jinsu-2005.github.io/NetSpeedDash/",
-        "downloadUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest",
+        "downloadUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.0.exe",
+        "installUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "inLanguage": ["en", "zh-CN", "ru-RU", "es-ES", "pt-BR", "de-DE", "ja-JP", "fr-FR", "pl-PL", "ko-KR", "tr-TR", "zh-TW", "it-IT", "hu-HU", "nl-NL", "ta-IN", "hi-IN", "sl-SI"],
+        "screenshot": [
+          "https://jinsu-2005.github.io/NetSpeedDash/screenshots/live_monitor.webp",
+          "https://jinsu-2005.github.io/NetSpeedDash/screenshots/taskbar_widget.webp",
+          "https://jinsu-2005.github.io/NetSpeedDash/screenshots/data_usage.webp",
+          "https://jinsu-2005.github.io/NetSpeedDash/screenshots/speed_test.webp",
+          "https://jinsu-2005.github.io/NetSpeedDash/screenshots/themes.webp"
+        ],
         "author": {
           "@type": "Person",
           "name": "Jinsu J",
@@ -51,41 +65,48 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Free, open-source Windows 11 taskbar and floating network speed monitor with live graphs, local Wi-Fi and per-app data usage analytics, built-in speed test, and zero telemetry."
+        "featureList": [
+          "Always-on Windows 11 taskbar speed dock and draggable floating widget",
+          "Under 3 MB RAM default (~1 MB in Ultra RAM mode) and 0% idle GPU",
+          "100% local hourly to 30-day Wi-Fi and per-app data usage tracking with CSV export",
+          "Built-in download, upload, ping, and jitter speed test with local history",
+          "16 Dark and Light themes, 22 arrow icon styles, and 18 built-in offline languages",
+          "Zero ads, zero accounts, zero tracking"
+        ]
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Does NetSpeedDash collect telemetry or send my data to any server?",
+            "name": "How much memory does NetSpeedDash use?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. NetSpeedDash stores all preferences and network usage databases 100% locally on your Windows PC. It never transfers information to external servers unless you explicitly run a Speed Test or allow an update check in non-Store builds."
+              "text": "The always-on taskbar speed widget uses under 3 MB of RAM by default with 0% idle GPU, or around 1 MB of RAM in Ultra RAM mode. When you close the analytics dashboard, all dashboard memory is freed immediately."
             }
           },
           {
             "@type": "Question",
-            "name": "How much memory and GPU does the taskbar widget use?",
+            "name": "Does NetSpeedDash collect or upload any personal data?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The always-on taskbar widget runs in its own minimal process (netspeeddash-widget.exe) with ~13 MB RAM and 0% idle GPU usage, plus an optional Ultra RAM Optimization for Widget mode (~1 MB) and zero background dashboard memory once the dashboard window is closed."
+              "text": "No. Settings, bandwidth logs, and Wi-Fi usage history stay strictly offline on your PC. NetSpeedDash has zero ads and zero telemetry, connecting only when you start a Speed Test or check for updates."
             }
           },
           {
             "@type": "Question",
-            "name": "What is the difference between the Microsoft Store edition and the Direct GitHub edition?",
+            "name": "Which languages are supported?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Both share the same core widget and analytics experience. The Microsoft Store MSIX package provides effortless Store updates and Smart App Control trust, while the Direct GitHub Installer / Portable editions also support non-Store Windows 11 LTSC/enterprise PCs, built-in GitHub update checks, and optional auto-elevated per-app tracking."
+              "text": "All 18 languages are bundled offline: English, Simplified Chinese, Russian, Spanish, Portuguese (Brazil), German, Japanese, French, Polish, Korean, Turkish, Traditional Chinese, Italian, Hungarian, Dutch, Tamil, Hindi, and Slovenian."
             }
           },
           {
             "@type": "Question",
-            "name": "Is NetSpeedDash free and open source?",
+            "name": "How do I install NetSpeedDash on Windows 11?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. NetSpeedDash source code is licensed under GNU GPL-3.0, with a separate Trademark & Brand Notice for the NetSpeedDash name, logos, and official icons."
+              "text": "Download the direct Windows Installer (.exe) or Portable archive (.zip) from GitHub Releases today. Microsoft Store availability is coming soon."
             }
           }
         ]
@@ -106,423 +127,1334 @@
 
   <style>
     :root {
-      --bg: #f6f8fc;
-      --bg-glow-1: rgba(14, 165, 233, 0.14);
-      --bg-glow-2: rgba(99, 102, 241, 0.10);
-      --surface: rgba(255, 255, 255, 0.86);
-      --surface-strong: #ffffff;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3f9;
+      --surface-hover: #e5edf7;
       --border: rgba(15, 23, 42, 0.10);
-      --border-strong: rgba(14, 165, 233, 0.35);
-      --text: #0f172a;
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --ink: #0f172a;
       --muted: #475569;
-      --accent: #0284c7;
-      --accent-2: #4f46e5;
+      --accent: #0067c0;
+      --accent-hover: #0058a6;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(0, 103, 192, 0.10);
       --green: #059669;
-      --green-bg: rgba(5, 150, 105, 0.10);
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      --code-bg: #eef2f7;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --shadow: 0 12px 34px -16px rgba(15, 23, 42, 0.16);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --max-w: 1080px;
     }
+
     html[data-theme="dark"] {
-      --bg: #080d1a;
-      --bg-glow-1: rgba(56, 189, 248, 0.17);
-      --bg-glow-2: rgba(99, 102, 241, 0.14);
-      --surface: rgba(17, 24, 39, 0.72);
-      --surface-strong: rgba(23, 32, 54, 0.88);
-      --border: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(56, 189, 248, 0.38);
-      --text: #f8fafc;
+      --bg: #0b101b;
+      --surface: #131a29;
+      --surface-soft: #172033;
+      --surface-hover: #1d2840;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --ink: #f3f6fc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #818cf8;
+      --accent-hover: #5ac8fa;
+      --accent-ink: #06131f;
+      --accent-soft: rgba(56, 189, 248, 0.13);
       --green: #34d399;
-      --green-bg: rgba(52, 211, 153, 0.13);
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-      --code-bg: rgba(255, 255, 255, 0.07);
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --shadow: 0 22px 52px -22px rgba(0, 0, 0, 0.65);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
     body {
-      font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(900px 420px at 15% -6%, var(--bg-glow-1), transparent 65%),
-        radial-gradient(760px 380px at 88% 4%, var(--bg-glow-2), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
+      font-family: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    /* Header */
-    header {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 20px 0; border-bottom: 1px solid var(--border);
+    a {
+      color: inherit;
+      text-decoration: none;
     }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: min(var(--max-w), calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    /* Sticky Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-bar {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
     .brand {
-      display: flex; align-items: center; gap: 12px;
-      font-weight: 800; font-size: 1.12rem; color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .brand img { width: 32px; height: 32px; border-radius: 8px; }
-    .nav-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    nav { display: flex; gap: 20px; font-size: 0.93rem; flex-wrap: wrap; }
-    nav a { color: var(--muted); font-weight: 600; }
-    nav a:hover { color: var(--text); text-decoration: none; }
-    .theme-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 12px; font-size: 0.84rem; font-weight: 600;
-      cursor: pointer; font-family: inherit;
-    }
-    .theme-btn:hover { border-color: var(--border-strong); }
 
-    /* Hero */
-    .hero { text-align: center; padding: 64px 0 46px; }
-    .pill-tag {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: var(--surface); border: 1px solid var(--border-strong);
-      color: var(--accent); font-size: 0.84rem; font-weight: 700; margin-bottom: 20px;
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
     }
-    h1 {
-      font-size: clamp(2.05rem, 4.6vw, 3.25rem); font-weight: 800; letter-spacing: -0.025em;
-      line-height: 1.13; max-width: 820px; margin: 0 auto 18px;
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 500;
     }
-    .subtitle {
-      font-size: 1.1rem; color: var(--muted); max-width: 670px; margin: 0 auto 30px;
+
+    .nav-links a:hover {
+      color: var(--ink);
     }
-    .cta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    html[data-theme="dark"] .icon-moon { display: none; }
+    html[data-theme="light"] .icon-sun { display: none; }
+
+    /* Shared Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 13px 22px; border-radius: 11px; font-weight: 700; font-size: 0.95rem;
-      border: 1px solid transparent; transition: transform 0.14s ease, border-color 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
-    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+
+    .btn-sm {
+      font-size: 0.86rem;
+      padding: 8px 14px;
+    }
+
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      box-shadow: 0 8px 22px rgba(14, 165, 233, 0.28);
-    }
-    html[data-theme="dark"] .btn-primary { color: #06101e; }
-    .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
-    .btn-secondary:hover { border-color: var(--border-strong); }
-    .btn-sm { padding: 9px 15px; font-size: 0.88rem; border-radius: 9px; }
-
-    .meta-strip {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px 28px;
-      margin-top: 26px; color: var(--muted); font-size: 0.88rem;
-    }
-    .meta-strip span strong { color: var(--green); }
-
-    section { padding: 42px 0; }
-    .section-head { margin-bottom: 22px; }
-    h2 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.015em; margin-bottom: 6px; }
-    .section-sub { color: var(--muted); font-size: 0.96rem; }
-
-    /* Dual-Track Download Cards */
-    .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 24px; box-shadow: var(--shadow); backdrop-filter: blur(14px);
-    }
-    .track-card { display: flex; flex-direction: column; gap: 14px; }
-    .track-card.featured { border-color: var(--border-strong); background: var(--surface-strong); }
-    .track-badge {
-      display: inline-block; width: fit-content; font-size: 0.76rem; font-weight: 700;
-      padding: 4px 10px; border-radius: 999px; letter-spacing: 0.02em; text-transform: uppercase;
-      background: var(--green-bg); color: var(--green);
-    }
-    .track-badge.store { background: rgba(99, 102, 241, 0.14); color: var(--accent-2); }
-    .track-card h3 { font-size: 1.18rem; font-weight: 800; }
-    .track-card p { color: var(--muted); font-size: 0.93rem; }
-    .track-list { list-style: none; display: grid; gap: 7px; font-size: 0.9rem; color: var(--muted); }
-    .track-list li::before { content: "✓ "; color: var(--green); font-weight: 800; }
-    .track-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85em; padding: 2px 6px; border-radius: 6px; background: var(--code-bg);
+      background: var(--accent);
+      color: var(--accent-ink);
     }
 
-    /* Features Grid */
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-    .card h3 { font-size: 1.06rem; font-weight: 700; margin-bottom: 8px; }
-    .card p { font-size: 0.93rem; color: var(--muted); }
-
-    /* Screenshots Gallery */
-    .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
-    .shot-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      overflow: hidden; box-shadow: var(--shadow);
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
     }
-    .shot-frame {
-      position: relative; aspect-ratio: 16 / 10; background: var(--bg);
-      border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+
+    .win-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .win-badge svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.15rem, 4.8vw, 3.35rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      max-width: 16ch;
+      margin: 0 auto 14px;
+    }
+
+    .hero-sub {
+      font-size: clamp(1.02rem, 1.8vw, 1.18rem);
+      color: var(--muted);
+      max-width: 54ch;
+      margin: 0 auto 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hero-actions .btn {
+      padding: 12px 24px;
+      font-size: 0.98rem;
+    }
+
+    .hero-specs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 36px;
+    }
+
+    .hero-specs span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    /* Hero Preview Stage */
+    .hero-stage {
+      display: grid;
+      gap: 14px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .hero-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow);
+      cursor: zoom-in;
+      position: relative;
+      transition: border-color 0.16s ease;
+    }
+
+    .hero-frame:hover {
+      border-color: var(--border-strong);
+    }
+
+    .hero-frame img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    html[data-theme="dark"] .hero-img-light { display: none; }
+    html[data-theme="light"] .hero-img-dark { display: none; }
+
+    .taskbar-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .taskbar-strip-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: zoom-in;
+      border-radius: 8px;
+      overflow: hidden;
+      max-width: 100%;
+    }
+
+    .taskbar-strip-btn img {
+      width: min(100%, 460px);
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .strip-label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    /* Sections */
+    .section {
+      padding: 56px 0 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+      font-weight: 750;
+      letter-spacing: -0.024em;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 58ch;
+    }
+
+    /* Core Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .feature-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.48;
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      transition: border-color 0.16s ease;
+    }
+
+    .gallery-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .gallery-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border: 0;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: zoom-in;
       overflow: hidden;
     }
-    .shot-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .shot-placeholder {
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      gap: 8px; padding: 20px; text-align: center; color: var(--muted); font-size: 0.86rem;
-    }
-    .shot-frame.is-placeholder .shot-placeholder { display: flex; }
-    .shot-frame.is-placeholder img { display: none; }
-    .shot-cap { padding: 14px 16px; }
-    .shot-cap strong { display: block; font-size: 0.95rem; margin-bottom: 2px; }
-    .shot-cap span { font-size: 0.85rem; color: var(--muted); }
 
-    /* Policy & FAQ */
-    .policy-card {
-      background: var(--surface-strong); border: 1px solid var(--border-strong);
-      border-radius: 16px; padding: 24px 26px; box-shadow: var(--shadow);
+    .gallery-trigger img {
+      width: 100%;
+      height: auto;
+      border-radius: 7px;
+      transition: opacity 0.25s ease;
     }
-    .policy-quote {
-      border-left: 3px solid var(--green); padding-left: 14px; margin: 12px 0;
-      font-weight: 600; color: var(--text); font-size: 0.96rem;
-    }
-    .policy-meta { display: grid; gap: 6px; margin-top: 12px; font-size: 0.92rem; color: var(--muted); }
 
-    .faq { display: grid; gap: 12px; }
-    .faq details {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 16px 20px;
+    .gallery-trigger img.fade-pending {
+      opacity: 0;
     }
-    .faq summary { font-weight: 700; cursor: pointer; font-size: 0.98rem; }
-    .faq p { margin-top: 10px; color: var(--muted); font-size: 0.93rem; }
 
-    footer {
-      border-top: 1px solid var(--border); padding: 30px 0 42px; margin-top: 24px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-      color: var(--muted); font-size: 0.88rem;
+    .gallery-trigger img.is-loaded {
+      opacity: 1;
     }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+    .widget-stage {
+      min-height: 220px;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 12%, var(--surface-soft)), var(--surface-soft));
+    }
+
+    .widget-stage img.native-card {
+      width: min(100%, 272px);
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .gallery-card figcaption {
+      padding: 0 4px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .gallery-card figcaption strong {
+      font-size: 0.93rem;
+      font-weight: 650;
+    }
+
+    .gallery-card figcaption span {
+      font-size: 0.83rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Download Section */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .dl-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+    }
+
+    .dl-card-primary {
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    }
+
+    .dl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .dl-top h3 {
+      font-size: 1.15rem;
+      font-weight: 750;
+      margin-bottom: 4px;
+    }
+
+    .dl-top p {
+      color: var(--muted);
+      font-size: 0.91rem;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 650;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-ready {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .pill-soon {
+      background: var(--surface-soft);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .dl-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dl-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .dl-meta a {
+      color: var(--accent);
+      font-weight: 550;
+    }
+
+    .dl-meta a:hover {
+      text-decoration: underline;
+    }
+
+    .store-badge-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      width: fit-content;
+      color: var(--ink);
+    }
+
+    .store-badge-text {
+      display: grid;
+      line-height: 1.2;
+    }
+
+    .store-badge-text small {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .store-badge-text span {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+    }
+
+    .faq-item summary {
+      font-weight: 650;
+      font-size: 0.96rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-item p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.91rem;
+      line-height: 1.55;
+    }
+
+    /* Code Signing Policy (SignPath Compliance) */
+    .signing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .signing-card h2 {
+      font-size: 1.12rem;
+      font-weight: 750;
+    }
+
+    .signing-highlight {
+      border-left: 3px solid var(--green);
+      padding-left: 12px;
+      font-weight: 650;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .signing-details {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+    }
+
+    .signing-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .signing-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    /* Zero-Dependency Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 10, 18, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: min(1180px, 100%);
+      max-height: 92vh;
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+      position: relative;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: calc(92vh - 70px);
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72);
+      background: #0b101b;
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+    }
+
+    .lightbox-controls {
+      display: inline-flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lb-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-links {
+        display: none;
+      }
+      .gallery-grid,
+      .download-grid,
+      .features-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero {
+        padding-top: 38px;
+      }
+      .gallery-card figcaption {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+      .gallery-card figcaption span {
+        text-align: left;
+      }
+      .widget-stage {
+        min-height: 150px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, .gallery-trigger img { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Main navigation">
       <a class="brand" href="./">
-        <img src="assets/logo.svg" alt="NetSpeedDash logo">
+        <img src="assets/logo.png" alt="NetSpeedDash icon" width="26" height="26">
         <span>NetSpeedDash</span>
       </a>
-      <div class="nav-wrap">
-        <nav aria-label="Primary">
-          <a href="#download">Download</a>
-          <a href="#screenshots">Screenshots</a>
-          <a href="#features">Features</a>
-          <a href="#code-signing-policy">Code Signing Policy</a>
-          <a href="privacy.html">Privacy</a>
-          <a href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">GitHub</a>
-        </nav>
-        <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme">Theme</button>
-      </div>
-    </header>
 
-    <main>
-      <section class="hero">
-        <div class="pill-tag">v1.0.0 for Windows 11 (x64) &bull; Free &amp; Open Source (GPL-3.0)</div>
-        <h1>Live Network Speed &amp; Local Data Usage Right in Your Windows 11 Taskbar</h1>
-        <p class="subtitle">
-          NetSpeedDash places a crisp, customizable upload and download meter right beside your system tray or floating on screen &mdash; paired with a full Fluent 2 analytics dashboard that exits completely when closed.
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#download">Download</a>
+        <a href="#code-signing">Signing</a>
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle Light or Dark theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="#download">Download</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="container hero">
+      <div class="win-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/>
+        </svg>
+        <span>Windows 11 &middot; v1.0.0 &middot; Free &amp; Open Source</span>
+      </div>
+
+      <h1>Live speeds on your taskbar.</h1>
+
+      <p class="hero-sub">
+        Under 3 MB of RAM, 0% idle GPU, and 100% private Wi-Fi and app usage tracking.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#download">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download for Windows 11</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.56 2.56 0 0 0 3.5 1 2.56 2.56 0 0 1 .76-1.6c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.31 4.31 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.31 4.31 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.49 5.93a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5z"/>
+          </svg>
+          <span>Source on GitHub</span>
+        </a>
+      </div>
+
+      <div class="hero-specs">
+        <span><i class="dot-green" aria-hidden="true"></i>&lt; 3 MB RAM (~1 MB Ultra RAM mode)</span>
+        <span>0% idle GPU</span>
+        <span>18 offline languages</span>
+        <span>Zero ads or tracking</span>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-frame js-lightbox-item" role="button" tabindex="0" data-lightbox-src="screenshots/live_monitor.webp" data-lightbox-alt="NetSpeedDash Live Monitor showing real-time download and upload speed graphs" aria-label="Zoom Live Monitor screenshot">
+          <img class="hero-img-dark" src="screenshots/live_monitor.webp" alt="NetSpeedDash Dark Live Monitor showing live download and upload bandwidth graphs" width="1280" height="845" decoding="async" fetchpriority="high">
+          <img class="hero-img-light" src="screenshots/live_monitor_light.webp" alt="NetSpeedDash Light Live Monitor showing live download and upload bandwidth graphs" width="1280" height="845" decoding="async">
+        </div>
+
+        <div class="taskbar-strip">
+          <span class="strip-label">Taskbar dock preview:</span>
+          <button class="taskbar-strip-btn hero-img-dark js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_widget.webp" data-lightbox-alt="Dark Windows 11 taskbar docked speed widget with speed-reactive glow" aria-label="Zoom Dark taskbar speed widget screenshot">
+            <img src="screenshots/taskbar_widget.webp" alt="Dark Windows 11 taskbar speed widget beside system tray" width="500" height="57" decoding="async">
+          </button>
+          <button class="taskbar-strip-btn hero-img-light js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_light.webp" data-lightbox-alt="Light Windows 11 taskbar docked speed widget" aria-label="Zoom Light taskbar speed widget screenshot">
+            <img src="screenshots/taskbar_light.webp" alt="Light Windows 11 taskbar speed widget beside system tray" width="485" height="57" decoding="async">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section class="container section" id="features">
+      <div class="section-head">
+        <h2>Everything you need. Zero bloat.</h2>
+        <p>Built exclusively for Windows 11 with instant speed readouts all day and full analytics on demand.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <h3>Taskbar &amp; floating meter</h3>
+          <p>Docks cleanly beside your clock or floats anywhere as a glass card with auto-hide in fullscreen.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </div>
+          <h3>Ultra-light footprint</h3>
+          <p>Uses under 3 MB of RAM by default, ~1 MB in Ultra RAM mode, and 0% idle GPU.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h3>Wi-Fi &amp; app data usage</h3>
+          <p>Track hourly, daily, monthly, and 30-day Wi-Fi and per-app traffic with instant CSV export.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path>
+              <path d="M19.4 15a8 8 0 1 0-14.8 0"></path>
+            </svg>
+          </div>
+          <h3>Built-in speed test</h3>
+          <p>Run download, upload, ping, and jitter tests anytime right inside the app with saved history.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <h3>16 themes &amp; 18 languages</h3>
+          <p>Personalize colors, 22 arrow styles, custom icons, and switch among 18 offline languages instantly.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3>100% private &amp; offline</h3>
+          <p>Zero ads, zero user accounts, and zero background tracking. Everything stays on your computer.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Screenshots Gallery -->
+    <section class="container section" id="screenshots">
+      <div class="section-head">
+        <h2>Inside NetSpeedDash</h2>
+        <p>Click any image to inspect full resolution.</p>
+      </div>
+
+      <div class="gallery-grid">
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/ram_footprint.webp" data-lightbox-alt="Windows 11 Task Manager confirming NetSpeedDash Widget runs at 2.7 MB RAM, 0% CPU, and 0% GPU" aria-label="Zoom Task Manager footprint proof">
+            <img src="screenshots/ram_footprint.webp" alt="Windows 11 Task Manager showing NetSpeedDash Widget at 2.7 MB RAM, 0% CPU, and 0% idle GPU" width="1200" height="638" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Verified memory footprint</strong>
+            <span>&lt; 3 MB RAM &middot; 0% idle GPU</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger widget-stage js-lightbox-item" type="button" data-lightbox-src="screenshots/floating_widget.webp" data-lightbox-alt="Floating Glass Card widget showing live upload, download, and mini trend sparkline" aria-label="Zoom Floating Glass Card screenshot">
+            <img class="native-card" src="screenshots/floating_widget.webp" alt="Floating Glass Card speed widget with mini sparkline over desktop" width="258" height="108" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Floating glass card</strong>
+            <span>Click-through &amp; snap</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/data_usage.webp" data-lightbox-alt="App Tracker showing hourly traffic bars, Wi-Fi usage, and per-app breakdown" aria-label="Zoom App Tracker screenshot">
+            <img src="screenshots/data_usage.webp" alt="NetSpeedDash App Tracker showing hourly stacked bars and per-app breakdown" width="1280" height="844" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>App Tracker</strong>
+            <span>Hourly &amp; per-app usage</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/windows_tracker.webp" data-lightbox-alt="Windows 30-day Wi-Fi history in Light theme" aria-label="Zoom Windows Tracker screenshot">
+            <img src="screenshots/windows_tracker.webp" alt="NetSpeedDash Windows Tracker showing 30-day Wi-Fi network breakdown in Light mode" width="1280" height="845" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Windows Tracker (30 Days)</strong>
+            <span>Per-Wi-Fi CSV export</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/speed_test.webp" data-lightbox-alt="Built-in speed test showing download, upload, ping, jitter, and saved test history" aria-label="Zoom Speed Test screenshot">
+            <img src="screenshots/speed_test.webp" alt="NetSpeedDash built-in Speed Test with live dial, waveform, and recent tests" width="1280" height="845" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Built-in speed test</strong>
+            <span>Ping, jitter &amp; history</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/appearance.webp" data-lightbox-alt="Widget Appearance customization with arrow packs, fonts, and color pickers" aria-label="Zoom Appearance settings screenshot">
+            <img src="screenshots/appearance.webp" alt="NetSpeedDash Appearance tab showing 22 arrow packs and font customization" width="1280" height="845" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Appearance studio</strong>
+            <span>22 arrow styles &amp; fonts</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/themes.webp" data-lightbox-alt="16 Dark and Light color themes with Mica and Acrylic backdrop options" aria-label="Zoom Themes gallery screenshot">
+            <img src="screenshots/themes.webp" alt="NetSpeedDash Themes page showing 16 Dark and Light color themes" width="1280" height="845" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>16 Dark &amp; Light themes</strong>
+            <span>Custom theme export</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/live_monitor_light.webp" data-lightbox-alt="NetSpeedDash Live Monitor in Fluent Paper light theme" aria-label="Zoom Light Live Monitor screenshot">
+            <img src="screenshots/live_monitor_light.webp" alt="NetSpeedDash Fluent Light Live Monitor dashboard" width="1280" height="845" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>Fluent Light theme</strong>
+            <span>Auto Light/Dark taskbar</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Dual-Track Downloads -->
+    <section class="container section" id="download">
+      <div class="section-head">
+        <h2>Download NetSpeedDash</h2>
+        <p>Free for Windows 11 (64-bit). Pick an installer, portable archive, or upcoming Store release.</p>
+      </div>
+
+      <div class="download-grid">
+        <article class="dl-card dl-card-primary">
+          <div>
+            <div class="dl-top">
+              <div>
+                <h3>Direct Windows Release</h3>
+                <p>Recommended for all Windows 11, LTSC, and portable setups.</p>
+              </div>
+              <span class="status-pill pill-ready">v1.0.0 Ready</span>
+            </div>
+          </div>
+
+          <div class="dl-buttons">
+            <a class="btn btn-primary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.0.exe">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Installer (.exe)</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Portable-1.0.0-x64.zip">
+              <span>Portable (.zip)</span>
+            </a>
+          </div>
+
+          <div class="dl-meta">
+            <span>Windows 11 x64</span>
+            <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+            <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+          </div>
+        </article>
+
+        <article class="dl-card">
+          <div>
+            <div class="dl-top">
+              <div>
+                <h3>Microsoft Store</h3>
+                <p>Automatic Store updates with one-click install for everyday PCs.</p>
+              </div>
+              <span class="status-pill pill-soon">Coming soon</span>
+            </div>
+          </div>
+
+          <div class="store-badge-box" aria-label="Microsoft Store badge coming soon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13zm5-3h8V4H8V2.5zM7 9v4h4V9H7zm6 0v4h4V9h-4zm-6 5.5v4h4v-4H7zm6 0v4h4v-4h-4z"/>
+            </svg>
+            <div class="store-badge-text">
+              <small>Coming soon to</small>
+              <span>Microsoft Store</span>
+            </div>
+          </div>
+
+          <div class="dl-meta">
+            <span>Store submission in review</span>
+            <a href="https://github.com/jinsu-2005/NetSpeedDash/releases" target="_blank" rel="noopener">Follow release updates</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="container section" id="faq">
+      <div class="section-head">
+        <h2>Common questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How much memory does NetSpeedDash use?</summary>
+          <p>The always-on taskbar speed widget uses under 3 MB of RAM by default with 0% idle GPU, or around 1 MB in Ultra RAM mode. Closing the analytics window frees 100% of dashboard memory right away.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Does NetSpeedDash collect or send any personal data?</summary>
+          <p>No. Settings, speed test logs, and Wi-Fi usage history remain strictly offline on your PC. NetSpeedDash has zero ads and zero telemetry, connecting only when you start a Speed Test or check for updates.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Which languages are supported?</summary>
+          <p>All 18 languages ship built-in offline: English, Simplified Chinese, Russian, Spanish, Portuguese (Brazil), German, Japanese, French, Polish, Korean, Turkish, Traditional Chinese, Italian, Hungarian, Dutch, Tamil, Hindi, and Slovenian.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Is NetSpeedDash free and open source?</summary>
+          <p>Yes. NetSpeedDash is completely free open-source software released under GPL-3.0 with a separate Brand Notice.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Code Signing Policy -->
+    <section class="container section" id="code-signing">
+      <article class="signing-card">
+        <h2>Code signing policy</h2>
+        <p class="signing-highlight">
+          Free code signing provided by SignPath.io, certificate by SignPath Foundation
         </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#download">Download v1.0.0</a>
-          <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
-          <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">View Source</a>
+        <div class="signing-details">
+          <p><strong>Committers and reviewers:</strong> Jinsu J (<a href="https://github.com/jinsu-2005" target="_blank" rel="noopener">@jinsu-2005</a>) &middot; <strong>Approvers:</strong> Jinsu J (<a href="https://github.com/jinsu-2005" target="_blank" rel="noopener">@jinsu-2005</a>)</p>
+          <p><strong>Privacy guarantee:</strong> This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.</p>
         </div>
-        <div class="meta-strip">
-          <span><strong>~13 MB RAM</strong> always-on widget</span>
-          <span><strong>0% idle GPU</strong> usage</span>
-          <span><strong>100% local</strong> SQLite storage</span>
-          <span><strong>Zero</strong> telemetry or ads</span>
+        <div class="signing-links">
+          <a href="code-signing.html">Full Code Signing Policy</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="https://github.com/jinsu-2005/NetSpeedDash/blob/main/FEATURES.md" target="_blank" rel="noopener">Complete Features Guide</a>
         </div>
-      </section>
+      </article>
+    </section>
+  </main>
 
-      <section id="download">
-        <div class="section-head">
-          <h2>Dual-Track Windows 11 Downloads</h2>
-          <p class="section-sub">Choose Microsoft Store for automatic Store updates, or Direct Installer / Portable ZIP for LTSC, debloated, and power-user PCs.</p>
-        </div>
-        <div class="tracks">
-          <article class="card track-card">
-            <span class="track-badge store">Track 1 &bull; Microsoft Store</span>
-            <h3>Microsoft Store Edition (MSIX)</h3>
-            <p>Best for everyday Windows 11 home and laptop users who prefer native Store delivery and automatic updates.</p>
-            <ul class="track-list">
-              <li>Automatic signing &amp; silent Store updates</li>
-              <li>Zero external update checks inside app</li>
-              <li>Native Start Menu startup task control</li>
-            </ul>
-            <div class="track-actions">
-              <span class="btn btn-secondary btn-sm" title="Partner Center MSIX submission link placeholder">Microsoft Store Listing Coming Soon</span>
-            </div>
-          </article>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="./">
+        <img src="assets/logo.png" alt="NetSpeedDash icon" width="22" height="22">
+        <span>NetSpeedDash &middot; Copyright &copy; 2026 Jinsu J</span>
+      </a>
 
-          <article class="card track-card featured">
-            <span class="track-badge">Track 2 &bull; Power Users &amp; Non-Store PCs</span>
-            <h3>Direct Installer &amp; Portable ZIP (v1.0.0)</h3>
-            <p>Built cleanly from source on GitHub-hosted Windows runners for Windows 11 LTSC, enterprise, and direct freeware downloads.</p>
-            <ul class="track-list">
-              <li>Inno Setup installer (<code>NetSpeedDash-Setup-1.0.0.exe</code>) &amp; Portable ZIP</li>
-              <li>Optional one-time elevated per-app tracking task</li>
-              <li>2-pass Authenticode signing pipeline via SignPath Foundation</li>
-            </ul>
-            <div class="track-actions">
-              <a class="btn btn-primary btn-sm" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest" target="_blank" rel="noopener">Download Setup (.exe)</a>
-              <a class="btn btn-secondary btn-sm" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest" target="_blank" rel="noopener">Portable (.zip) &amp; SHA-256</a>
-            </div>
-            <p style="font-size: 0.83rem;">WinGet (pending v1.0.0 manifest): <code>winget install JinsuJ.NetSpeedDash</code></p>
-          </article>
-        </div>
-      </section>
-
-      <section id="screenshots">
-        <div class="section-head">
-          <h2>Interface Preview</h2>
-          <p class="section-sub">Clean Windows 11 Fluent 2 design across the docked taskbar widget, glass menus, dark/light themes, and analytics dashboard.</p>
-        </div>
-        <div class="shots-grid">
-          <figure class="shot-card">
-            <div class="shot-frame">
-              <img src="screenshots/taskbar_widget.png" alt="NetSpeedDash taskbar docked widget and right-click glass menu" onerror="this.parentElement.classList.add('is-placeholder')">
-              <div class="shot-placeholder"><strong>Taskbar Widget &amp; Glass Menu</strong><span>Add <code>docs/screenshots/taskbar_widget.png</code></span></div>
-            </div>
-            <figcaption class="shot-cap">
-              <strong>Taskbar &amp; Floating Widget</strong>
-              <span>Crisp DirectWrite typography docked neatly beside the system tray.</span>
-            </figcaption>
-          </figure>
-          <figure class="shot-card">
-            <div class="shot-frame">
-              <img src="screenshots/live_monitor.png" alt="NetSpeedDash Live Monitor real-time speed graph" onerror="this.parentElement.classList.add('is-placeholder')">
-              <div class="shot-placeholder"><strong>Live Monitor Dashboard</strong><span>Add <code>docs/screenshots/live_monitor.png</code></span></div>
-            </div>
-            <figcaption class="shot-cap">
-              <strong>Live Monitor</strong>
-              <span>Smooth real-time throughput graphs, today totals, and Wi-Fi link stats.</span>
-            </figcaption>
-          </figure>
-          <figure class="shot-card">
-            <div class="shot-frame">
-              <img src="screenshots/data_usage.png" alt="NetSpeedDash Data Usage analytics per Wi-Fi network and app" onerror="this.parentElement.classList.add('is-placeholder')">
-              <div class="shot-placeholder"><strong>Data Usage Analytics</strong><span>Add <code>docs/screenshots/data_usage.png</code></span></div>
-            </div>
-            <figcaption class="shot-cap">
-              <strong>Wi-Fi &amp; Per-App Usage</strong>
-              <span>Year/Month/Week/Day drill-downs, Windows 30-day history, and CSV export.</span>
-            </figcaption>
-          </figure>
-          <figure class="shot-card">
-            <div class="shot-frame">
-              <img src="screenshots/appearance.png" alt="NetSpeedDash Appearance customizer and themes" onerror="this.parentElement.classList.add('is-placeholder')">
-              <div class="shot-placeholder"><strong>Appearance &amp; Theme Studio</strong><span>Add <code>docs/screenshots/appearance.png</code></span></div>
-            </div>
-            <figcaption class="shot-cap">
-              <strong>Appearance &amp; Themes</strong>
-              <span>16 presets, Mica/Acrylic backdrops, 22 arrow packs, and 18 languages.</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="features">
-        <div class="section-head">
-          <h2>Designed for Speed, Clarity &amp; Privacy</h2>
-          <p class="section-sub">Separate ultra-lean always-on widget binary (`netspeeddash-widget.exe`) paired with an on-demand dashboard (`netspeeddash.exe`).</p>
-        </div>
-        <div class="grid">
-          <article class="card">
-            <h3>Native Windows 11 Widget</h3>
-            <p>Docks automatically next to your tray icons, stays visible cleanly over Start/Search/Tray clicks, hides in fullscreen apps, or floats as a draggable glass card.</p>
-          </article>
-          <article class="card">
-            <h3>0% Idle Background Bloat</h3>
-            <p>Closing the dashboard exits its UI process completely, leaving only the lightweight widget (~13 MB RAM default, or ~1 MB in Ultra RAM Optimization for Widget mode).</p>
-          </article>
-          <article class="card">
-            <h3>Wi-Fi &amp; Per-App Analytics</h3>
-            <p>Track hourly, daily, weekly, monthly, and yearly history per Wi-Fi network alongside Windows' 30-day usage store and optional per-app live breakdown.</p>
-          </article>
-          <article class="card">
-            <h3>Built-In Speed Test</h3>
-            <p>Run download, upload, ping, and jitter measurements on demand via Cloudflare Edge and keep historical results locally.</p>
-          </article>
-          <article class="card">
-            <h3>Customizable to Your Desktop</h3>
-            <p>Switch effortlessly between 16 dark &amp; light themes, 22 vector arrow packs, Mbps/MB/s unit modes, and 18 interface languages.</p>
-          </article>
-          <article class="card">
-            <h3>100% Local Data</h3>
-            <p>No accounts, no cloud sync, no ads, and no telemetry. All SQLite databases stay inside your PC's data folder and can be exported anytime.</p>
-          </article>
-        </div>
-      </section>
-
-      <section id="code-signing-policy">
-        <div class="section-head">
-          <h2>Code signing policy</h2>
-          <p class="section-sub">Transparency, build provenance, and signature verification for direct Windows releases.</p>
-        </div>
-        <div class="policy-card">
-          <p class="policy-quote">Free code signing provided by SignPath.io, certificate by SignPath Foundation</p>
-          <div class="policy-meta">
-            <div><strong>Committers and reviewers:</strong> <a href="https://github.com/jinsu-2005" target="_blank" rel="noopener">Jinsu J (@jinsu-2005)</a></div>
-            <div><strong>Approvers:</strong> <a href="https://github.com/jinsu-2005" target="_blank" rel="noopener">Jinsu J (@jinsu-2005)</a></div>
-            <div><strong>Privacy guarantee:</strong> This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.</div>
-          </div>
-          <div class="track-actions" style="margin-top: 16px;">
-            <a class="btn btn-secondary btn-sm" href="code-signing.html">Full Code Signing Policy &amp; Verification Commands</a>
-            <a class="btn btn-secondary btn-sm" href="privacy.html">Privacy Policy</a>
-          </div>
-        </div>
-      </section>
-
-      <section id="faq">
-        <div class="section-head">
-          <h2>Frequently Asked Questions</h2>
-        </div>
-        <div class="faq">
-          <details>
-            <summary>Why are there both Microsoft Store and GitHub Installer builds?</summary>
-            <p>Microsoft Store handles automatic signing and silent updates for standard Windows 11 PCs, while the direct GitHub Installer and Portable ZIP serve LTSC/non-Store users, WinGet, and power users who want automated one-click elevated per-app tracking.</p>
-          </details>
-          <details>
-            <summary>How is user data stored and protected?</summary>
-            <p>Everything lives in local SQLite databases and `config.toml` inside your data folder. Network requests only occur when you run a Speed Test or when non-Store builds check GitHub Releases for a newer version.</p>
-          </details>
-          <details>
-            <summary>How do I verify an installer downloaded outside Microsoft Store?</summary>
-            <p>Compare the SHA-256 hash against `SHA256SUMS.txt` from the GitHub Release and inspect Authenticode signature status in PowerShell as documented on our <a href="code-signing.html">Code signing policy</a> page.</p>
-          </details>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <span>&copy; 2026 Jinsu J &bull; NetSpeedDash is licensed under GNU GPL-3.0 + Brand Notice</span>
       <div class="footer-links">
+        <a href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/jinsu-2005/NetSpeedDash/blob/main/FEATURES.md" target="_blank" rel="noopener">Features</a>
         <a href="privacy.html">Privacy Policy</a>
-        <a href="code-signing.html">Code Signing Policy</a>
-        <a href="https://github.com/jinsu-2005/NetSpeedDash/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/jinsu-2005/NetSpeedDash/issues" target="_blank" rel="noopener">Support</a>
+        <a href="code-signing.html">Code Signing</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="https://github.com/jinsu-2005/NetSpeedDash/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>
       </div>
-    </footer>
+    </div>
+  </footer>
+
+  <!-- Lightweight Click-to-Zoom Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightboxImg" src="screenshots/live_monitor.webp" alt="">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption"></span>
+        <div class="lightbox-controls">
+          <button class="lb-btn" id="lbPrev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
+          <button class="lb-btn" id="lbNext" type="button" aria-label="Next screenshot">&rsaquo;</button>
+          <button class="lb-btn" id="lbClose" type="button" aria-label="Close preview">Close</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
-      var btn = document.getElementById("themeToggle");
-      function syncLabel() {
-        var cur = document.documentElement.getAttribute("data-theme") || "dark";
-        btn.textContent = cur === "dark" ? "Light Mode" : "Dark Mode";
+      var root = document.documentElement;
+      var toggle = document.getElementById("themeToggle");
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("nsd-theme", next); } catch (e) {}
+        });
       }
-      syncLabel();
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", cur);
-        try { localStorage.setItem("nsd-theme", cur); } catch (e) {}
-        syncLabel();
+
+      // Smooth fade-in only for images still loading after DOM init
+      var imgs = document.querySelectorAll('.gallery-trigger img');
+      for (var i = 0; i < imgs.length; i++) {
+        (function (img) {
+          if (!img.complete) {
+            img.classList.add('fade-pending');
+            img.addEventListener('load', function () {
+              img.classList.remove('fade-pending');
+              img.classList.add('is-loaded');
+            }, { once: true });
+            img.addEventListener('error', function () {
+              img.classList.remove('fade-pending');
+            }, { once: true });
+          }
+        })(imgs[i]);
+      }
+
+      // Lightbox logic
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightboxImg");
+      var lbCap = document.getElementById("lightboxCaption");
+      var items = Array.prototype.slice.call(document.querySelectorAll(".js-lightbox-item"));
+      var activeIndex = 0;
+
+      function visibleItems() {
+        return items.filter(function (el) {
+          return el.offsetParent !== null;
+        });
+      }
+
+      function showAt(idx) {
+        var list = visibleItems();
+        if (!list.length) return;
+        activeIndex = (idx + list.length) % list.length;
+        var el = list[activeIndex];
+        var src = el.getAttribute("data-lightbox-src");
+        var alt = el.getAttribute("data-lightbox-alt") || "";
+        if (root.getAttribute("data-theme") === "light" && src === "screenshots/live_monitor.webp") {
+          src = "screenshots/live_monitor_light.webp";
+        }
+        lbImg.src = src;
+        lbImg.alt = alt;
+        lbCap.textContent = alt;
+      }
+
+      function openLightbox(trigger) {
+        var list = visibleItems();
+        var idx = list.indexOf(trigger);
+        showAt(idx >= 0 ? idx : 0);
+        lb.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeLightbox() {
+        lb.classList.remove("is-open");
+        document.body.style.overflow = "";
+      }
+
+      items.forEach(function (el) {
+        el.addEventListener("click", function () { openLightbox(el); });
+        if (el.tagName !== "BUTTON") {
+          el.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox(el);
+            }
+          });
+        }
+      });
+
+      document.getElementById("lbClose").addEventListener("click", closeLightbox);
+      document.getElementById("lbPrev").addEventListener("click", function () { showAt(activeIndex - 1); });
+      document.getElementById("lbNext").addEventListener("click", function () { showAt(activeIndex + 1); });
+
+      lb.addEventListener("click", function (e) {
+        if (e.target === lb) closeLightbox();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (!lb.classList.contains("is-open")) return;
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") showAt(activeIndex - 1);
+        if (e.key === "ArrowRight") showAt(activeIndex + 1);
       });
     })();
   </script>

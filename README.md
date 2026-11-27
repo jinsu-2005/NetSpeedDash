@@ -1,86 +1,197 @@
 <div align="center">
-  <img src="docs/assets/logo.svg" alt="NetSpeedDash Logo" width="76" height="76">
-  <h1>NetSpeedDash</h1>
-  <p><strong>Ultra-light Windows 11 taskbar &amp; floating network speed monitor with 100% local Wi-Fi and per-app data usage analytics.</strong></p>
 
-  <p>
-    <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-38bdf8?style=flat-square" alt="Release v1.0.0"></a>
-    <img src="https://img.shields.io/badge/platform-Windows%2011%20x64-0078d4?style=flat-square" alt="Windows 11 x64">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0%20%2B%20Brand%20Notice-34d399?style=flat-square" alt="GPL-3.0 + Brand Notice"></a>
-    <a href="https://jinsu-2005.github.io/NetSpeedDash/"><img src="https://img.shields.io/badge/website-GitHub%20Pages-6366f1?style=flat-square" alt="Website"></a>
-    <a href="CODE_SIGNING_POLICY.md"><img src="https://img.shields.io/badge/signing-SignPath%20Foundation-10b981?style=flat-square" alt="Code Signing Policy"></a>
-  </p>
+<a href="https://jinsu-2005.github.io/NetSpeedDash/">
+  <img src="docs/assets/readme-hero.svg" alt="NetSpeedDash — Windows 11 Network Speed Monitor &amp; Development Stack" width="100%">
+</a>
 
-  <p>
-    <a href="https://jinsu-2005.github.io/NetSpeedDash/">Website</a> &bull;
-    <a href="#download">Download</a> &bull;
-    <a href="#screenshots">Screenshots</a> &bull;
-    <a href="#highlights">Features</a> &bull;
-    <a href="#code-signing-policy">Code Signing Policy</a> &bull;
-    <a href="PRIVACY.md">Privacy Policy</a>
-  </p>
+<br><br>
+
+<p>
+  <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-38bdf8?style=flat-square&logo=github" alt="Release v1.0.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2011%20x64-0078d4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 x64">
+  <img src="https://img.shields.io/badge/built%20with-Rust-f97316?style=flat-square&logo=rust&logoColor=white" alt="Built with Rust">
+  <a href="FEATURES.md#supported-languages-18-built-in-100-offline"><img src="https://img.shields.io/badge/languages-18%20offline-a78bfa?style=flat-square" alt="18 Offline Languages"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0%20%2B%20Brand%20Notice-34d399?style=flat-square" alt="GPL-3.0 + Brand Notice"></a>
+  <a href="CODE_SIGNING_POLICY.md"><img src="https://img.shields.io/badge/signing-SignPath%20Foundation-10b981?style=flat-square" alt="Code Signing Policy"></a>
+</p>
+
+<p>
+  <a href="https://jinsu-2005.github.io/NetSpeedDash/"><strong>Website</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="FEATURES.md"><strong>All Features &amp; Advantages</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#download">Download</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#showcase">Showcase</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#architecture">Architecture</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#supported-languages">18 Languages</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#building-from-source">Build</a>
+  &nbsp;&bull;&nbsp;
+  <a href="#code-signing-policy">Code Signing</a>
+</p>
+
+<br>
+
+> **Looking for an easy, non-technical overview?** Read the complete guide in **[`FEATURES.md`](FEATURES.md)** covering every user-facing feature, all **18 languages**, all **16 themes**, all **22 icon styles**, and why NetSpeedDash stands out on Windows 11.
+
 </div>
 
----
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
 
-## Download
+## <a id="download"></a>Download
 
 NetSpeedDash uses a **Dual-Track Windows 11 Distribution Strategy** so both Microsoft Store users and power users / LTSC / debloated Windows PCs get an ideal build:
 
-| Distribution Track | Package | Best For | Signing & Updates |
+<br>
+
+| Distribution Track | Package | Best For | Signing &amp; Updates |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Microsoft Store** | **Store App (`MSIX`)** *(Submission in progress — link placeholder)* | Everyday Windows 11 users | Signed & auto-updated by Microsoft Store |
-| **Track 2 — Direct Installer** | [`NetSpeedDash-Setup-1.0.0.exe`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Non-Store Windows 11, LTSC, enterprise & power users | [SignPath Foundation](CODE_SIGNING_POLICY.md) 2-pass CI pipeline + `SHA256SUMS.txt` |
-| **Track 2 — Portable Archive** | [`NetSpeedDash-Portable-1.0.0-x64.zip`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Zero-install USB / portable setups | Contains signed binaries + portable `data/` folder |
-| **Track 2 — WinGet** | `winget install JinsuJ.NetSpeedDash` *(manifest pending `v1.0.0`)* | CLI automation | Points directly to signed GitHub Release installer |
+| **Track 1 — Microsoft Store** | **Store App (`MSIX`)** *(Coming soon)* | Everyday Windows 11 users | Signed &amp; auto-updated by Microsoft Store |
+| **Track 2 — Direct Installer** | [`NetSpeedDash-Setup-1.0.0.exe`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Non-Store Windows 11, LTSC, enterprise &amp; power users | [SignPath Foundation](CODE_SIGNING_POLICY.md) code signing + `SHA256SUMS.txt` |
+| **Track 2 — Portable Archive** | [`NetSpeedDash-Portable-1.0.0-x64.zip`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Zero-install USB / portable setups | Contains release binaries + portable `data\` folder |
+| **Track 2 — WinGet** | `winget install JinsuJ.NetSpeedDash` *(manifest pending `v1.0.0`)* | Automated terminal installs | Points directly to signed GitHub Release installer |
 
-> For SHA-256 verification and signature checks, inspect [`SHA256SUMS.txt`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) and the [Code signing policy](#code-signing-policy) below.
+> Verify SHA-256 checksums anytime with [`SHA256SUMS.txt`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) and inspect the [Code signing policy](#code-signing-policy) below.
 
----
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
 
-## Screenshots
+## <a id="showcase"></a>Screenshots &amp; Visual Showcase
 
-> Real desktop screenshots are being staged in [`docs/screenshots/`](docs/screenshots/README.md). Drop the matching PNG files into `docs/screenshots/` and they appear automatically across both GitHub and the website.
+<div align="center">
+  <img src="docs/screenshots/live_monitor.webp" alt="NetSpeedDash Live Monitor showing real-time download and upload speed graphs and Wi-Fi metrics" width="840">
+  <br><br>
+  <table>
+    <tr>
+      <td align="center" width="38%">
+        <img src="docs/screenshots/taskbar_widget.webp" alt="Dark Windows 11 taskbar docked speed widget with speed-reactive glow" width="320">
+        <br><sub><strong>Dark Taskbar Dock</strong> — Speed-reactive glow</sub>
+      </td>
+      <td align="center" width="38%">
+        <img src="docs/screenshots/taskbar_light.webp" alt="Light Windows 11 taskbar docked speed widget" width="310">
+        <br><sub><strong>Light Taskbar Dock</strong> — Auto Dark/Light palette</sub>
+      </td>
+      <td align="center" width="24%">
+        <img src="docs/screenshots/floating_widget.webp" alt="Draggable floating Glass Card speed widget with mini sparkline" width="185">
+        <br><sub><strong>Floating Glass Card</strong></sub>
+      </td>
+    </tr>
+  </table>
+  <br>
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/data_usage.webp" alt="App Tracker hourly stacked usage bars and per-app breakdown" width="100%">
+        <br><sub><strong>App Tracker</strong> — Hourly bars, Wi-Fi breakdown &amp; per-app usage</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/windows_tracker.webp" alt="Windows 30-day Wi-Fi usage tracker in Fluent Light mode" width="100%">
+        <br><sub><strong>Windows Tracker (30 Days)</strong> — System-wide Wi-Fi history &amp; CSV export</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/speed_test.webp" alt="Built-in speed test showing download, upload, ping, and jitter" width="100%">
+        <br><sub><strong>Built-In Speed Test</strong> — Download, upload, ping &amp; local history</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/themes.webp" alt="Theme Studio showing 16 Dark and Light themes and backdrop controls" width="100%">
+        <br><sub><strong>Theme Studio</strong> — 16 Dark &amp; Light themes with Mica, Acrylic &amp; Solid</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/appearance.webp" alt="Widget Appearance settings with 22 arrow icon styles and typography controls" width="100%">
+        <br><sub><strong>Widget Appearance</strong> — 22 arrow styles, fonts, custom colors &amp; glow</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/ram_footprint.webp" alt="Windows 11 Task Manager confirming 2.7 MB RAM, 0% CPU, and 0% GPU" width="100%">
+        <br><sub><strong>Verified Footprint</strong> — &lt; 3 MB RAM, 0% CPU &amp; 0% idle GPU in Task Manager</sub>
+      </td>
+    </tr>
+  </table>
+</div>
 
-| Live Monitor & Speed Graph | Data Usage (Wi-Fi & Per-App) |
-| :---: | :---: |
-| ![Live Monitor](docs/screenshots/live_monitor.png) | ![Data Usage](docs/screenshots/data_usage.png) |
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
 
-| Windows 11 Taskbar & Floating Widget | Appearance & Theme Studio | Built-In Speed Test |
-| :---: | :---: | :---: |
-| ![Taskbar Widget](docs/screenshots/taskbar_widget.png) | ![Appearance Customizer](docs/screenshots/appearance.png) | ![Speed Test](docs/screenshots/speed_test.png) |
+## <a id="highlights"></a>Why NetSpeedDash?
 
----
+| Area | What You Get | Full Details |
+| :--- | :--- | :--- |
+| **Taskbar &amp; Floating Widget** | Native taskbar dock beside your clock plus draggable **Compact Pill**, **Horizontal Bar**, and **Glass Card** floating styles, lock &amp; click-through (`Ctrl` override), fullscreen/offline auto-hide, **&lt; 3 MB RAM** default (**~1 MB Ultra RAM** mode), and **0% idle GPU**. | [Widget Features](FEATURES.md#1-always-on-taskbar--floating-widget) |
+| **Live Monitor** | Smooth real-time Download &amp; Upload curves (`Last 60s`, `3m`, `5m`, `60m`, `Custom 1–180m`), hover inspection card, peak speeds, *Total Today* vs. yesterday comparison, **Full Screen** mode, and Location-free Wi-Fi name + signal bars. | [Live Monitor](FEATURES.md#2-live-monitor--real-time-bandwidth-graph) |
+| **Local Usage Analytics** | **App Tracker** (`Day`, `Week`, `Month`, `Year` per Wi-Fi network), **Windows Tracker (30 Days)** (`Today`, `7 Days`, `30 Days` with smart empty-network fallback), opt-in **Per-App Breakdown** + **Live Active Apps**, and **CSV export**. | [Usage Analytics](FEATURES.md#3-100-local-data-usage-analytics) |
+| **Built-In Speed Test** | One-click download, upload, ping, and jitter tests with live speedometer dial, waveform, and persistent local test history. | [Speed Test](FEATURES.md#4-built-in-speed-test) |
+| **Deep Personalization** | **16 Dark &amp; Light themes** + Custom Theme import/export, Windows 11 **Mica / Acrylic / Solid** surfaces, **22 arrow styles** + custom icons, **Speed Color Coding**, **11 curated fonts**, and separate Light/Dark taskbar palettes. | [Customization](FEATURES.md#5-appearance-icon-styles--theme-studio) |
+| **Zero Telemetry &amp; Privacy** | No accounts, no ads, no cloud sync, no background telemetry. Preferences and usage history live strictly on your PC. | [FEATURES.md](FEATURES.md#why-netspeeddash-is-the-best-network-monitor-for-windows-11) &bull; [PRIVACY.md](PRIVACY.md) |
 
-## Highlights
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
 
-- **Ultra-Lightweight Dual-Binary Widget (`netspeeddash-widget.exe`):** Runs cleanly without initializing heavy UI frameworks (~13 MB RAM, 0% idle GPU, or ~1 MB with optional **Ultra RAM Optimization for Widget** enabled).
-- **Crisp Windows 11 Typography & Docking:** Lazily loads Direct2D Software (`0%` GPU) + DirectWrite (`Segoe UI Variable`, tabular digits) by default, docks neatly beside the Windows 11 system tray (`TrayNotifyWnd`), handles Start/Search/System Tray overlays cleanly, and switches smoothly to a draggable floating pill or glass card.
-- **On-Demand Fluent 2 Dashboard (`netspeeddash.exe`):** Opens only when launched from the widget or Start Menu and exits cleanly on close — freeing 100% of dashboard memory.
-- **Live Monitor:** Real-time download/upload speed charts (`60s`, `5m`, `15m`, `1h`, or custom `1–180m`) with `Full Screen` mode, Wi-Fi signal strength, link speed, local IPv4, and latency.
-- **100% Local Data Usage Tracking:**
-  - **App Tracker:** Hourly, daily, weekly, monthly, and yearly history per Wi-Fi SSID with double-click drill-downs.
-  - **Windows Tracker (30 Days):** Reads Windows' built-in SRUM counters (`Today`, `7 Days`, `30 Days`) with smart `All Networks` fallback.
-  - **Live Active Apps & Per-App Breakdown:** Optional one-toggle real-time per-app tracking (0% overhead when OFF).
-- **Built-In Speed Test & Deep Personalization:** Cloudflare Edge speed tests, 22 arrow styles + custom icons, 16 Dark & Light themes, Windows 11 Mica/Acrylic/Solid backdrops, Colorful & Monochrome icons, and 18 languages.
-- **Zero Telemetry:** All preferences and SQLite databases stay locally in `<install_dir>\data\` (or `%LOCALAPPDATA%\NetSpeedDash\data\`).
+## <a id="architecture"></a>Dual-Binary Architecture &amp; Development Stack
 
----
+<div align="center">
+  <img src="docs/assets/readme-architecture.svg" alt="NetSpeedDash Dual-Binary Lazy Activation Architecture" width="100%">
+</div>
 
-## Command-Line Modes
+<br>
 
-| Binary & Arguments | Behavior |
+- **`netspeeddash-widget.exe` (Always-On Overlay):** Starts cleanly in bare Win32 without loading Slint, Skia, or `egui` — keeping memory **< 3 MB RAM** (`0%` idle GPU) with lazily loaded **Direct2D + DirectWrite**, or **~1 MB RAM** when **Ultra RAM Optimization for Widget** is active.
+- **`netspeeddash.exe` (On-Demand Dashboard):** Launched only on double-click or menu click and terminates completely on close, freeing **100%** of dashboard RAM.
+- **Development Stack:** Built in **Rust (2021)** for native `x86_64` Windows 11 using **Win32 / Direct2D / DirectWrite**, **Slint 1.19 + Skia**, **`egui` + `tiny-skia`**, **SQLite WAL**, **Named-Pipe IPC**, and **WinRT / ETW / IP Helper** telemetry.
+
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
+
+## <a id="supported-languages"></a>Supported Languages (18 Built-In, 100% Offline)
+
+All dashboard screens, tooltips, settings, and the widget context menu ship **100% bundled offline** across **18 languages** with automatic Windows locale detection and native zero-tofu script font fallback (Simplified/Traditional Chinese, Japanese, Korean, Tamil, Hindi, Cyrillic, and Central European diacritics render cleanly even when Latin display fonts like *Bahnschrift* are selected).
+
+<br>
+
+| Priority | Language | Native Name | Locale Code | Priority | Language | Native Name | Locale Code |
+| :---: | :--- | :--- | :---: | :---: | :--- | :--- | :---: |
+| Default | English | English | `en` | 9 | Korean | 한국어 | `ko-KR` |
+| 1 | Chinese (Simplified) | 简体中文 | `zh-CN` | 10 | Turkish | Türkçe | `tr-TR` |
+| 2 | Russian | Русский | `ru-RU` | 11 | Chinese (Traditional) | 繁體中文 | `zh-TW` |
+| 3 | Spanish | Español | `es-ES` | 12 | Italian | Italiano | `it-IT` |
+| 4 | Portuguese (Brazil) | Português (Brasil) | `pt-BR` | 13 | Hungarian | Magyar | `hu-HU` |
+| 5 | German | Deutsch | `de-DE` | 14 | Dutch | Nederlands | `nl-NL` |
+| 6 | Japanese | 日本語 | `ja-JP` | 15 | Tamil | தமிழ் | `ta-IN` |
+| 7 | French | Français | `fr-FR` | 16 | Hindi | हिन्दी | `hi-IN` |
+| 8 | Polish | Polski | `pl-PL` | 17 | Slovenian | Slovenščina | `sl-SI` |
+
+> See **[`FEATURES.md`](FEATURES.md#supported-languages-18-built-in-100-offline)** for full localization details and how NetSpeedDash handles mixed-script fonts cleanly.
+
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
+
+## <a id="command-line"></a>Command-Line Modes
+
+| Binary &amp; Arguments | Behavior |
 | :--- | :--- |
-| `netspeeddash-widget.exe` | Starts the always-on taskbar / floating widget |
+| `netspeeddash-widget.exe` | Starts the always-on taskbar / floating speed widget |
 | `netspeeddash.exe --dashboard` | Opens the on-demand Dashboard (Live Monitor tab) |
-| `netspeeddash.exe --usage` | Opens directly to Data Usage |
-| `netspeeddash.exe --speedtest` | Opens directly to Speed Test |
-| `netspeeddash.exe --settings` | Opens directly to Settings & Customization |
+| `netspeeddash.exe --usage` | Opens directly to Data Usage analytics |
+| `netspeeddash.exe --speedtest` | Opens directly to the Speed Test tab |
+| `netspeeddash.exe --settings` | Opens directly to Appearance &amp; Customization |
+| `netspeeddash.exe --tab=system` | Opens directly to System Settings &amp; Language |
 | `netspeeddash.exe --diagnose` | Prints runtime, IPC, adapter, and local storage health |
 
----
+<br>
 
-## Building from Source (Windows 11 x64)
+## <a id="building-from-source"></a>Building from Source (Windows 11 x64)
 
 Prerequisites: **Rust (`x86_64-pc-windows-msvc`)** via [rustup.rs](https://rustup.rs/), MSVC Build Tools, and optionally [Inno Setup 6](https://jrsoftware.org/isinfo.php) + Windows SDK (`makeappx.exe`).
 
@@ -89,7 +200,7 @@ Prerequisites: **Rust (`x86_64-pc-windows-msvc`)** via [rustup.rs](https://rustu
 cargo build --release
 cargo test --release
 
-# 2. Microsoft Store MSIX build check (disables external updater & UAC task scheduling)
+# 2. Microsoft Store MSIX build verification (disables external updater & UAC task scheduling)
 cargo check --features msstore --bins
 
 # 3. Inno Setup installer -> dist\NetSpeedDash-Setup-1.0.0.exe
@@ -99,21 +210,23 @@ cargo check --features msstore --bins
 .\packaging\msix\build-msix.ps1
 ```
 
----
+<br>
+<img src="docs/assets/readme-divider.svg" alt="" width="100%">
+<br>
 
-## Code signing policy
+## <a id="code-signing-policy"></a>Code signing policy
 
 Free code signing provided by SignPath.io, certificate by SignPath Foundation
 
 - **Committers and reviewers:** [Jinsu J (`@jinsu-2005`)](https://github.com/jinsu-2005)
 - **Approvers:** [Jinsu J (`@jinsu-2005`)](https://github.com/jinsu-2005)
 - **Privacy Policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. See [PRIVACY.md](PRIVACY.md) and <https://jinsu-2005.github.io/NetSpeedDash/privacy.html>.
-- **Full Policy & Verification Steps:** See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and [`https://jinsu-2005.github.io/NetSpeedDash/code-signing.html`](https://jinsu-2005.github.io/NetSpeedDash/code-signing.html).
+- **Full Policy &amp; Verification Steps:** See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) and [`https://jinsu-2005.github.io/NetSpeedDash/code-signing.html`](https://jinsu-2005.github.io/NetSpeedDash/code-signing.html).
 
----
+<br>
 
-## License & Brand Notice
+## License &amp; Brand Notice
 
 - **Source Code:** Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
-- **Name, Logo & Icons:** Protected under the separate **Trademark & Brand Notice** — see [LICENSE-brand.txt](LICENSE-brand.txt).
-- **Copyright © 2026 Jinsu J.**
+- **Name, Logo &amp; Icons:** Protected under the separate **Trademark &amp; Brand Notice** — see [LICENSE-brand.txt](LICENSE-brand.txt).
+- **Copyright &copy; 2026 Jinsu J.**

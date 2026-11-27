@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-label="NetSpeedDash Dual-Binary Lazy Architecture Diagram">
+  <defs>
+    <linearGradient id="archBg" x1="0" y1="0" x2="1200" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B16"/>
+      <stop offset="100%" stop-color="#0D1428"/>
+    </linearGradient>
+    <linearGradient id="pipeLine" x1="422" y1="0" x2="778" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#6366F1" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0.75"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+      .mono { font-family: 'Cascadia Mono', 'Consolas', monospace; }
+      @keyframes dashFlow {
+        to { stroke-dashoffset: -28; }
+      }
+      .ipc-flow { stroke-dasharray: 7 7; animation: dashFlow 1.4s linear infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .ipc-flow { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="219" rx="18" fill="url(#archBg)" stroke="#FFFFFF" stroke-opacity="0.09"/>
+
+  <!-- LEFT: Always-On Widget Binary -->
+  <g transform="translate(32, 26)">
+    <rect x="0" y="0" width="380" height="168" rx="14" fill="#0B1122" stroke="#38BDF8" stroke-opacity="0.40"/>
+    <rect x="18" y="16" width="102" height="22" rx="11" fill="#38BDF8" fill-opacity="0.16"/>
+    <text x="69" y="31" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#7DD3FC">Always-On Overlay</text>
+    <text x="362" y="31" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#34D399">&lt; 3 MB / ~1 MB Ultra</text>
+
+    <text x="18" y="66" class="mono" font-size="16" font-weight="700" fill="#F8FAFC">netspeeddash-widget.exe</text>
+    <text x="18" y="91" class="sans" font-size="12.5" fill="#94A3B8">Taskbar dock, floating widget &amp; local delta logging</text>
+
+    <rect x="18" y="110" width="166" height="40" rx="8" fill="#111A32" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <text x="101" y="128" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#E2E8F0">Direct2D + DirectWrite</text>
+    <text x="101" y="143" text-anchor="middle" class="sans" font-size="10.5" fill="#94A3B8">0% Idle GPU Usage</text>
+
+    <rect x="194" y="110" width="168" height="40" rx="8" fill="#111A32" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <text x="278" y="128" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#E2E8F0">Zero UI Bloat</text>
+    <text x="278" y="143" text-anchor="middle" class="sans" font-size="10.5" fill="#94A3B8">Pure Win32 + SQLite WAL</text>
+  </g>
+
+  <!-- CENTER: Bidirectional Named-Pipe IPC -->
+  <g>
+    <line x1="422" y1="88" x2="778" y2="88" stroke="url(#pipeLine)" stroke-width="2.2" class="ipc-flow"/>
+    <line x1="778" y1="132" x2="422" y2="132" stroke="url(#pipeLine)" stroke-width="2.2" class="ipc-flow"/>
+
+    <circle cx="422" cy="88" r="4" fill="#38BDF8">
+      <animate attributeName="cx" values="426;774" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="778" cy="132" r="4" fill="#EC4899">
+      <animate attributeName="cx" values="774;426" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+
+    <rect x="492" y="92" width="216" height="36" rx="18" fill="#131C36" stroke="#818CF8" stroke-opacity="0.50"/>
+    <text x="600" y="114" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#E2E8F0">Named-Pipe Live Sync</text>
+
+    <text x="600" y="72" text-anchor="middle" class="sans" font-size="11" fill="#94A3B8">Double-Click / Menu Launch →</text>
+    <text x="600" y="156" text-anchor="middle" class="sans" font-size="11" fill="#94A3B8">← Instant Config &amp; Theme Sync</text>
+  </g>
+
+  <!-- RIGHT: On-Demand Dashboard Binary -->
+  <g transform="translate(788, 26)">
+    <rect x="0" y="0" width="380" height="168" rx="14" fill="#0B1122" stroke="#A78BFA" stroke-opacity="0.40"/>
+    <rect x="18" y="16" width="114" height="22" rx="11" fill="#A78BFA" fill-opacity="0.16"/>
+    <text x="75" y="31" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#DDD6FE">On-Demand UI</text>
+    <text x="362" y="31" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#34D399">0 MB When Closed</text>
+
+    <text x="18" y="66" class="mono" font-size="16" font-weight="700" fill="#F8FAFC">netspeeddash.exe</text>
+    <text x="18" y="91" class="sans" font-size="12.5" fill="#94A3B8">Analytics, Speed Test, Theme Studio &amp; Settings</text>
+
+    <rect x="18" y="110" width="166" height="40" rx="8" fill="#111A32" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <text x="101" y="128" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#E2E8F0">Slint 1.19 · Skia · egui</text>
+    <text x="101" y="143" text-anchor="middle" class="sans" font-size="10.5" fill="#94A3B8">Fluent 2 Mica / Acrylic</text>
+
+    <rect x="194" y="110" width="168" height="40" rx="8" fill="#111A32" stroke="#FFFFFF" stroke-opacity="0.07"/>
+    <text x="278" y="128" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#E2E8F0">Clean Process Exit</text>
+    <text x="278" y="143" text-anchor="middle" class="sans" font-size="10.5" fill="#94A3B8">Frees 100% RAM on Close</text>
+  </g>
+</svg>
