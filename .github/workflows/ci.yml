@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    name: Build, Test & PE Metadata (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify Microsoft Store build (--features msstore)
+        run: cargo check --features msstore --bins
+
+      - name: Build release binaries
+        run: cargo build --release
+
+      - name: Run release unit tests
+        run: cargo test --release
+
+      - name: Verify PE VERSIONINFO metadata matches across binaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $cargo = Get-Content Cargo.toml -Raw
+          if ($cargo -notmatch '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"') {
+            throw "Could not parse package version from Cargo.toml"
+          }
+          $expectedVer = "$($Matches[1]).0"
+          foreach ($item in @(
+            @{ Path = "target\release\netspeeddash.exe"; Desc = "NetSpeedDash"; Orig = "netspeeddash.exe" },
+            @{ Path = "target\release\netspeeddash-widget.exe"; Desc = "NetSpeedDash Widget"; Orig = "netspeeddash-widget.exe" }
+          )) {
+            $vi = (Get-Item $item.Path).VersionInfo
+            Write-Host "$($item.Orig): ProductName='$($vi.ProductName)' ProductVersion='$($vi.ProductVersion)' FileVersion='$($vi.FileVersion)' CompanyName='$($vi.CompanyName)' Desc='$($vi.FileDescription)'"
+            if ($vi.ProductName -ne "NetSpeedDash") { throw "ProductName mismatch on $($item.Orig): $($vi.ProductName)" }
+            if ($vi.ProductVersion -ne $expectedVer) { throw "ProductVersion mismatch on $($item.Orig): $($vi.ProductVersion) != $expectedVer" }
+            if ($vi.FileVersion -ne $expectedVer) { throw "FileVersion mismatch on $($item.Orig): $($vi.FileVersion) != $expectedVer" }
+            if ($vi.CompanyName -ne "Jinsu J") { throw "CompanyName mismatch on $($item.Orig): $($vi.CompanyName)" }
+            if ($vi.FileDescription -ne $item.Desc) { throw "FileDescription mismatch on $($item.Orig): $($vi.FileDescription)" }
+            if ($vi.OriginalFilename -ne $item.Orig) { throw "OriginalFilename mismatch on $($item.Orig): $($vi.OriginalFilename)" }
+          }

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 uap10 desktop rescap">
+
+  <!-- Partner Center Values:
+       Replace __PACKAGE_IDENTITY_NAME__, __PACKAGE_PUBLISHER__, and __PUBLISHER_DISPLAY_NAME__
+       automatically via packaging/msix/build-msix.ps1 using values from Partner Center > Product identity.
+       Keep 4th version segment as 0 (Major.Minor.Build.0) for Microsoft Store submissions. -->
+  <Identity
+    Name="__PACKAGE_IDENTITY_NAME__"
+    Publisher="__PACKAGE_PUBLISHER__"
+    Version="__PACKAGE_VERSION__"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>NetSpeedDash</DisplayName>
+    <PublisherDisplayName>__PUBLISHER_DISPLAY_NAME__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="zh-cn" />
+    <Resource Language="ru-ru" />
+    <Resource Language="es-es" />
+    <Resource Language="pt-br" />
+    <Resource Language="de-de" />
+    <Resource Language="ja-jp" />
+    <Resource Language="fr-fr" />
+    <Resource Language="pl-pl" />
+    <Resource Language="ko-kr" />
+    <Resource Language="tr-tr" />
+    <Resource Language="zh-tw" />
+    <Resource Language="it-it" />
+    <Resource Language="hu-hu" />
+    <Resource Language="nl-nl" />
+    <Resource Language="ta-in" />
+    <Resource Language="hi-in" />
+    <Resource Language="sl-si" />
+  </Resources>
+
+  <Dependencies>
+    <TargetDeviceFamily
+      Name="Windows.Desktop"
+      MinVersion="10.0.19041.0"
+      MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application
+      Id="NetSpeedDash"
+      Executable="netspeeddash.exe"
+      uap10:RuntimeBehavior="packagedClassicApp"
+      uap10:TrustLevel="mediumIL">
+
+      <uap:VisualElements
+        DisplayName="NetSpeedDash"
+        Description="Live Windows 11 taskbar and floating network speed monitor with 100% local Wi-Fi and per-app data usage analytics."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\MedTile.png"
+        Square44x44Logo="Assets\AppList.png">
+        <uap:DefaultTile
+          ShortName="NetSpeedDash"
+          Wide310x150Logo="Assets\WideTile.png"
+          Square71x71Logo="Assets\SmallTile.png"
+          Square310x310Logo="Assets\LargeTile.png">
+          <uap:ShowNameOnTiles>
+            <uap:ShowOn Tile="square150x150Logo" />
+            <uap:ShowOn Tile="wide310x150Logo" />
+            <uap:ShowOn Tile="square310x310Logo" />
+          </uap:ShowNameOnTiles>
+        </uap:DefaultTile>
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- Stable AppExecutionAlias path (%LOCALAPPDATA%\Microsoft\WindowsApps\netspeeddash-widget.exe)
+             survives Store package version updates cleanly. Single alias per Application per Store docs. -->
+        <uap5:Extension
+          Category="windows.appExecutionAlias"
+          Executable="netspeeddash-widget.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="netspeeddash-widget.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+
+        <!-- Native Store-compliant logon startup task (controllable in Task Manager > Startup) -->
+        <desktop:Extension
+          Category="windows.startupTask"
+          Executable="netspeeddash-widget.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask
+            TaskId="NetSpeedDashWidgetStartup"
+            Enabled="true"
+            DisplayName="NetSpeedDash Widget" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

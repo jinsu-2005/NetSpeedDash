@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="stBodyGrad" x1="8" y1="16" x2="20.5" y2="3.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="stFlameGrad" x1="3.8" y1="20.2" x2="10.8" y2="13.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+  </defs>
+  <path d="M9.4 9.2L4.8 10.6L7.6 13.4Z" fill="#6366F1"/>
+  <path d="M14.8 14.6L13.4 19.2L10.6 16.4Z" fill="#6366F1"/>
+  <path d="M20.5 3.5C16.0 3.6 12.2 5.6 8.2 10.6L13.4 15.8C18.4 11.8 20.4 8.0 20.5 3.5Z" fill="url(#stBodyGrad)"/>
+  <circle cx="14.8" cy="9.2" r="2.1" fill="#FFFFFF"/>
+  <path d="M8.2 13.2L10.8 15.8C9.2 18.0 6.8 19.5 3.8 20.2C4.5 17.2 6.0 14.8 8.2 13.2Z" fill="url(#stFlameGrad)"/>
+</svg>

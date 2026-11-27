@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Signing Policy — NetSpeedDash</title>
+  <meta name="description" content="Official SignPath Foundation Code Signing Policy, maintainer roles, build provenance, and signature verification steps for NetSpeedDash.">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://jinsu-2005.github.io/NetSpeedDash/code-signing.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("nsd-theme");
+        var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (sysDark ? "dark" : "light"));
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --green: #059669;
+      --code-bg: #eef2f7;
+    }
+    html[data-theme="dark"] {
+      --bg: #080d1a;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --code-bg: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 36px 20px 64px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 0.92rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 30px;
+    }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .updated { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+    .quote {
+      border-left: 3px solid var(--green); padding-left: 14px; margin: 14px 0 22px;
+      font-weight: 700; color: var(--text); font-size: 1rem;
+    }
+    h2 { font-size: 1.15rem; font-weight: 700; margin: 22px 0 8px; }
+    p, li { color: var(--muted); font-size: 0.95rem; }
+    ul { padding-left: 20px; margin-top: 6px; display: grid; gap: 6px; }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; font-size: 0.84rem; margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em; padding: 2px 5px; border-radius: 5px; background: var(--code-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./">&larr; Back to NetSpeedDash</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+    <main class="card">
+      <h1>Code signing policy</h1>
+      <p class="updated">Project: NetSpeedDash &bull; Repository: <a href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">jinsu-2005/NetSpeedDash</a></p>
+
+      <p class="quote">
+        Free code signing provided by SignPath.io, certificate by SignPath Foundation
+      </p>
+
+      <h2>Code Signing Roles</h2>
+      <p>Multi-factor authentication (MFA) is enforced on both GitHub and SignPath.io for all release and signing operations:</p>
+      <ul>
+        <li><strong>Committers and reviewers:</strong> <a href="https://github.com/jinsu-2005" target="_blank" rel="noopener">Jinsu J (&commat;jinsu-2005)</a></li>
+        <li><strong>Approvers:</strong> <a href="https://github.com/jinsu-2005" target="_blank" rel="noopener">Jinsu J (&commat;jinsu-2005)</a></li>
+      </ul>
+
+      <h2>Privacy Policy Notice</h2>
+      <p>
+        This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+      </p>
+      <p style="margin-top: 8px;">
+        Read our complete <a href="privacy.html">Privacy Policy</a> covering local SQLite storage, user-triggered Cloudflare Speed Test requests, and optional GitHub Releases update checks.
+      </p>
+
+      <h2>2-Pass GitHub Actions Provenance</h2>
+      <ul>
+        <li>All non-Store executables (<code>netspeeddash.exe</code>, <code>netspeeddash-widget.exe</code>) and the Inno Setup installer (<code>NetSpeedDash-Setup-&lt;version&gt;.exe</code>) are built exclusively from source on ephemeral GitHub-hosted <code>windows-latest</code> runners.</li>
+        <li><strong>Pass 1:</strong> Compiled binaries are uploaded and signed with SHA-256 Authenticode signatures with strict PE metadata enforcement (<code>ProductName = "NetSpeedDash"</code>, matching <code>ProductVersion</code>, <code>CompanyName = "Jinsu J"</code>).</li>
+        <li><strong>Pass 2:</strong> Signed binaries are packaged into the Portable ZIP and Inno Setup installer, and the final installer executable is signed before publication to GitHub Releases.</li>
+        <li>Every SignPath release signing request requires manual approval by the project Approver.</li>
+      </ul>
+
+      <h2>Verify Downloads in PowerShell</h2>
+      <pre>Get-AuthenticodeSignature .\NetSpeedDash-Setup-1.0.0.exe | Format-List Status, SignerCertificate
+Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\NetSpeedDash\netspeeddash.exe" | Format-List Status, SignerCertificate
+Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\NetSpeedDash\netspeeddash-widget.exe" | Format-List Status, SignerCertificate
+
+Get-FileHash .\NetSpeedDash-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\NetSpeedDash-Portable-1.0.0-x64.zip -Algorithm SHA256</pre>
+    </main>
+  </div>
+</body>
+</html>

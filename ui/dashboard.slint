@@ -1,0 +1,723 @@
+import { Palette, ScrollView } from "std-widgets.slint";
+import { ThemeTokens, L10n, AppState, Actions, GlassCard, PillButton } from "theme.slint";
+import { SettingsDivider } from "components.slint";
+import { FluentIcon, AppIcon } from "icons.slint";
+import { OverviewView } from "overview_view.slint";
+import { UsageView } from "usage_view.slint";
+import { SpeedTestView } from "speedtest_view.slint";
+import { TaskbarCustomizerView } from "taskbar_customizer.slint";
+import { ThemesStudioView } from "themes_studio.slint";
+import { SystemSettingsView } from "system_settings.slint";
+import { AboutView } from "about_view.slint";
+
+export { ThemeTokens, L10n, AppState, Actions }
+
+component NavItem inherits Rectangle {
+    in property <string> id;
+    in property <string> label;
+    in property <string> icon-name;
+    in property <bool> active;
+    in property <bool> condensed: false;
+    callback clicked();
+
+    height: 38px;
+    border-radius: 10px;
+    background: root.active
+        ? (ThemeTokens.is-dark
+            ? @linear-gradient(90deg, ThemeTokens.accent-primary.with-alpha(0.18) 0%, ThemeTokens.accent-secondary.with-alpha(0.08) 100%)
+            : ThemeTokens.accent-primary.with-alpha(0.12))
+        : (nav-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.06) : transparent);
+    animate background { duration: 140ms; }
+
+    HorizontalLayout {
+        padding-left: root.condensed ? 4px : 10px;
+        padding-right: root.condensed ? 4px : 10px;
+        spacing: root.condensed ? 4px : 10px;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 3px;
+                height: root.active ? 16px : 0px;
+                border-radius: 2px;
+                background: ThemeTokens.accent-primary;
+                animate height { duration: 140ms; }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: root.condensed ? 1 : 0;
+            HorizontalLayout {
+                alignment: center;
+                AppIcon {
+                    name: root.icon-name;
+                    size: 17px;
+                    icon-color: root.active
+                        ? ThemeTokens.accent-primary
+                        : (nav-ta.has-hover ? ThemeTokens.text-primary : ThemeTokens.text-secondary);
+                }
+            }
+        }
+
+        if (!root.condensed): Text {
+            text: root.label;
+            color: root.active ? ThemeTokens.text-primary : ThemeTokens.text-secondary;
+            font-size: 13px;
+            font-weight: root.active ? 700 : 500;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+    }
+
+    nav-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    if (root.condensed && nav-ta.has-hover): Rectangle {
+        x: parent.width + 10px;
+        y: (parent.height - self.height) * 0.5;
+        width: tip-txt.preferred-width + 20px;
+        height: 28px;
+        border-radius: 8px;
+        border-width: 1px;
+        border-color: ThemeTokens.card-border;
+        background: ThemeTokens.is-dark ? #11182cf6 : #fffffff8;
+        drop-shadow-blur: 14px;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-color: #00000044;
+        z: 100;
+        tip-txt := Text {
+            text: root.label;
+            color: ThemeTokens.text-primary;
+            font-size: 12px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component MinBtn inherits Rectangle {
+    callback clicked();
+    width: 44px;
+    height: 32px;
+    border-radius: 6px;
+    background: ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.10) : transparent;
+    animate background { duration: 110ms; }
+
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Path {
+                width: 10px;
+                height: 10px;
+                viewbox-width: 10;
+                viewbox-height: 10;
+                stroke: ThemeTokens.text-primary;
+                stroke-width: 1.2px;
+                MoveTo { x: 0.5; y: 5; }
+                LineTo { x: 9.5; y: 5; }
+            }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component MaxBtn inherits Rectangle {
+    in property <bool> is-maximized: false;
+    callback clicked();
+    width: 44px;
+    height: 32px;
+    border-radius: 6px;
+    background: ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.10) : transparent;
+    animate background { duration: 110ms; }
+
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            if (!root.is-maximized): Path {
+                width: 10px;
+                height: 10px;
+                viewbox-width: 10;
+                viewbox-height: 10;
+                stroke: ThemeTokens.text-primary;
+                stroke-width: 1.2px;
+                MoveTo { x: 1; y: 1; }
+                LineTo { x: 9; y: 1; }
+                LineTo { x: 9; y: 9; }
+                LineTo { x: 1; y: 9; }
+                Close {}
+            }
+            if (root.is-maximized): Path {
+                width: 10px;
+                height: 10px;
+                viewbox-width: 10;
+                viewbox-height: 10;
+                stroke: ThemeTokens.text-primary;
+                stroke-width: 1.2px;
+                MoveTo { x: 1; y: 3; }
+                LineTo { x: 7; y: 3; }
+                LineTo { x: 7; y: 9; }
+                LineTo { x: 1; y: 9; }
+                Close {}
+                MoveTo { x: 3; y: 3; }
+                LineTo { x: 3; y: 1; }
+                LineTo { x: 9; y: 1; }
+                LineTo { x: 9; y: 7; }
+                LineTo { x: 7; y: 7; }
+            }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component CloseBtn inherits Rectangle {
+    callback clicked();
+    width: 44px;
+    height: 32px;
+    border-radius: 6px;
+    background: ta.has-hover ? #e81123 : transparent;
+    animate background { duration: 110ms; }
+
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            alignment: center;
+            Path {
+                width: 10px;
+                height: 10px;
+                viewbox-width: 10;
+                viewbox-height: 10;
+                stroke: ta.has-hover ? #ffffff : ThemeTokens.text-primary;
+                stroke-width: 1.3px;
+                MoveTo { x: 1; y: 1; }
+                LineTo { x: 9; y: 9; }
+                MoveTo { x: 9; y: 1; }
+                LineTo { x: 1; y: 9; }
+            }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component DashboardWindow inherits Window {
+    title: "NetSpeedDash";
+    no-frame: true;
+    background: transparent;
+    default-font-family: ThemeTokens.app-font-family;
+    min-width: 820px;
+    min-height: 600px;
+    preferred-width: 1120px;
+    preferred-height: 740px;
+
+    private property <bool> theme-dark: ThemeTokens.is-dark;
+    private property <bool> nav-condensed: AppState.sidebar-user-toggled
+        ? AppState.sidebar-collapsed
+        : (AppState.window-width < 900.0);
+
+    changed theme-dark => {
+        Palette.color-scheme = self.theme-dark ? ColorScheme.dark : ColorScheme.light;
+    }
+    changed width => { AppState.window-width = self.width / 1px; }
+    changed height => { AppState.window-height = self.height / 1px; }
+
+    init => {
+        Palette.color-scheme = ThemeTokens.is-dark ? ColorScheme.dark : ColorScheme.light;
+        AppState.window-width = self.width / 1px;
+        AppState.window-height = self.height / 1px;
+        root-fs.focus();
+    }
+
+    private property <float> surface-alpha: AppState.backdrop-mode == "solid"
+        ? 1.0
+        : ThemeTokens.window-opacity.clamp(0.35, 1.0);
+
+    root-fs := FocusScope {
+        width: 100%;
+        height: 100%;
+        capture-key-pressed(ev) => {
+            if (ev.modifiers.control) {
+                if (ev.text == "1") { Actions.select-tab("overview"); return accept; }
+                if (ev.text == "2") { Actions.select-tab("usage"); return accept; }
+                if (ev.text == "3") { Actions.select-tab("speedtest"); return accept; }
+                if (ev.text == "4") { Actions.select-tab("taskbar"); return accept; }
+                if (ev.text == "5") { Actions.select-tab("themes"); return accept; }
+                if (ev.text == "6") { Actions.select-tab("system"); return accept; }
+                if (ev.text == "7") { Actions.select-tab("about"); return accept; }
+                if (ev.text == "b" || ev.text == "B") {
+                    AppState.sidebar-collapsed = !root.nav-condensed;
+                    AppState.sidebar-user-toggled = true;
+                    return accept;
+                }
+            }
+            if (ev.text == Key.F5) {
+                Actions.refresh-usage();
+                return accept;
+            }
+            reject
+        }
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            border-radius: AppState.is-maximized ? 0px : 12px;
+            border-width: 1px;
+            border-color: ThemeTokens.card-border;
+            background: @linear-gradient(
+                150deg,
+                ThemeTokens.window-bg.with-alpha(surface-alpha) 0%,
+                ThemeTokens.window-bg-2.with-alpha(surface-alpha) 100%
+            );
+
+            VerticalLayout {
+                // Minimal Titlebar: Brand left, isolated drag spacer center, SVG caption controls right
+                Rectangle {
+                    height: 44px;
+                    background: transparent;
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 6px;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    source: @image-url("../assets/icons/logo.svg");
+                                    width: 20px;
+                                    height: 20px;
+                                }
+                            }
+                            Text {
+                                text: "NetSpeedDash";
+                                color: ThemeTokens.text-primary;
+                                font-size: 14px;
+                                font-weight: 800;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            height: 100%;
+                            TouchArea {
+                                pointer-event(ev) => {
+                                    if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                                        Actions.drag-window();
+                                    }
+                                }
+                                double-clicked => { Actions.toggle-maximize(); }
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: 2px;
+                                if (AppState.show-titlebar-theme-toggle): Rectangle {
+                                    width: 34px;
+                                    height: 30px;
+                                    border-radius: 6px;
+                                    background: th-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.10) : transparent;
+                                    animate background { duration: 110ms; }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        HorizontalLayout {
+                                            alignment: center;
+                                            FluentIcon {
+                                                name: ThemeTokens.is-dark ? "sun" : "moon";
+                                                size: 15px;
+                                                icon-color: th-ta.has-hover ? ThemeTokens.text-primary : ThemeTokens.text-secondary;
+                                            }
+                                        }
+                                    }
+                                    th-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { Actions.toggle-flagship-theme(); }
+                                    }
+                                }
+                                MinBtn { clicked => { Actions.minimize-window(); } }
+                                MaxBtn { is-maximized: AppState.is-maximized; clicked => { Actions.toggle-maximize(); } }
+                                CloseBtn { clicked => { Actions.close-window(); } }
+                            }
+                        }
+                    }
+                }
+
+                // Main Split: Collapsible Fluent 2 Sidebar Rail + Active View
+                HorizontalLayout {
+                    vertical-stretch: 1;
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-bottom: 12px;
+                    spacing: 14px;
+
+                    Rectangle {
+                        width: root.nav-condensed ? 58px : 196px;
+                        border-radius: 14px;
+                        border-width: 1px;
+                        border-color: ThemeTokens.card-border;
+                        background: ThemeTokens.sidebar-bg;
+                        z: 20;
+                        animate width { duration: 150ms; easing: ease-out; }
+
+                        VerticalLayout {
+                            padding: root.nav-condensed ? 8px : 10px;
+                            spacing: 4px;
+
+                            // Hamburger Toggle Button (☰)
+                            HorizontalLayout {
+                                height: 32px;
+                                alignment: root.nav-condensed ? center : start;
+                                Rectangle {
+                                    width: 34px;
+                                    height: 30px;
+                                    border-radius: 8px;
+                                    background: hb-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.08) : transparent;
+                                    animate background { duration: 120ms; }
+                                    HorizontalLayout {
+                                        alignment: center;
+                                        VerticalLayout {
+                                            alignment: center;
+                                            FluentIcon {
+                                                name: "menu";
+                                                size: 16px;
+                                                icon-color: hb-ta.has-hover ? ThemeTokens.text-primary : ThemeTokens.text-secondary;
+                                            }
+                                        }
+                                    }
+                                    hb-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => {
+                                            AppState.sidebar-collapsed = !root.nav-condensed;
+                                            AppState.sidebar-user-toggled = true;
+                                        }
+                                    }
+                                }
+                            }
+
+                            NavItem {
+                                id: "overview";
+                                label: L10n.tab-overview;
+                                icon-name: "overview";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "overview";
+                                clicked => { Actions.select-tab("overview"); }
+                            }
+                            NavItem {
+                                id: "usage";
+                                label: L10n.tab-usage;
+                                icon-name: "usage";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "usage";
+                                clicked => { Actions.select-tab("usage"); }
+                            }
+                            NavItem {
+                                id: "speedtest";
+                                label: L10n.tab-speedtest;
+                                icon-name: "speedtest";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "speedtest";
+                                clicked => { Actions.select-tab("speedtest"); }
+                            }
+                            NavItem {
+                                id: "taskbar";
+                                label: L10n.tab-taskbar;
+                                icon-name: "appearance";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "taskbar";
+                                clicked => { Actions.select-tab("taskbar"); }
+                            }
+                            NavItem {
+                                id: "themes";
+                                label: L10n.tab-themes;
+                                icon-name: "themes";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "themes";
+                                clicked => { Actions.select-tab("themes"); }
+                            }
+                            NavItem {
+                                id: "system";
+                                label: L10n.tab-settings;
+                                icon-name: "settings";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "system";
+                                clicked => { Actions.select-tab("system"); }
+                            }
+
+                            Rectangle { vertical-stretch: 1; }
+
+                            SettingsDivider {}
+                            Rectangle { height: 2px; }
+
+                            // Pinned above About: Launch Widget / Close Widget
+                            // Exact same HorizontalLayout geometry as `NavItem` so the icon aligns
+                            // vertically pixel-for-pixel with `Live Monitor`..`Settings` and `About`,
+                            // and ONLY `Launch Widget` (`!AppState.bar-running`) gets a filled highlight!
+                            Rectangle {
+                                height: 38px;
+                                border-radius: 10px;
+                                border-width: AppState.bar-running ? 0px : 1px;
+                                border-color: AppState.bar-running
+                                    ? transparent
+                                    : ThemeTokens.accent-primary.with-alpha(wt-ta.has-hover ? 0.52 : 0.36);
+                                background: AppState.bar-running
+                                    ? (wt-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.06) : transparent)
+                                    : (wt-ta.has-hover
+                                        ? ThemeTokens.accent-primary.with-alpha(0.24)
+                                        : ThemeTokens.accent-primary.with-alpha(0.14));
+                                animate background { duration: 140ms; }
+
+                                HorizontalLayout {
+                                    padding-left: root.nav-condensed ? 4px : 10px;
+                                    padding-right: root.nav-condensed ? 4px : 10px;
+                                    spacing: root.nav-condensed ? 4px : 10px;
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 3px;
+                                            height: 0px;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: root.nav-condensed ? 1 : 0;
+                                        HorizontalLayout {
+                                            alignment: center;
+                                            AppIcon {
+                                                name: AppState.bar-running ? "widget-close" : "widget-launch";
+                                                size: 17px;
+                                                icon-color: AppState.bar-running
+                                                    ? ThemeTokens.warning-color
+                                                    : ThemeTokens.success-color;
+                                            }
+                                        }
+                                    }
+
+                                    if (!root.nav-condensed): Text {
+                                        horizontal-stretch: 1;
+                                        text: AppState.bar-running ? L10n.close-widget : L10n.launch-widget;
+                                        color: AppState.bar-running
+                                            ? (wt-ta.has-hover ? ThemeTokens.text-primary : ThemeTokens.text-secondary)
+                                            : ThemeTokens.text-primary;
+                                        font-size: 13px;
+                                        font-weight: AppState.bar-running ? 500 : 700;
+                                        vertical-alignment: center;
+                                        overflow: elide;
+                                    }
+                                }
+
+                                wt-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { Actions.toggle-bar-widget(); }
+                                }
+
+                                if (root.nav-condensed && wt-ta.has-hover): Rectangle {
+                                    x: parent.width + 10px;
+                                    y: (parent.height - self.height) * 0.5;
+                                    width: wt-tip.preferred-width + 20px;
+                                    height: 28px;
+                                    border-radius: 8px;
+                                    border-width: 1px;
+                                    border-color: ThemeTokens.card-border;
+                                    background: ThemeTokens.is-dark ? #11182cf6 : #fffffff8;
+                                    drop-shadow-blur: 14px;
+                                    drop-shadow-offset-y: 4px;
+                                    drop-shadow-color: #00000044;
+                                    z: 100;
+                                    wt-tip := Text {
+                                        text: AppState.bar-running ? L10n.close-widget : L10n.launch-widget;
+                                        color: ThemeTokens.text-primary;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+
+                            // Pinned at the very bottom: About
+                            NavItem {
+                                id: "about";
+                                label: L10n.tab-about;
+                                icon-name: "about";
+                                condensed: root.nav-condensed;
+                                active: AppState.active-tab == "about";
+                                clicked => { Actions.select-tab("about"); }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        vertical-stretch: 1;
+
+                        if (AppState.active-tab == "overview"): OverviewView { width: 100%; height: 100%; }
+                        if (AppState.active-tab == "usage"): UsageView { width: 100%; height: 100%; }
+                        if (AppState.active-tab == "speedtest"): SpeedTestView { width: 100%; height: 100%; }
+                        if (AppState.active-tab == "taskbar"): TaskbarCustomizerView { width: 100%; height: 100%; }
+                        if (AppState.active-tab == "themes"): ThemesStudioView { width: 100%; height: 100%; }
+                        if (AppState.active-tab == "system"): SystemSettingsView { width: 100%; height: 100%; }
+                        if (AppState.active-tab == "about"): AboutView { width: 100%; height: 100%; }
+                    }
+                }
+            }
+
+            // Dashboard-Open Update Available Modal
+            if (AppState.update-modal-visible): Rectangle {
+                width: 100%;
+                height: 100%;
+                z: 200;
+                background: #00000066;
+
+                TouchArea { }
+
+                GlassCard {
+                    width: 460px;
+                    height: min(parent.height - 80px, update-modal-body.preferred-height);
+                    x: (parent.width - self.width) * 0.5;
+                    y: (parent.height - self.height) * 0.5;
+                    background: ThemeTokens.is-dark ? #121a2ef8 : #fffffff8;
+                    drop-shadow-blur: 28px;
+                    drop-shadow-offset-y: 10px;
+                    drop-shadow-color: #00000055;
+
+                    update-modal-body := VerticalLayout {
+                        padding: 20px;
+                        spacing: 12px;
+
+                        HorizontalLayout {
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                AppIcon { name: "sparkle"; size: 20px; icon-color: ThemeTokens.accent-primary; }
+                            }
+                            Text {
+                                text: "\{L10n.update-available} — v\{AppState.update-latest-ver}";
+                                color: ThemeTokens.text-primary;
+                                font-size: 15px;
+                                font-weight: 800;
+                                horizontal-stretch: 1;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        if (AppState.update-notes != ""): Rectangle {
+                            height: 148px;
+                            clip: true;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: ThemeTokens.card-border;
+                            background: ThemeTokens.is-dark ? #090e1c99 : #f1f5f9cc;
+                            ScrollView {
+                                width: 100%;
+                                height: 100%;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    Text {
+                                        width: 392px;
+                                        text: AppState.update-notes;
+                                        color: ThemeTokens.text-secondary;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (AppState.update-downloading): Rectangle {
+                            height: 6px;
+                            border-radius: 3px;
+                            background: ThemeTokens.is-dark ? #ffffff18 : #0f172a14;
+                            clip: true;
+                            Rectangle {
+                                x: 0px; y: 0px; height: 6px;
+                                width: parent.width * clamp(AppState.update-download-progress, 0.0, 1.0);
+                                border-radius: 3px;
+                                background: @linear-gradient(90deg, ThemeTokens.accent-primary 0%, ThemeTokens.accent-secondary 100%);
+                            }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            padding-top: 4px;
+                            PillButton {
+                                label: L10n.skip-this-version;
+                                height: 30px;
+                                enabled: !AppState.update-downloading;
+                                clicked => { Actions.skip-update-version(); }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            PillButton {
+                                label: L10n.remind-me-later;
+                                height: 30px;
+                                enabled: !AppState.update-downloading;
+                                clicked => { Actions.dismiss-update-modal(); }
+                            }
+                            PillButton {
+                                label: AppState.update-downloading ? L10n.updating : L10n.update-now;
+                                active: true;
+                                height: 30px;
+                                enabled: !AppState.update-downloading;
+                                clicked => { Actions.install-update(); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Auto-dismissing floating toast pill (bottom-right)
+            if (AppState.toast-visible && AppState.toast-message != ""): Rectangle {
+                x: parent.width - self.width - 24px;
+                y: parent.height - self.height - 22px;
+                width: toast-txt.preferred-width + 32px;
+                height: 36px;
+                border-radius: 18px;
+                border-width: 1px;
+                border-color: ThemeTokens.card-border;
+                background: ThemeTokens.is-dark ? #11182cf6 : #fffffff8;
+                drop-shadow-blur: 18px;
+                drop-shadow-offset-y: 4px;
+                drop-shadow-color: #00000044;
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle { width: 8px; height: 8px; border-radius: 4px; background: ThemeTokens.success-color; }
+                    }
+                    toast-txt := Text {
+                        text: AppState.toast-message;
+                        color: ThemeTokens.text-primary;
+                        font-size: 12px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}

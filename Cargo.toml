@@ -1,0 +1,88 @@
+[package]
+name = "netspeeddash"
+version = "1.0.0"
+edition = "2021"
+authors = ["Jinsu J <https://github.com/jinsu-2005>"]
+description = "Live network speed in the Windows 11 taskbar or floating widget, plus local Wi-Fi and per-app data usage tracking."
+homepage = "https://jinsu-2005.github.io/NetSpeedDash/"
+repository = "https://github.com/jinsu-2005/NetSpeedDash"
+license = "GPL-3.0-only"
+readme = "README.md"
+default-run = "netspeeddash"
+
+[[bin]]
+name = "netspeeddash"
+path = "src/main.rs"
+
+[[bin]]
+name = "netspeeddash-widget"
+path = "src/bin/netspeeddash_widget.rs"
+
+[dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Controls",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Dwm",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_NetworkManagement_WiFi",
+    "Win32_Networking_WinSock",
+    "Win32_Networking_WinHttp",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_Diagnostics_Etw",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Jet",
+    "Win32_Storage_StructuredStorage",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_IO",
+    "Networking_Connectivity",
+    "Foundation",
+    "Foundation_Collections",
+] }
+windows-future = "0.3"
+windows-numerics = "0.3"
+slint = { version = "1.19", default-features = false, features = ["std", "backend-winit", "renderer-skia", "renderer-software", "accessibility", "compat-1-2", "raw-window-handle-06", "unstable-winit-030"] }
+window-vibrancy = "0.8"
+raw-window-handle = "0.6"
+resvg = "0.50"
+tiny-skia = "0.12"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+egui = { version = "0.37", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+chrono = { version = "0.4", features = ["serde"] }
+rfd = "0.18"
+
+[features]
+msstore = []
+
+[build-dependencies]
+slint-build = "1.19"
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

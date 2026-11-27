@@ -1,0 +1,391 @@
+import { ScrollView } from "std-widgets.slint";
+import {
+    GlassCard,
+    PillButton,
+    GlassSlider,
+    GlassInput,
+    ThemeTokens,
+    L10n,
+    ThemeCardItem,
+    ThemeCardRow,
+    AppState,
+    Actions
+} from "theme.slint";
+import { SettingsGroup, SettingsDivider, SettingRow, ThemedSelect } from "components.slint";
+import { AppIcon } from "icons.slint";
+
+component ThemeCardTile inherits Rectangle {
+    in property <ThemeCardItem> card;
+    in property <bool> deletable: false;
+    callback apply();
+    callback delete();
+
+    horizontal-stretch: 1;
+    height: 64px;
+    border-radius: 12px;
+    border-width: root.card.active ? 2px : 1px;
+    border-color: root.card.active
+        ? root.card.accent-color
+        : (card-ta.has-hover ? root.card.accent-color.with-alpha(0.55) : ThemeTokens.card-border);
+    background: @linear-gradient(135deg, root.card.bg-color 0%, root.card.bg2-color 100%);
+    drop-shadow-blur: 12px;
+    drop-shadow-offset-y: 3px;
+    drop-shadow-color: ThemeTokens.is-dark ? #00000030 : #0f172a12;
+    animate border-color { duration: 140ms; }
+
+    card-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.apply(); }
+    }
+
+    VerticalLayout {
+        padding-left: 12px;
+        padding-right: 10px;
+        padding-top: 9px;
+        padding-bottom: 9px;
+        spacing: 7px;
+
+        HorizontalLayout {
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text {
+                    text: root.card.name;
+                    color: root.card.is-dark ? #f8fafc : #0f172a;
+                    font-size: 12px;
+                    font-weight: 700;
+                    overflow: elide;
+                }
+            }
+            if (root.card.active): VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 44px;
+                    height: 17px;
+                    border-radius: 9px;
+                    background: root.card.accent-color;
+                    Text {
+                        text: L10n.active;
+                        color: #ffffff;
+                        font-size: 10px;
+                        font-weight: 700;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            if (root.deletable): VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 6px;
+                    background: del-ta.has-hover ? #ef444444 : transparent;
+                    VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            alignment: center;
+                            Path {
+                                width: 12px;
+                                height: 12px;
+                                viewbox-width: 16;
+                                viewbox-height: 16;
+                                stroke: del-ta.has-hover ? #f87171 : (root.card.is-dark ? #cbd5e1 : #475569);
+                                stroke-width: 1.5px;
+                                MoveTo { x: 3; y: 4.5; }
+                                LineTo { x: 13; y: 4.5; }
+                                MoveTo { x: 6; y: 4.5; }
+                                LineTo { x: 6; y: 2.5; }
+                                LineTo { x: 10; y: 2.5; }
+                                LineTo { x: 10; y: 4.5; }
+                                MoveTo { x: 4.5; y: 4.5; }
+                                LineTo { x: 5; y: 13.5; }
+                                LineTo { x: 11; y: 13.5; }
+                                LineTo { x: 11.5; y: 4.5; }
+                            }
+                        }
+                    }
+                    del-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.delete(); }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 6px;
+            VerticalLayout { alignment: center; Rectangle { width: 16px; height: 6px; border-radius: 3px; background: root.card.accent-color; } }
+            VerticalLayout { alignment: center; Rectangle { width: 16px; height: 6px; border-radius: 3px; background: root.card.dl-color; } }
+            VerticalLayout { alignment: center; Rectangle { width: 16px; height: 6px; border-radius: 3px; background: root.card.ul-color; } }
+            Rectangle { horizontal-stretch: 1; }
+        }
+    }
+}
+
+export component ThemesStudioView inherits ScrollView {
+    VerticalLayout {
+        width: root.visible-width;
+        padding: 4px;
+        padding-right: 20px;
+        spacing: 12px;
+        alignment: start;
+
+        // Primary Fluent 2 App Theme, Icon Style, Backdrop & Surface Opacity
+        SettingsGroup {
+            SettingRow {
+                title: L10n.app-theme;
+                ThemedSelect {
+                    width: 170px;
+                    model: [L10n.system-default, L10n.theme-light, L10n.theme-dark, L10n.more-themes];
+                    current-index <=> AppState.theme-mode-idx;
+                    fallback-label: L10n.more-themes;
+                    selected(idx) => { Actions.select-app-theme-mode(idx); }
+                }
+            }
+
+            SettingsDivider {}
+
+            SettingRow {
+                title: L10n.icon-style;
+                HorizontalLayout {
+                    spacing: 6px;
+                    PillButton {
+                        label: L10n.colorful;
+                        active: AppState.icon-style == "colorful";
+                        height: 28px;
+                        clicked => { Actions.set-icon-style("colorful"); }
+                    }
+                    PillButton {
+                        label: L10n.monochrome;
+                        active: AppState.icon-style == "monochrome";
+                        height: 28px;
+                        clicked => { Actions.set-icon-style("monochrome"); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            SettingRow {
+                title: L10n.backdrop;
+                HorizontalLayout {
+                    spacing: 6px;
+                    for mode in [
+                        { id: "mica", label: L10n.backdrop-mica },
+                        { id: "acrylic", label: L10n.backdrop-acrylic },
+                        { id: "solid", label: L10n.backdrop-solid },
+                    ]: PillButton {
+                        label: mode.label;
+                        active: AppState.backdrop-mode == mode.id;
+                        min-width: 72px;
+                        height: 28px;
+                        clicked => { Actions.set-backdrop-mode(mode.id); }
+                    }
+                }
+            }
+
+            if (AppState.backdrop-mode != "solid"): SettingsDivider {}
+
+            if (AppState.backdrop-mode != "solid"): Rectangle {
+                height: 52px;
+                VerticalLayout {
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    GlassSlider {
+                        label: L10n.surface-opacity;
+                        min-val: 0.35;
+                        max-val: 1.0;
+                        value: ThemeTokens.window-opacity;
+                        display-text: Math.round(ThemeTokens.window-opacity * 100) + "%";
+                        changed(v) => { Actions.set-window-opacity(v); }
+                    }
+                }
+            }
+        }
+
+        // Collapsible More Themes Accordion Header
+        GlassCard {
+            height: 48px;
+            background: more-ta.has-hover
+                ? (ThemeTokens.is-dark ? #ffffff10 : #0f172a08)
+                : ThemeTokens.card-bg;
+            animate background { duration: 130ms; }
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 10px;
+
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "themes"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+
+                Text {
+                    text: L10n.more-themes;
+                    color: ThemeTokens.text-primary;
+                    font-size: 13px;
+                    font-weight: 700;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: AppState.show-more-themes ? L10n.hide-presets : L10n.presets-and-custom;
+                    color: ThemeTokens.text-secondary;
+                    font-size: 11px;
+                    font-weight: 500;
+                    vertical-alignment: center;
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    Path {
+                        width: 11px;
+                        height: 11px;
+                        viewbox-width: 12;
+                        viewbox-height: 12;
+                        stroke: ThemeTokens.text-secondary;
+                        stroke-width: 1.7px;
+                        MoveTo { x: AppState.show-more-themes ? 2 : 4; y: AppState.show-more-themes ? 4 : 2; }
+                        LineTo { x: AppState.show-more-themes ? 6 : 8; y: AppState.show-more-themes ? 8 : 6; }
+                        LineTo { x: AppState.show-more-themes ? 10 : 4; y: AppState.show-more-themes ? 4 : 10; }
+                    }
+                }
+            }
+
+            more-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { AppState.show-more-themes = !AppState.show-more-themes; }
+            }
+        }
+
+        // Expanded More Themes Content (Custom Bar + 8 Dark + 8 Light + Custom Themes)
+        if (AppState.show-more-themes): VerticalLayout {
+            spacing: 12px;
+
+            GlassCard {
+                height: 54px;
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 8px;
+
+                    VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: L10n.custom-theme;
+                            color: ThemeTokens.text-secondary;
+                            font-size: 12px;
+                            font-weight: 600;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        GlassInput {
+                            text <=> AppState.custom-theme-name;
+                            placeholder: L10n.theme-name-placeholder;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        PillButton {
+                            label: L10n.save;
+                            active: true;
+                            height: 28px;
+                            clicked => { Actions.save-custom-theme(AppState.custom-theme-name); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        PillButton {
+                            label: L10n.export-lbl;
+                            height: 28px;
+                            clicked => { Actions.export-theme-json(); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        PillButton {
+                            label: L10n.import-lbl;
+                            height: 28px;
+                            clicked => { Actions.import-theme-json(); }
+                        }
+                    }
+                }
+            }
+
+            // Dark Themes (8 presets, 4 per row)
+            if (AppState.dark-theme-rows.length > 0): VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: L10n.dark-themes;
+                    color: ThemeTokens.text-secondary;
+                    font-size: 12px;
+                    font-weight: 700;
+                }
+                for row in AppState.dark-theme-rows: HorizontalLayout {
+                    spacing: 10px;
+                    for card in row.items: ThemeCardTile {
+                        card: card;
+                        deletable: false;
+                        apply => { Actions.apply-theme(card.id); }
+                    }
+                    if (row.items.length < 4): Rectangle { horizontal-stretch: 1; }
+                    if (row.items.length < 3): Rectangle { horizontal-stretch: 1; }
+                    if (row.items.length < 2): Rectangle { horizontal-stretch: 1; }
+                }
+            }
+
+            // Light Themes (8 presets, 4 per row)
+            if (AppState.light-theme-rows.length > 0): VerticalLayout {
+                spacing: 8px;
+                padding-top: 2px;
+                Text {
+                    text: L10n.light-themes;
+                    color: ThemeTokens.text-secondary;
+                    font-size: 12px;
+                    font-weight: 700;
+                }
+                for row in AppState.light-theme-rows: HorizontalLayout {
+                    spacing: 10px;
+                    for card in row.items: ThemeCardTile {
+                        card: card;
+                        deletable: false;
+                        apply => { Actions.apply-theme(card.id); }
+                    }
+                    if (row.items.length < 4): Rectangle { horizontal-stretch: 1; }
+                    if (row.items.length < 3): Rectangle { horizontal-stretch: 1; }
+                    if (row.items.length < 2): Rectangle { horizontal-stretch: 1; }
+                }
+            }
+
+            // Custom Themes with Trash Delete Button (4 per row)
+            if (AppState.custom-theme-rows.length > 0): VerticalLayout {
+                spacing: 8px;
+                padding-top: 2px;
+                Text {
+                    text: L10n.custom-themes;
+                    color: ThemeTokens.text-secondary;
+                    font-size: 12px;
+                    font-weight: 700;
+                }
+                for row in AppState.custom-theme-rows: HorizontalLayout {
+                    spacing: 10px;
+                    for card in row.items: ThemeCardTile {
+                        card: card;
+                        deletable: true;
+                        apply => { Actions.apply-theme(card.id); }
+                        delete => { Actions.delete-custom-theme(card.id); }
+                    }
+                    if (row.items.length < 4): Rectangle { horizontal-stretch: 1; }
+                    if (row.items.length < 3): Rectangle { horizontal-stretch: 1; }
+                    if (row.items.length < 2): Rectangle { horizontal-stretch: 1; }
+                }
+            }
+        }
+    }
+}

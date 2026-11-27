@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — NetSpeedDash</title>
+  <meta name="description" content="Privacy Policy for NetSpeedDash by Jinsu J. 100% local storage, zero telemetry, zero analytics, and zero background data collection.">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://jinsu-2005.github.io/NetSpeedDash/privacy.html">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("nsd-theme");
+        var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (sysDark ? "dark" : "light"));
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --green: #059669;
+      --code-bg: #eef2f7;
+    }
+    html[data-theme="dark"] {
+      --bg: #080d1a;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --code-bg: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 36px 20px 64px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 0.92rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 30px;
+    }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .updated { color: var(--muted); font-size: 0.88rem; margin-bottom: 22px; }
+    .quote {
+      border-left: 3px solid var(--green); padding-left: 14px; margin: 14px 0 20px;
+      font-weight: 600; color: var(--text); font-size: 0.96rem;
+    }
+    h2 { font-size: 1.12rem; font-weight: 700; margin: 22px 0 8px; }
+    p, li { color: var(--muted); font-size: 0.96rem; }
+    ul { padding-left: 20px; margin-top: 6px; display: grid; gap: 7px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em; padding: 2px 6px; border-radius: 5px; background: var(--code-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a href="./">&larr; Back to NetSpeedDash</a>
+      <a href="code-signing.html">Code Signing Policy</a>
+    </div>
+    <main class="card">
+      <h1>NetSpeedDash Privacy Policy</h1>
+      <p class="updated">Effective Date: November 27, 2026 &bull; Publisher: Jinsu J (&commat;jinsu-2005)</p>
+
+      <p class="quote">
+        This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+      </p>
+
+      <h2>1. Zero Data Collection &amp; Zero Telemetry</h2>
+      <p>
+        NetSpeedDash does <strong>not</strong> collect, transmit, sell, rent, or share any personal information, browsing activity, Wi-Fi SSID names, installed or running application names, bandwidth records, IP addresses, device identifiers, analytics, or crash telemetry.
+      </p>
+
+      <h2>2. 100% Local Data Storage &amp; User Controls</h2>
+      <p>
+        All settings (<code>config.toml</code>) and SQLite usage databases (<code>network_usage.db</code>, <code>apps_usage.db</code>, <code>windows_usage.db</code>, <code>live_history.db</code>, <code>speedtest_history.db</code>) stay exclusively on your local Windows 11 PC inside your application data folder (<code>&lt;install_dir&gt;\data\</code> or <code>%LOCALAPPDATA%\NetSpeedDash\data\</code>). You can export your data to CSV, disable tracking toggles, clear local history inside Settings, or delete the data folder upon uninstall.
+      </p>
+
+      <h2>3. Windows System Information Access</h2>
+      <ul>
+        <li><strong>Adapter Speed &amp; Wi-Fi Display:</strong> Uses standard Windows APIs (<code>GetIfTable2</code>, <code>WlanApi</code>, and WinRT <code>NetworkInformation</code>) strictly locally on-device to render real-time speeds, signal strength, and local Wi-Fi usage breakdowns.</li>
+        <li><strong>Optional Per-App Tracking:</strong> When enabled by the user, kernel network accounting runs strictly locally on your computer with zero external reporting.</li>
+      </ul>
+
+      <h2>4. Strictly User-Initiated External Connections</h2>
+      <p>NetSpeedDash connects to external servers only for two explicit features:</p>
+      <ul>
+        <li><strong>Manual Speed Test (User-Initiated):</strong> Only when you click <em>Start Test</em>, temporary probe transfers occur against Cloudflare's public Speed Test edge servers (<code>speed.cloudflare.com</code>, governed by <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's Privacy Policy</a>) to measure throughput, ping, and jitter.</li>
+        <li><strong>Optional Update Check (Direct GitHub Releases build only):</strong> When enabled in Settings or triggered via <em>Check for updates</em>, the on-demand Dashboard queries GitHub's public Releases API for <code>jinsu-2005/NetSpeedDash</code> (governed by the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>). Microsoft Store (<code>MSIX</code>) builds disable external update checks completely.</li>
+      </ul>
+
+      <h2>5. Policy Updates &amp; Contact</h2>
+      <p>
+        Updates to this policy are published at this canonical URL and mirrored in the repository's <code>PRIVACY.md</code>. Questions or privacy concerns may be submitted to Jinsu J via
+        <a href="https://github.com/jinsu-2005/NetSpeedDash/issues" target="_blank" rel="noopener">GitHub Issues</a> or
+        <a href="https://github.com/jinsu-2005/NetSpeedDash/security/advisories/new" target="_blank" rel="noopener">GitHub Security Advisories</a>.
+      </p>
+    </main>
+  </div>
+</body>
+</html>

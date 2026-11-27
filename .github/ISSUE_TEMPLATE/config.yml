@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Official Website & Documentation
+    url: https://jinsu-2005.github.io/NetSpeedDash/
+    about: Download the latest Windows 11 release and explore features.
+  - name: Releases & Changelog
+    url: https://github.com/jinsu-2005/NetSpeedDash/releases
+    about: Check if your issue is already fixed in the latest release.

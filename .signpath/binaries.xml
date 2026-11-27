@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://signpath.io/artifact-configuration/v1 https://app.signpath.io/Web/artifact-configuration/v1.xsd">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="NetSpeedDash"
+                 product-version="${version}"
+                 file-version="${version}"
+                 company-name="Jinsu J"
+                 copyright="Copyright (c) 2026 Jinsu J"
+                 original-filename="${file.name}">
+      <include path="netspeeddash.exe" />
+      <include path="netspeeddash-widget.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

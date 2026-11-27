@@ -1,0 +1,389 @@
+import { ThemeTokens, AppState, Actions, GlassInput } from "theme.slint";
+
+export component ColorTokenTile inherits Rectangle {
+    in property <string> label;
+    in property <string> target;
+    in property <color> swatch-color;
+    in property <string> hex-text;
+
+    private property <length> popup-w: 268px;
+    private property <length> popup-h: 298px;
+    private property <bool> open-upward:
+        (root.absolute-position.y + root.height + 8px + root.popup-h) > (AppState.window-height * 1px)
+        && root.absolute-position.y > (root.popup-h + 8px);
+    private property <bool> open-left:
+        (root.absolute-position.x + root.popup-w) > (AppState.window-width * 1px)
+        && root.absolute-position.x > root.popup-w;
+
+    horizontal-stretch: 1;
+    min-width: 0px;
+    preferred-width: 0px;
+    height: 46px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: tile-ta.has-hover
+        ? ThemeTokens.accent-primary.with-alpha(0.42)
+        : ThemeTokens.card-border;
+    background: tile-ta.has-hover
+        ? (ThemeTokens.is-dark ? #ffffff0e : #0f172a08)
+        : (ThemeTokens.is-dark ? #ffffff06 : #0f172a04);
+    animate border-color { duration: 140ms; }
+    animate background { duration: 140ms; }
+
+    tile-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            Actions.open-color-picker(root.target, root.label);
+            picker-popup.show();
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 24px;
+                height: 24px;
+                border-radius: 7px;
+                clip: true;
+                border-width: 1px;
+                border-color: ThemeTokens.card-border;
+
+                Image {
+                    source: AppState.cp-tile-checker-img;
+                    width: 100%;
+                    height: 100%;
+                    image-fit: fill;
+                }
+                Rectangle {
+                    width: 100%;
+                    height: 100%;
+                    background: root.swatch-color;
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 1px;
+
+            Text {
+                text: root.label;
+                color: ThemeTokens.text-primary;
+                font-size: 12px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.hex-text;
+                color: ThemeTokens.text-secondary;
+                font-size: 10px;
+                font-weight: 600;
+                overflow: elide;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            Path {
+                width: 10px;
+                height: 10px;
+                viewbox-width: 12;
+                viewbox-height: 12;
+                stroke: ThemeTokens.text-secondary;
+                stroke-width: 1.5px;
+                MoveTo { x: 2.5; y: 4.5; }
+                LineTo { x: 6; y: 8; }
+                LineTo { x: 9.5; y: 4.5; }
+            }
+        }
+    }
+
+    picker-popup := PopupWindow {
+        x: root.open-left ? (root.width - root.popup-w) : 0px;
+        y: root.open-upward ? -(root.popup-h + 4px) : (root.height + 4px);
+        width: root.popup-w;
+        height: root.popup-h;
+        close-policy: close-on-click-outside;
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: ThemeTokens.card-border;
+            background: ThemeTokens.is-dark ? #11182cf8 : #fffffff8;
+            drop-shadow-blur: 24px;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-color: #00000052;
+
+            FocusScope {
+                width: 100%;
+                height: 100%;
+                init => { self.focus(); }
+                capture-key-pressed(ev) => {
+                    if (ev.text == Key.Escape) {
+                        picker-popup.close();
+                        return accept;
+                    }
+                    reject
+                }
+
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+
+                    // Header row: Token label + live swatch + Close X
+                    HorizontalLayout {
+                        spacing: 8px;
+                        height: 24px;
+                        Text {
+                            horizontal-stretch: 1;
+                            text: AppState.cp-label != "" ? AppState.cp-label : root.label;
+                            color: ThemeTokens.text-primary;
+                            font-size: 12px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 22px;
+                                height: 22px;
+                                border-radius: 6px;
+                                clip: true;
+                                border-width: 1px;
+                                border-color: ThemeTokens.card-border;
+                                Image { source: AppState.cp-tile-checker-img; width: 100%; height: 100%; image-fit: fill; }
+                                Rectangle { width: 100%; height: 100%; background: AppState.cp-preview-color; }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 22px;
+                                height: 22px;
+                                border-radius: 6px;
+                                background: cp-close-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.10) : transparent;
+                                Path {
+                                    width: 10px; height: 10px;
+                                    x: 6px; y: 6px;
+                                    viewbox-width: 10; viewbox-height: 10;
+                                    stroke: ThemeTokens.text-secondary;
+                                    stroke-width: 1.5px;
+                                    MoveTo { x: 1.5; y: 1.5; } LineTo { x: 8.5; y: 8.5; }
+                                    MoveTo { x: 8.5; y: 1.5; } LineTo { x: 1.5; y: 8.5; }
+                                }
+                                cp-close-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { picker-popup.close(); }
+                                }
+                            }
+                        }
+                    }
+
+                    // 2D Saturation / Value plane
+                    sv-box := Rectangle {
+                        height: 128px;
+                        border-radius: 8px;
+                        clip: true;
+                        border-width: 1px;
+                        border-color: ThemeTokens.card-border;
+                        background: @linear-gradient(90deg, #ffffff 0%, AppState.cp-hue-color 100%);
+
+                        Rectangle {
+                            width: 100%;
+                            height: 100%;
+                            background: @linear-gradient(180deg, #00000000 0%, #000000ff 100%);
+                        }
+
+                        // Crosshair thumb
+                        Rectangle {
+                            width: 12px;
+                            height: 12px;
+                            border-radius: 6px;
+                            x: clamp(sv-box.width * AppState.cp-sat - 6px, 0px, max(0px, sv-box.width - 12px));
+                            y: clamp(sv-box.height * (1.0 - AppState.cp-val) - 6px, 0px, max(0px, sv-box.height - 12px));
+                            border-width: 2px;
+                            border-color: #ffffff;
+                            background: transparent;
+                            drop-shadow-blur: 4px;
+                            drop-shadow-color: #000000aa;
+                        }
+
+                        TouchArea {
+                            mouse-cursor: crosshair;
+                            moved => {
+                                if (self.pressed) {
+                                    let s = clamp(self.mouse-x / max(1px, sv-box.width), 0.0, 1.0);
+                                    let v = 1.0 - clamp(self.mouse-y / max(1px, sv-box.height), 0.0, 1.0);
+                                    Actions.update-color-picker-hsva(AppState.cp-hue, s, v, AppState.cp-alpha);
+                                }
+                            }
+                            pointer-event(ev) => {
+                                if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                                    let s = clamp(self.mouse-x / max(1px, sv-box.width), 0.0, 1.0);
+                                    let v = 1.0 - clamp(self.mouse-y / max(1px, sv-box.height), 0.0, 1.0);
+                                    Actions.update-color-picker-hsva(AppState.cp-hue, s, v, AppState.cp-alpha);
+                                }
+                            }
+                        }
+                    }
+
+                    // Hue Spectrum Bar
+                    hue-track := Rectangle {
+                        height: 14px;
+                        border-radius: 7px;
+                        border-width: 1px;
+                        border-color: ThemeTokens.card-border;
+                        background: @linear-gradient(
+                            90deg,
+                            #ff0000 0%,
+                            #ffff00 16.67%,
+                            #00ff00 33.33%,
+                            #00ffff 50%,
+                            #0000ff 66.67%,
+                            #ff00ff 83.33%,
+                            #ff0000 100%
+                        );
+
+                        Rectangle {
+                            width: 14px;
+                            height: 14px;
+                            border-radius: 7px;
+                            x: clamp((hue-track.width - 14px) * (AppState.cp-hue / 360.0), 0px, max(0px, hue-track.width - 14px));
+                            y: 0px;
+                            background: #ffffff;
+                            border-width: 2px;
+                            border-color: #0f172a;
+                        }
+
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            moved => {
+                                if (self.pressed) {
+                                    let h = clamp(self.mouse-x / max(1px, hue-track.width), 0.0, 1.0) * 359.5;
+                                    Actions.update-color-picker-hsva(h, AppState.cp-sat, AppState.cp-val, AppState.cp-alpha);
+                                }
+                            }
+                            pointer-event(ev) => {
+                                if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                                    let h = clamp(self.mouse-x / max(1px, hue-track.width), 0.0, 1.0) * 359.5;
+                                    Actions.update-color-picker-hsva(h, AppState.cp-sat, AppState.cp-val, AppState.cp-alpha);
+                                }
+                            }
+                        }
+                    }
+
+                    // Alpha Opacity Bar (over checkerboard)
+                    alpha-track := Rectangle {
+                        height: 14px;
+                        border-radius: 7px;
+                        clip: true;
+                        border-width: 1px;
+                        border-color: ThemeTokens.card-border;
+
+                        Image {
+                            source: AppState.cp-checker-img;
+                            width: 100%;
+                            height: 100%;
+                            image-fit: fill;
+                        }
+                        Rectangle {
+                            width: 100%;
+                            height: 100%;
+                            background: @linear-gradient(
+                                90deg,
+                                AppState.cp-opaque-color.with-alpha(0.0) 0%,
+                                AppState.cp-opaque-color.with-alpha(1.0) 100%
+                            );
+                        }
+                        Rectangle {
+                            width: 14px;
+                            height: 14px;
+                            border-radius: 7px;
+                            x: clamp((alpha-track.width - 14px) * AppState.cp-alpha, 0px, max(0px, alpha-track.width - 14px));
+                            y: 0px;
+                            background: #ffffff;
+                            border-width: 2px;
+                            border-color: #0f172a;
+                        }
+
+                        TouchArea {
+                            mouse-cursor: pointer;
+                            moved => {
+                                if (self.pressed) {
+                                    let a = clamp(self.mouse-x / max(1px, alpha-track.width), 0.0, 1.0);
+                                    Actions.update-color-picker-hsva(AppState.cp-hue, AppState.cp-sat, AppState.cp-val, a);
+                                }
+                            }
+                            pointer-event(ev) => {
+                                if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                                    let a = clamp(self.mouse-x / max(1px, alpha-track.width), 0.0, 1.0);
+                                    Actions.update-color-picker-hsva(AppState.cp-hue, AppState.cp-sat, AppState.cp-val, a);
+                                }
+                            }
+                        }
+                    }
+
+                    // #RRGGBBAA Hex Input + Alpha % readout
+                    HorizontalLayout {
+                        spacing: 8px;
+                        height: 30px;
+                        GlassInput {
+                            horizontal-stretch: 1;
+                            text <=> AppState.cp-hex;
+                            placeholder: "#RRGGBBAA";
+                            edited(val) => { Actions.set-color-picker-hex(val); }
+                        }
+                        Rectangle {
+                            width: 48px;
+                            height: 30px;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: ThemeTokens.card-border;
+                            background: ThemeTokens.is-dark ? #070b16cc : #f1f5f9e6;
+                            Text {
+                                text: Math.round(AppState.cp-alpha * 100) + "%";
+                                color: ThemeTokens.text-primary;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    // 6 Quick Active-Theme Swatches
+                    HorizontalLayout {
+                        spacing: 8px;
+                        height: 22px;
+                        alignment: start;
+                        for sw[i] in AppState.cp-quick-swatches: Rectangle {
+                            width: 22px;
+                            height: 22px;
+                            border-radius: 11px;
+                            border-width: 1px;
+                            border-color: sw-ta.has-hover ? ThemeTokens.text-primary : ThemeTokens.card-border;
+                            background: sw;
+                            sw-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => {
+                                    if (i < AppState.cp-quick-hexes.length) {
+                                        Actions.set-color-picker-hex(AppState.cp-quick-hexes[i]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

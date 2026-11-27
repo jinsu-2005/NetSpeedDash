@@ -1,0 +1,860 @@
+export struct WifiCardItem {
+    ssid: string,
+    is-connected: bool,
+    signal-bars: int,
+    link-text: string,
+    download-text: string,
+    upload-text: string,
+    total-text: string,
+    share-fraction: float,
+    selected: bool,
+}
+
+export struct ThemeCardItem {
+    id: string,
+    name: string,
+    is-dark: bool,
+    bg-color: color,
+    bg2-color: color,
+    accent-color: color,
+    dl-color: color,
+    ul-color: color,
+    active: bool,
+}
+
+export struct ThemeCardRow {
+    items: [ThemeCardItem],
+}
+
+export struct ArrowPackItem {
+    id: string,
+    label: string,
+    badge-text: string,
+    up-icon: image,
+    down-icon: image,
+    use-bitmap: bool,
+    active: bool,
+}
+
+export struct ArrowPackRow {
+    items: [ArrowPackItem],
+}
+
+export struct SpeedTestHistoryItem {
+    tested-at: string,
+    ping: string,
+    jitter: string,
+    download: string,
+    upload: string,
+    server: string,
+}
+
+export struct AppUsageItem {
+    exe-name: string,
+    display-name: string,
+    download-text: string,
+    upload-text: string,
+    total-text: string,
+    share-fraction: float,
+}
+
+export struct LiveAppSpeedItem {
+    exe-name: string,
+    display-name: string,
+    active-ssid: string,
+    download-text: string,
+    upload-text: string,
+    total-text: string,
+    session-total-text: string,
+    is-active: bool,
+}
+
+export global ThemeTokens {
+    in property <bool> is-dark: true;
+    in property <string> app-font-family: "Segoe UI Variable";
+    in property <color> window-bg: #0b0f19;
+    in property <color> window-bg-2: #0f1625;
+    in property <color> card-bg: #121929e0;
+    in property <color> card-border: #ffffff12;
+    in property <color> sidebar-bg: #090d17ee;
+    in property <color> text-primary: #f8fafc;
+    in property <color> text-secondary: #94a3b8;
+    in property <color> accent-primary: #38bdf8;
+    in property <color> accent-secondary: #818cf8;
+    in property <color> download-color: #38bdf8;
+    in property <color> upload-color: #818cf8;
+    in property <color> success-color: #10b981;
+    in property <color> warning-color: #f59e0b;
+    in property <float> window-opacity: 0.86;
+}
+
+export global L10n {
+    in property <string> tab-overview: "Live Monitor";
+    in property <string> tab-usage: "Data Usage";
+    in property <string> tab-speedtest: "Speed Test";
+    in property <string> tab-taskbar: "Appearance";
+    in property <string> tab-themes: "Themes";
+    in property <string> tab-settings: "Settings";
+    in property <string> tab-about: "About";
+
+    in property <string> download: "Download";
+    in property <string> upload: "Upload";
+    in property <string> live-speed: "Live Speed";
+    in property <string> wifi: "Wi-Fi";
+    in property <string> link: "Link";
+    in property <string> local-ip: "Local IP";
+    in property <string> ping: "Ping";
+
+    in property <string> windows-tracker-30d: "Windows Tracker (30 Days)";
+    in property <string> app-tracker: "App Tracker";
+    in property <string> today: "Today";
+    in property <string> seven-days: "7 Days";
+    in property <string> thirty-days: "30 Days";
+    in property <string> day: "Day";
+    in property <string> week: "Week";
+    in property <string> month: "Month";
+    in property <string> year: "Year";
+    in property <string> all-networks: "All Networks";
+    in property <string> wifi-networks: "Wi-Fi Networks";
+    in property <string> export-csv: "Export CSV";
+    in property <string> total: "Total";
+    in property <string> tracker-paused: "NetSpeedDash Data Tracker is turned off.";
+    in property <string> enable-tracker: "Enable Tracker";
+    in property <string> loading-usage: "Syncing Windows usage data...";
+
+    in property <string> speed-test: "Internet Speed Test";
+    in property <string> start-test: "Start Test";
+    in property <string> stop-test: "Stop";
+    in property <string> jitter: "Jitter";
+    in property <string> server: "Edge Node";
+    in property <string> recent-tests: "Recent Tests";
+
+    in property <string> taskbar-preview: "Appearance Preview";
+    in property <string> dark-taskbar: "Dark Taskbar";
+    in property <string> light-taskbar: "Light Taskbar";
+    in property <string> arrow-icons: "Arrow Icons";
+    in property <string> more-icons: "More Icons";
+    in property <string> less-icons: "Hide Extra Icons";
+    in property <string> colors-style: "Colors & Pill Style";
+    in property <string> units-layout-position: "Units, Typography & Position";
+    in property <string> unit: "Unit";
+    in property <string> decimals: "Decimals";
+    in property <string> idle-threshold: "<0.1 idle threshold";
+    in property <string> layout: "Layout";
+    in property <string> weight: "Weight";
+    in property <string> font: "Font";
+    in property <string> font-scale: "Font Scale";
+    in property <string> dpi-override: "DPI Override";
+    in property <string> reset: "Reset";
+    in property <string> reset-defaults: "Reset to Defaults";
+
+    in property <string> backdrop: "Backdrop";
+    in property <string> surface-opacity: "Surface Opacity";
+    in property <string> custom-theme: "Custom Theme";
+    in property <string> save: "Save";
+    in property <string> export-lbl: "Export";
+    in property <string> import-lbl: "Import";
+    in property <string> light-themes: "Light Themes";
+    in property <string> dark-themes: "Dark Themes";
+    in property <string> custom-themes: "Custom Themes";
+    in property <string> active: "Active";
+
+    in property <string> app-font: "App Font";
+    in property <string> language: "Language";
+    in property <string> start-with-windows: "Start with Windows";
+    in property <string> hide-fullscreen: "Hide in fullscreen";
+    in property <string> refresh-rate: "Refresh rate";
+    in property <string> enable-app-tracker: "Track data usage";
+    in property <string> network-adapter: "Network adapter";
+    in property <string> show-virtual-adapters: "Show virtual adapters";
+    in property <string> export-usage-report: "Export data usage report";
+    in property <string> updates: "Updates";
+    in property <string> check-updates: "Check for updates";
+    in property <string> update-now: "Update Now";
+    in property <string> auto-check-updates: "Check for updates when launching NetSpeedDash";
+
+    in property <string> creator: "Creator";
+    in property <string> license: "License";
+    in property <string> data-folder: "Local Data Folder";
+    in property <string> open-data-folder: "Open Data Folder";
+    in property <string> github-profile: "GitHub Repository";
+    in property <string> about-summary: "Lightweight Windows 11 taskbar and floating network speed monitor with local Wi-Fi and per-app data usage tracking, built-in speed test, and zero telemetry.";
+    in property <string> launch-widget: "Launch Widget";
+    in property <string> close-widget: "Close Widget";
+    in property <string> clear-history: "Clear History";
+    in property <string> app-usage: "App Usage Breakdown";
+    in property <string> per-app-tracking: "Track per-app usage";
+    in property <string> enable-elevated-task: "Enable Admin Permission";
+    in property <string> elevated-task-subtitle: "Requires one-time admin permission while the widget is running";
+    in property <string> click-bar-hint: "Click any chart bar to inspect per-app data usage.";
+    in property <string> live-active-apps: "Live Active Apps";
+    in property <string> hide-when-network-off: "Hide widget when network is off";
+    in property <string> ultra-widget-ram: "Ultra RAM Optimization for Widget";
+    in property <string> ultra-widget-ram-subtitle: "Uses a minimal software renderer (~1 MB RAM) with simpler font rendering";
+    in property <string> sync-widget-colors: "Sync Widget Colors with Active Theme";
+    in property <string> click-through-locked: "Click-through when locked";
+    in property <string> app-theme: "App Theme";
+    in property <string> system-default: "System Default";
+    in property <string> theme-light: "Light";
+    in property <string> theme-dark: "Dark";
+    in property <string> more-themes: "More Themes";
+    in property <string> icon-style: "Icon Style";
+    in property <string> colorful: "Colorful";
+    in property <string> monochrome: "Monochrome";
+    in property <string> dynamic-arrow-spacing: "Dynamic arrow-to-speed spacing";
+    in property <string> arrow-gap: "Arrow-to-speed gap";
+    in property <string> hide-floating-fullscreen: "Hide floating widget in fullscreen";
+    in property <string> time-format: "Time format";
+    in property <string> date-format: "Date format";
+    in property <string> website: "Website";
+    in property <string> issues-support: "Report an Issue / Support";
+    in property <string> total-today: "Total Today";
+    in property <string> peak: "Peak";
+    in property <string> range-last-60s: "Last 60s";
+    in property <string> range-last-3m: "Last 3 Min";
+    in property <string> range-last-5m: "Last 5 Min";
+    in property <string> range-last-60m: "Last 60 Min";
+    in property <string> range-custom: "Custom";
+    in property <string> min-short: "min";
+    in property <string> apply: "Apply";
+    in property <string> full-screen: "Full Screen";
+    in property <string> compact: "Compact";
+    in property <string> show-idle-apps: "Show idle apps";
+    in property <string> turn-on-per-app: "Turn on per-app usage";
+    in property <string> col-application: "Application";
+    in property <string> col-network: "Network";
+    in property <string> col-live-total: "Live Total";
+    in property <string> col-session-total: "Session Total";
+    in property <string> clear: "Clear";
+    in property <string> no-app-traffic: "No application traffic recorded in this period yet.";
+    in property <string> dblclick-day-hint: "Double-click a day bar to open";
+    in property <string> dblclick-month-hint: "Double-click a month bar to open";
+    in property <string> info-app-tracker-desc: "Data usage recorded locally by NetSpeedDash.";
+    in property <string> info-windows-tracker-desc: "Overall system-wide network usage from Windows over the last 30 days.";
+    in property <string> info-live-apps-desc: "Apps actively sending or receiving data right now.";
+    in property <string> info-all-networks-desc: "Shows combined usage across every Wi-Fi and wired network. Selected automatically when switching views or moving to a date where a filtered network wasn't used.";
+    in property <string> custom-network: "Custom Network";
+    in property <string> info-custom-network-desc: "Click any Wi-Fi card below to isolate the chart and app breakdown to that network. Click the card again or press All Networks to return.";
+    in property <string> sec-widget-mode: "Widget Mode & Position";
+    in property <string> display-mode: "Display Mode";
+    in property <string> taskbar-dock: "Taskbar Dock";
+    in property <string> floating-widget: "Floating Widget";
+    in property <string> floating-style: "Floating Widget Style";
+    in property <string> always-on-top: "Always on Top";
+    in property <string> lock-floating-pos: "Lock Floating Position";
+    in property <string> click-through-subtitle: "Pass mouse clicks through locked widget (hold Ctrl to interact)";
+    in property <string> floating-opacity: "Floating Opacity";
+    in property <string> floating-radius: "Floating Radius";
+    in property <string> floating-scale: "Floating Scale";
+    in property <string> upload-up-icon: "Upload Up SVG/PNG";
+    in property <string> upload-down-icon: "Upload Down SVG/PNG";
+    in property <string> sec-typography-colors: "Typography & Colors";
+    in property <string> font-size-pt: "Font Size (pt)";
+    in property <string> weight-light: "Light";
+    in property <string> weight-regular: "Regular";
+    in property <string> weight-medium: "Medium";
+    in property <string> weight-semibold: "SemiBold";
+    in property <string> weight-bold: "Bold";
+    in property <string> adapt-dark-light-taskbar: "Adapt automatically to Dark/Light taskbar";
+    in property <string> editing-light-palette: "Editing: Light Taskbar Palette";
+    in property <string> editing-dark-palette: "Editing: Dark Taskbar Palette";
+    in property <string> up-arrow: "Up Arrow";
+    in property <string> up-text: "Up Text";
+    in property <string> down-arrow: "Down Arrow";
+    in property <string> down-text: "Down Text";
+    in property <string> pill-fill: "Pill Fill";
+    in property <string> pill-border: "Pill Border";
+    in property <string> glow-color: "Glow Color";
+    in property <string> pill-opacity: "Pill Opacity";
+    in property <string> glow-intensity: "Glow Intensity";
+    in property <string> corner-radius: "Corner Radius";
+    in property <string> border-width: "Border Width";
+    in property <string> speed-reactive-glow: "Speed-reactive glow";
+    in property <string> sec-display-format: "Display Format";
+    in property <string> unit-type: "Unit type";
+    in property <string> hide-kbps: "Hide Kbps (always Mbps / Gbps)";
+    in property <string> hide-kbps-subtitle: "Keep small speeds in Mbps instead of scaling down to Kbps";
+    in property <string> show-raw-bytes: "Show bytes (B/s)";
+    in property <string> show-raw-bytes-subtitle: "Show very low speeds in raw B/s instead of flooring at KB/s";
+    in property <string> hide-kbytes: "Hide KB/s (always MB/s / GB/s)";
+    in property <string> hide-kbytes-subtitle: "Keep small speeds in MB/s instead of scaling down to KB/s";
+    in property <string> decimal-places: "Decimal places";
+    in property <string> sec-layout-position: "Interface Layout & Positioning";
+    in property <string> swap-ul-dl: "Swap upload / download order";
+    in property <string> hide-arrows: "Hide arrows";
+    in property <string> hide-unit-suffix: "Hide unit suffix";
+    in property <string> short-unit-labels: "Short unit labels (e.g. Mb, KB)";
+    in property <string> line-spacing: "Line spacing";
+    in property <string> auto-label: "Auto";
+    in property <string> offset-x: "Offset X";
+    in property <string> offset-y: "Offset Y";
+    in property <string> sec-speed-color-coding: "Speed Color Coding";
+    in property <string> enable-speed-color-coding: "Enable speed-based color coding";
+    in property <string> speed-color-coding-subtitle: "Tint speed text smoothly across Low, Medium, and High throughput tiers";
+    in property <string> low-idle-threshold: "Low / Idle Threshold";
+    in property <string> high-speed-threshold: "High Speed Threshold";
+    in property <string> low-idle: "Low / Idle";
+    in property <string> medium-speed: "Medium Speed";
+    in property <string> high-speed: "High Speed";
+    in property <string> hide-presets: "Hide Presets";
+    in property <string> presets-and-custom: "16 Presets & Custom";
+    in property <string> theme-name-placeholder: "Theme name";
+    in property <string> backdrop-mica: "Mica";
+    in property <string> backdrop-acrylic: "Acrylic";
+    in property <string> backdrop-solid: "Solid";
+    in property <string> time-fmt-24h: "24-hour (14:30)";
+    in property <string> time-fmt-12h: "12-hour (2:30 PM)";
+    in property <string> sec-interface-language: "Interface & Language";
+    in property <string> sec-behavior-sampling: "Behavior & Sampling";
+    in property <string> sec-data-usage: "Data Usage";
+    in property <string> sec-network-adapter: "Network Adapter";
+    in property <string> sec-updates-data: "Updates & Data";
+    in property <string> sec-data-export: "Data Export";
+    in property <string> updating: "Updating...";
+    in property <string> status-connected: "Connected";
+    in property <string> per-app-active-desc: "Monitoring live apps";
+    in property <string> per-app-off-desc: "Per-app tracking is off";
+    in property <string> issues-subtitle: "Bug reports, feedback & feature requests";
+    in property <string> privacy-policy: "Privacy Policy";
+    in property <string> update-available: "Update Available";
+    in property <string> skip-this-version: "Skip This Version";
+    in property <string> remind-me-later: "Remind Me Later";
+}
+
+export global AppState {
+    in-out property <string> active-tab: "overview";
+    in-out property <bool> is-maximized: false;
+    in-out property <float> window-width: 1120.0;
+    in-out property <float> window-height: 740.0;
+    in-out property <bool> sidebar-collapsed: false;
+    in-out property <bool> sidebar-user-toggled: false;
+    in property <bool> is-msstore-build: false;
+    in-out property <int> theme-mode-idx: 0;
+    in property <bool> show-titlebar-theme-toggle: true;
+    in-out property <string> icon-style: "colorful";
+    in-out property <bool> show-more-themes: false;
+    in-out property <bool> update-modal-visible: false;
+
+    // Auto-dismissing floating toast
+    in property <string> toast-message: "";
+    in property <bool> toast-visible: false;
+
+    // Overview telemetry
+    in property <string> live-dl-value: "0.0";
+    in property <string> live-dl-unit: "Kbps";
+    in property <string> live-ul-value: "0.0";
+    in property <string> live-ul-unit: "Kbps";
+    in property <string> peak-dl-text: "Peak: 0.0 Mbps";
+    in property <string> peak-ul-text: "Peak: 0.0 Mbps";
+    in property <string> live-today-value: "0";
+    in property <string> live-today-unit: "MB";
+    in property <string> live-today-delta: "Today's combined";
+    in property <bool> live-today-delta-positive: true;
+    in property <image> dl-sparkline-img;
+    in property <image> ul-sparkline-img;
+    in property <image> today-bars-img;
+    in-out property <int> live-graph-range-idx: 0;
+    in-out property <string> live-custom-minutes-text: "15";
+    in-out property <bool> live-graph-expanded: false;
+    in property <string> adapter-name: "Detecting...";
+    in property <string> wifi-ssid: "—";
+    in property <int> wifi-signal: 0;
+    in property <string> link-speed-text: "—";
+    in property <string> local-ip-text: "—";
+    in property <string> adapter-status-text: "Connected";
+    in property <string> ping-text: "— ms";
+    in property <image> spline-chart;
+
+    // Dual Data Usage Trackers
+    in-out property <string> usage-tracker-mode: "app";
+    in-out property <string> usage-windows-window: "7d";
+    in-out property <string> usage-win-custom-start: "";
+    in-out property <string> usage-win-custom-end: "";
+    in-out property <string> usage-app-timeframe: "month";
+    in-out property <string> usage-selected-ssid: "";
+    in-out property <bool> app-tracker-enabled: true;
+    in-out property <bool> per-app-tracker-enabled: false;
+    in property <bool> is-elevated: false;
+    in property <bool> etw-active: false;
+    in property <bool> elevated-task-registered: false;
+    in property <string> elevated-service-state: "standard";
+    in property <string> etw-diag-badge: "Off";
+    in property <string> etw-diag-detail: "0 apps saved in history";
+    in property <string> usage-period-label: "";
+    in property <bool> usage-can-prev: false;
+    in property <bool> usage-can-next: false;
+    in property <bool> usage-has-data: false;
+    in property <bool> usage-loading: true;
+    in property <string> usage-total-dl: "—";
+    in property <string> usage-total-ul: "—";
+    in property <string> usage-total-all: "—";
+    in property <image> usage-chart;
+    in property <string> usage-y-top: "3 MB";
+    in property <string> usage-y-hi: "2 MB";
+    in property <string> usage-y-lo: "1 MB";
+    in property <[string]> usage-x-labels;
+    in property <[WifiCardItem]> wifi-cards;
+    in-out property <int> usage-selected-bucket-idx: -1;
+    in property <string> usage-selected-bucket-label: "";
+    in property <string> usage-selected-dl: "";
+    in property <string> usage-selected-ul: "";
+    in property <string> usage-selected-total: "";
+    in property <[AppUsageItem]> usage-app-rows;
+    in property <string> usage-app-notice: "";
+    in property <[LiveAppSpeedItem]> live-active-apps;
+    in-out property <bool> show-live-active-apps: true;
+    in-out property <bool> show-idle-live-apps: false;
+
+    // Speed Test
+    in property <string> st-phase: "idle";
+    in property <string> st-phase-label: "Ready";
+    in property <bool> st-running: false;
+    in property <bool> st-has-waveform: false;
+    in property <float> st-progress: 0.0;
+    in property <string> st-live-mbps: "0.0";
+    in property <string> st-ping: "— ms";
+    in property <string> st-jitter: "— ms";
+    in property <string> st-download: "— Mbps";
+    in property <string> st-upload: "— Mbps";
+    in property <string> st-server: "Cloudflare Edge";
+    in property <image> st-gauge-img;
+    in property <image> st-waveform-img;
+    in property <[SpeedTestHistoryItem]> st-history;
+
+    // Widget Mode & Floating Options
+    in-out property <bool> bar-running: false;
+    in-out property <string> widget-mode: "docked";
+    in-out property <string> floating-style: "compact_pill";
+    in-out property <int> floating-style-idx: 0;
+    in-out property <bool> floating-always-on-top: true;
+    in-out property <bool> floating-locked: false;
+    in-out property <bool> floating-click-through: false;
+    in-out property <float> floating-opacity: 0.88;
+    in-out property <float> floating-corner-radius: 12.0;
+    in-out property <float> floating-scale: 1.0;
+
+    // Appearance, Color Tokens & Icon Customizer
+    in-out property <bool> sync-widget-colors-with-theme: true;
+    in-out property <bool> tb-editing-light-palette: false;
+    in property <color> tb-up-arrow-color: #818cf8;
+    in property <color> tb-up-text-color: #f8fafc;
+    in property <color> tb-dn-arrow-color: #38bdf8;
+    in property <color> tb-dn-text-color: #f8fafc;
+    in property <color> tb-pill-bg-color: #0b0f19e0;
+    in property <color> tb-border-color: #ffffff16;
+    in property <color> tb-glow-color: #38bdf844;
+    in-out property <string> tb-up-arrow-hex: "#818CF8FF";
+    in-out property <string> tb-up-text-hex: "#F8FAFCFF";
+    in-out property <string> tb-dn-arrow-hex: "#38BDF8FF";
+    in-out property <string> tb-dn-text-hex: "#F8FAFCFF";
+    in-out property <string> tb-pill-bg-hex: "#0B0F19E0";
+    in-out property <string> tb-border-hex: "#FFFFFF16";
+    in-out property <string> tb-glow-hex: "#38BDF844";
+    in-out property <float> tb-pill-opacity: 0.80;
+    in-out property <float> tb-corner-radius: 8.0;
+    in-out property <float> tb-border-width: 1.0;
+    in-out property <float> tb-glow-intensity: 0.30;
+    in-out property <bool> tb-speed-reactive-glow: true;
+    in-out property <string> tb-layout-mode: "two_line";
+    in-out property <string> tb-font-family: "Segoe UI Variable";
+    in-out property <string> tb-font-weight: "semibold";
+    in-out property <float> tb-font-size-pt: 10.5;
+    in-out property <float> tb-font-scale: 1.0;
+    in-out property <float> tb-dpi-override: 0.0;
+    in-out property <int> tb-offset-x: 0;
+    in-out property <int> tb-offset-y: 0;
+    in-out property <string> tb-unit-mode: "auto_bits";
+    in-out property <int> tb-unit-idx: 0;
+    in-out property <int> tb-decimals: 1;
+    in-out property <bool> tb-idle-lt-01: false;
+    in-out property <bool> tb-hide-kbps: false;
+    in-out property <bool> tb-show-raw-bytes: false;
+    in-out property <bool> tb-hide-kbytes: false;
+    in-out property <bool> tb-swap-order: false;
+    in-out property <bool> tb-hide-arrows: false;
+    in-out property <bool> tb-hide-unit-suffix: false;
+    in-out property <bool> tb-short-unit-labels: false;
+    in-out property <int> tb-line-spacing-px: 0;
+    in-out property <bool> tb-auto-dark-light: false;
+    in-out property <bool> tb-color-coding: false;
+    in-out property <float> tb-speed-low-mbps: 1.0;
+    in-out property <float> tb-speed-high-mbps: 20.0;
+    in property <color> tb-color-low: #f8fafc;
+    in property <color> tb-color-medium: #38bdf8;
+    in property <color> tb-color-high: #10b981;
+    in-out property <string> tb-color-low-hex: "#F8FAFCFF";
+    in-out property <string> tb-color-medium-hex: "#38BDF8FF";
+    in-out property <string> tb-color-high-hex: "#10B981FF";
+    in property <string> custom-up-path: "";
+    in property <string> custom-dn-path: "";
+    in property <[ArrowPackRow]> favorite-arrow-rows;
+    in property <[ArrowPackRow]> extra-arrow-rows;
+    in-out property <bool> show-extra-arrows: false;
+    in property <int> extra-arrow-count: 14;
+    in-out property <bool> floating-hide-fullscreen: true;
+    in-out property <bool> tb-dynamic-arrow-spacing: false;
+    in-out property <int> tb-arrow-speed-gap-px: 4;
+    in-out property <int> time-format-idx: 0;
+    in-out property <int> date-format-idx: 0;
+    in property <image> cp-tile-checker-img;
+
+    // Active HSV+Alpha Color Picker Popover State
+    in property <string> cp-target: "";
+    in property <string> cp-label: "";
+    in-out property <float> cp-hue: 198.0;
+    in-out property <float> cp-sat: 0.77;
+    in-out property <float> cp-val: 0.97;
+    in-out property <float> cp-alpha: 1.0;
+    in property <color> cp-hue-color: #00bfff;
+    in property <color> cp-opaque-color: #38bdf8;
+    in property <color> cp-preview-color: #38bdf8;
+    in-out property <string> cp-hex: "#38BDF8FF";
+    in property <[color]> cp-quick-swatches: [#38bdf8, #818cf8, #10b981, #f59e0b, #f8fafc, #0f172a];
+    in property <[string]> cp-quick-hexes: ["#38BDF8FF", "#818CF8FF", "#10B981FF", "#F59E0BFF", "#F8FAFCFF", "#0F172AFF"];
+    in property <image> cp-checker-img;
+
+    // Fonts & Languages
+    in property <[string]> available-fonts;
+    in-out property <int> app-font-idx: 0;
+    in-out property <int> tb-font-idx: 0;
+    in property <[string]> language-labels;
+    in property <[string]> language-fonts: [];
+    in-out property <int> language-idx: 0;
+
+    // Themes & Glass Studio
+    in property <[ThemeCardRow]> light-theme-rows;
+    in property <[ThemeCardRow]> dark-theme-rows;
+    in property <[ThemeCardRow]> custom-theme-rows;
+    in-out property <string> backdrop-mode: "mica";
+    in-out property <string> custom-theme-name: "My Custom Theme";
+
+    // System, Updates & About
+    in-out property <bool> start-with-windows: false;
+    in-out property <bool> auto-hide-fullscreen: true;
+    in-out property <bool> hide-when-network-off: true;
+    in-out property <bool> ultra-widget-ram-mode: false;
+    in-out property <int> refresh-interval-ms: 1000;
+    in-out property <bool> show-virtual-adapters: false;
+    in property <[string]> adapter-labels;
+    in-out property <int> adapter-current-idx: 0;
+    in property <string> app-version: "1.0.0";
+    in-out property <bool> auto-check-updates: true;
+    in property <string> update-status: "Up to date";
+    in property <bool> update-available: false;
+    in property <string> update-latest-ver: "";
+    in property <string> update-notes: "";
+    in property <bool> update-downloading: false;
+    in property <float> update-download-progress: 0.0;
+    in property <string> data-dir-path: "";
+}
+
+export global Actions {
+    callback drag-window();
+    callback minimize-window();
+    callback toggle-maximize();
+    callback close-window();
+    callback select-tab(string);
+
+    callback hover-spline-xy(float, float);
+    callback select-live-graph-range(int);
+    callback apply-live-custom-minutes(string);
+
+    // Dual usage trackers & Live Active Apps
+    callback select-tracker-mode(string);
+    callback select-windows-window(string);
+    callback apply-windows-custom-range(string, string);
+    callback select-app-timeframe(string);
+    callback step-period(int);
+    callback select-wifi-ssid(string);
+    callback refresh-usage();
+    callback export-csv();
+    callback set-enable-app-tracker(bool);
+    callback set-enable-per-app-tracker(bool);
+    callback set-show-idle-live-apps(bool);
+    callback click-usage-bar(float);
+    callback double-click-usage-bar(float);
+    callback clear-usage-bar-selection();
+    callback enable-elevated-task();
+    callback restart-elevated-bar();
+    callback disable-elevated-task();
+
+    // Speed test
+    callback start-speed-test();
+    callback stop-speed-test();
+    callback clear-speed-test-history();
+
+    // Appearance, Widget & Icons
+    callback toggle-bar-widget();
+    callback reset-appearance-defaults();
+    callback set-sync-widget-colors(bool);
+    callback set-editing-light-palette(bool);
+    callback open-color-picker(string, string);
+    callback update-color-picker-hsva(float, float, float, float);
+    callback set-color-picker-hex(string);
+    callback set-widget-mode(string);
+    callback set-floating-str(string, string);
+    callback set-floating-bool(string, bool);
+    callback set-floating-float(string, float);
+    callback set-taskbar-int(string, int);
+    callback select-arrow-pack(string);
+    callback toggle-extra-arrows();
+    callback pick-custom-icon(bool);
+    callback clear-custom-icons();
+    callback set-taskbar-float(string, float);
+    callback set-taskbar-bool(string, bool);
+    callback set-taskbar-str(string, string);
+    callback select-taskbar-font-index(int);
+    callback nudge-offset(int, int);
+    callback set-unit-mode(string);
+    callback set-decimals(int);
+    callback set-idle-lt-01(bool);
+
+    // Themes
+    callback select-app-theme-mode(int);
+    callback toggle-flagship-theme();
+    callback set-icon-style(string);
+    callback apply-theme(string);
+    callback delete-custom-theme(string);
+    callback set-backdrop-mode(string);
+    callback set-window-opacity(float);
+    callback save-custom-theme(string);
+    callback export-theme-json();
+    callback import-theme-json();
+
+    // Settings, Fonts, Language, Updates & About
+    callback select-app-font-index(int);
+    callback select-language-index(int);
+    callback select-time-format-index(int);
+    callback select-date-format-index(int);
+    callback set-start-with-windows(bool);
+    callback set-auto-hide-fullscreen(bool);
+    callback set-hide-when-network-off(bool);
+    callback set-ultra-widget-ram-mode(bool);
+    callback set-refresh-interval(int);
+    callback set-show-virtual-adapters(bool);
+    callback select-adapter-index(int);
+    callback set-auto-check-updates(bool);
+    callback check-updates();
+    callback install-update();
+    callback skip-update-version();
+    callback dismiss-update-modal();
+    callback remove-elevated-service();
+    callback open-website();
+    callback open-github();
+    callback open-issues();
+    callback open-data-folder();
+    callback open-license();
+    callback open-privacy();
+}
+
+export component GlassCard inherits Rectangle {
+    in property <color> border-tint: ThemeTokens.card-border;
+    background: ThemeTokens.card-bg;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: root.border-tint;
+    drop-shadow-blur: 14px;
+    drop-shadow-offset-y: 3px;
+    drop-shadow-color: ThemeTokens.is-dark ? #00000028 : #0f172a0e;
+}
+
+export component PillButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    in property <bool> enabled: true;
+    in property <color> active-color: ThemeTokens.accent-primary;
+    callback clicked();
+
+    height: 30px;
+    min-width: 54px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.active
+        ? root.active-color.with-alpha(0.38)
+        : (ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.14) : ThemeTokens.card-border);
+    background: !root.enabled
+        ? (ThemeTokens.is-dark ? #ffffff06 : #0f172a06)
+        : (root.active
+            ? root.active-color.with-alpha(0.18)
+            : (ta.has-hover
+                ? (ThemeTokens.is-dark ? #ffffff12 : #0f172a0c)
+                : (ThemeTokens.is-dark ? #ffffff08 : #0f172a06)));
+    opacity: root.enabled ? 1.0 : 0.42;
+    animate background { duration: 140ms; }
+    animate border-color { duration: 140ms; }
+
+    HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 11px;
+        alignment: center;
+        Text {
+            text: root.label;
+            color: root.active ? ThemeTokens.text-primary : ThemeTokens.text-secondary;
+            font-size: 12px;
+            font-weight: root.active ? 700 : 500;
+            vertical-alignment: center;
+        }
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { if (root.enabled) { root.clicked(); } }
+    }
+}
+
+export component GlassSwitch inherits Rectangle {
+    in-out property <bool> checked: false;
+    callback toggled(bool);
+
+    width: 42px;
+    height: 22px;
+    border-radius: 11px;
+    background: root.checked
+        ? ThemeTokens.accent-primary
+        : (ThemeTokens.is-dark ? #ffffff24 : #0f172a24);
+    animate background { duration: 150ms; }
+
+    Rectangle {
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        y: 3px;
+        x: root.checked ? 23px : 3px;
+        background: #ffffff;
+        drop-shadow-blur: 4px;
+        drop-shadow-color: #00000033;
+        animate x { duration: 150ms; easing: ease-out; }
+    }
+
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+export component GlassSlider inherits Rectangle {
+    in property <string> label;
+    in-out property <float> value: 0.5;
+    in property <float> min-val: 0.0;
+    in property <float> max-val: 1.0;
+    in property <string> display-text: "";
+    callback changed(float);
+
+    min-width: 0px;
+    preferred-width: 0px;
+    height: 40px;
+
+    VerticalLayout {
+        spacing: 6px;
+        HorizontalLayout {
+            Text {
+                text: root.label;
+                color: ThemeTokens.text-secondary;
+                font-size: 12px;
+                font-weight: 500;
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.display-text;
+                color: ThemeTokens.text-primary;
+                font-size: 12px;
+                font-weight: 600;
+                vertical-alignment: center;
+            }
+        }
+
+        track := Rectangle {
+            height: 6px;
+            border-radius: 3px;
+            background: ThemeTokens.is-dark ? #ffffff18 : #0f172a18;
+
+            private property <float> norm: ((root.value - root.min-val) / max(0.0001, root.max-val - root.min-val)).clamp(0.0, 1.0);
+
+            Rectangle {
+                x: 0;
+                y: 0;
+                height: 6px;
+                width: parent.width * norm;
+                border-radius: 3px;
+                background: @linear-gradient(90deg, ThemeTokens.accent-primary 0%, ThemeTokens.accent-secondary 100%);
+            }
+
+            Rectangle {
+                width: 14px;
+                height: 14px;
+                border-radius: 7px;
+                y: -4px;
+                x: (parent.width - 14px) * norm;
+                background: #ffffff;
+                border-width: 2px;
+                border-color: ThemeTokens.accent-primary;
+                drop-shadow-blur: 6px;
+                drop-shadow-color: #00000038;
+            }
+
+            ta := TouchArea {
+                mouse-cursor: pointer;
+                moved => {
+                    if (self.pressed) {
+                        root.update-from-x(self.mouse-x / max(1px, track.width));
+                    }
+                }
+                pointer-event(ev) => {
+                    if (ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left) {
+                        root.update-from-x(self.mouse-x / max(1px, track.width));
+                    }
+                }
+            }
+        }
+    }
+
+    function update-from-x(ratio: float) {
+        let clamped = ratio.clamp(0.0, 1.0);
+        let next = root.min-val + clamped * (root.max-val - root.min-val);
+        root.value = next;
+        root.changed(next);
+    }
+}
+
+export component GlassInput inherits Rectangle {
+    in-out property <string> text;
+    in property <string> placeholder: "";
+    callback edited(string);
+
+    height: 30px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: inp.has-focus ? ThemeTokens.accent-primary.with-alpha(0.70) : ThemeTokens.card-border;
+    background: ThemeTokens.is-dark ? #070b16cc : #f1f5f9e6;
+    animate border-color { duration: 140ms; }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        Rectangle {
+            clip: true;
+            if (root.text == "" && !inp.has-focus): Text {
+                text: root.placeholder;
+                color: ThemeTokens.text-secondary.with-alpha(0.65);
+                font-size: 12px;
+                vertical-alignment: center;
+                width: 100%;
+                height: 100%;
+            }
+            inp := TextInput {
+                text <=> root.text;
+                color: ThemeTokens.text-primary;
+                font-size: 12px;
+                vertical-alignment: center;
+                width: 100%;
+                height: 100%;
+                edited => { root.edited(self.text); }
+            }
+        }
+    }
+}

@@ -1,0 +1,35 @@
+NetSpeedDash Trademark & Brand Notice
+Copyright (c) 2026 Jinsu J
+
+Source Code License (No Additional Restrictions)
+------------------------------------------------
+The source code of NetSpeedDash is licensed under the GNU General Public
+License, version 3 (GPL-3.0-only), as set forth in the accompanying LICENSE
+file. Nothing in this notice adds any restriction to your rights under the
+GNU GPL-3.0 to study, modify, build, or redistribute the source code.
+
+Trademark & Brand Assets (Excluded Under GPL-3.0 Section 7(e))
+--------------------------------------------------------------
+In accordance with Section 7(e) of the GNU General Public License v3, the
+GPL-3.0 license does not grant permission to use the trade names, trademarks,
+service marks, or product branding of Jinsu J or NetSpeedDash. Specifically,
+the following brand assets remain the exclusive property of Jinsu J:
+
+  - The name "NetSpeedDash" and "NetSpeedDash.exe" brand identity
+  - The official NetSpeedDash application icon (`assets/netspeed.ico`,
+    `assets/icons/logo.svg`, `docs/assets/logo.png`, `docs/assets/logo.svg`,
+    `docs/assets/favicon.svg`)
+  - Official installer branding, website branding, and store listings
+
+Redistributing Modified Versions
+--------------------------------
+If you fork, modify, and redistribute NetSpeedDash under the GNU GPL-3.0:
+  1. You must comply with all terms of the GNU GPL-3.0 (including sharing
+     modified source code under GPL-3.0 and preserving copyright notices).
+  2. You must choose a distinct application name, executable/package brand,
+     and application icon so users do not confuse your build with official
+     releases published by Jinsu J.
+  3. You may truthfully state that your software is "based on NetSpeedDash
+     by Jinsu J" (nominative fair use), provided you do not imply official
+     endorsement or impersonate official GitHub, WinGet, or Microsoft Store
+     distributions.

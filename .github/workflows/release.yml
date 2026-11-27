@@ -1,0 +1,293 @@
+name: Release & SignPath CI/CD
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build, Sign (2-Pass SignPath), Package & Publish
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve and validate release version
+        id: meta
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $tag = "${{ github.ref_name }}"
+            $ver = $tag.TrimStart("v")
+          } else {
+            $ver = "${{ inputs.version }}".Trim().TrimStart("v")
+            $tag = "v$ver"
+          }
+          if ($ver -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Version '$ver' must match SemVer X.Y.Z"
+          }
+          $cargo = Get-Content Cargo.toml -Raw
+          if ($cargo -match '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"' -and $Matches[1] -ne $ver) {
+            throw "Cargo.toml version '$($Matches[1])' does not match release version '$ver'"
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version_4=$ver.0" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Release meta: tag=$tag version=$ver version_4=$ver.0"
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        run: cargo build --release
+
+      - name: Run release test suite
+        run: cargo test --release
+
+      - name: Stage unsigned binaries and verify PE metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "stage-unsigned-bins" | Out-Null
+          New-Item -ItemType Directory -Force -Path "stage-signed-bins" | Out-Null
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          foreach ($name in @("netspeeddash.exe", "netspeeddash-widget.exe")) {
+            $src = "target\release\$name"
+            $vi = (Get-Item $src).VersionInfo
+            if ($vi.ProductName -ne "NetSpeedDash" -or $vi.ProductVersion -ne "${{ steps.meta.outputs.version_4 }}" -or $vi.CompanyName -ne "Jinsu J") {
+              throw "Invalid PE metadata on $src"
+            }
+            Copy-Item $src "stage-unsigned-bins\$name" -Force
+          }
+
+      - name: Upload binaries for Pass 1 SignPath signing
+        id: upload_bins
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-binaries-${{ steps.meta.outputs.version }}
+          path: stage-unsigned-bins/*.exe
+          if-no-files-found: error
+
+      - name: Pass 1 - Sign binaries via SignPath Foundation
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'NetSpeedDash' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_BINARIES_CONFIG_SLUG || 'binaries' }}
+          github-artifact-id: ${{ steps.upload_bins.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.meta.outputs.version_4 }}"
+          wait-for-completion: true
+          output-artifact-directory: stage-signed-bins
+
+      - name: Verify Pass 1 signed binaries
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($name in @("netspeeddash.exe", "netspeeddash-widget.exe")) {
+            $sig = Get-AuthenticodeSignature "stage-signed-bins\$name"
+            Write-Host "$name Authenticode status: $($sig.Status) | Subject: $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne "Valid") { throw "Pass 1 signature invalid on $name" }
+          }
+
+      - name: Pre-approval fallback (stage unsigned binaries when SignPath is not yet configured)
+        if: vars.SIGNPATH_ORGANIZATION_ID == ''
+        shell: pwsh
+        run: |
+          Copy-Item "stage-unsigned-bins\*.exe" "stage-signed-bins\" -Force
+          Write-Host "SIGNPATH_ORGANIZATION_ID not set — publishing unsigned pre-approval artifacts."
+
+      - name: Build Portable ZIP & Inno Setup Installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = "${{ steps.meta.outputs.version }}"
+
+          # 1. Portable ZIP (includes signed binaries when SignPath is configured)
+          $portStage = "stage-portable"
+          New-Item -ItemType Directory -Force -Path "$portStage\data" | Out-Null
+          Copy-Item "stage-signed-bins\netspeeddash.exe" "$portStage\" -Force
+          Copy-Item "stage-signed-bins\netspeeddash-widget.exe" "$portStage\" -Force
+          Copy-Item "LICENSE" "$portStage\" -Force
+          Copy-Item "LICENSE-brand.txt" "$portStage\" -Force
+          Copy-Item "README.md" "$portStage\" -Force
+          $zipPath = "dist\NetSpeedDash-Portable-$ver-x64.zip"
+          Compress-Archive -Path "$portStage\*" -DestinationPath $zipPath -Force
+
+          # 2. Inno Setup 6 Installer wrapping the staged/signed binaries
+          $iscc = Get-Command "ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc) {
+            foreach ($cand in @(
+              "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+              "C:\Program Files\Inno Setup 6\ISCC.exe"
+            )) {
+              if (Test-Path $cand) { $iscc = $cand; break }
+            }
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            foreach ($cand in @(
+              "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+              "C:\Program Files\Inno Setup 6\ISCC.exe"
+            )) {
+              if (Test-Path $cand) { $iscc = $cand; break }
+            }
+          }
+          if (-not $iscc) { throw "ISCC.exe (Inno Setup 6) not found" }
+
+          $absStage = (Resolve-Path "stage-signed-bins").Path
+          & $iscc "/DMyAppVersion=$ver" "/DStageDir=$absStage" "installer\NetSpeedDash.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed ($LASTEXITCODE)" }
+
+      - name: Upload installer for Pass 2 SignPath signing
+        id: upload_installer
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer-${{ steps.meta.outputs.version }}
+          path: dist/NetSpeedDash-Setup-${{ steps.meta.outputs.version }}.exe
+          if-no-files-found: error
+
+      - name: Pass 2 - Sign Inno Setup installer via SignPath Foundation
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'NetSpeedDash' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_CONFIG_SLUG || 'installer' }}
+          github-artifact-id: ${{ steps.upload_installer.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.meta.outputs.version_4 }}"
+          wait-for-completion: true
+          output-artifact-directory: stage-signed-installer
+
+      - name: Verify Pass 2 signed installer
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = "${{ steps.meta.outputs.version }}"
+          $signedSetup = Get-ChildItem "stage-signed-installer" -Recurse -Filter "NetSpeedDash-Setup-$ver.exe" | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signedSetup) { throw "Signed setup executable not found in stage-signed-installer" }
+          Copy-Item $signedSetup "dist\NetSpeedDash-Setup-$ver.exe" -Force
+          $sig = Get-AuthenticodeSignature "dist\NetSpeedDash-Setup-$ver.exe"
+          Write-Host "Installer Authenticode status: $($sig.Status) | Subject: $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne "Valid") { throw "Pass 2 installer signature invalid" }
+
+      - name: Generate SHA256SUMS.txt & Release Notes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ver = "${{ steps.meta.outputs.version }}"
+          $setupName = "NetSpeedDash-Setup-$ver.exe"
+          $zipName = "NetSpeedDash-Portable-$ver-x64.zip"
+
+          $hashes = @()
+          foreach ($f in @($setupName, $zipName)) {
+            $h = (Get-FileHash "dist\$f" -Algorithm SHA256).Hash.ToLowerInvariant()
+            $hashes += "$h *$f"
+          }
+          $hashes | Out-File -FilePath "dist\SHA256SUMS.txt" -Encoding ascii
+
+          $signedState = if ("${{ vars.SIGNPATH_ORGANIZATION_ID }}" -ne "") {
+            "Signed by SignPath Foundation (2-pass Authenticode SHA-256 across installer and inner executables)."
+          } else {
+            "Built cleanly on GitHub-hosted windows-latest runners (awaiting SignPath Foundation approval; verify SHA-256 checksums below until SignPath signing is activated)."
+          }
+
+          @"
+          ## NetSpeedDash v$ver (Windows 11 x64)
+
+          ### Downloads
+          - **Installer:** ``$setupName`` (clean upgrade & uninstallation, preserves optional data choice)
+          - **Portable Archive:** ``$zipName`` (unzip anywhere, stores config & usage databases cleanly inside local ``data\``)
+          - **Checksums:** ``SHA256SUMS.txt``
+
+          ### Code signing policy
+          Free code signing provided by SignPath.io, certificate by SignPath Foundation
+
+          - **Build & Signing Status:** $signedState
+          - **Committers, reviewers & approvers:** Jinsu J (``@jinsu-2005``)
+          - **Privacy Policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Full policy: https://jinsu-2005.github.io/NetSpeedDash/privacy.html
+          - **Policy & Verification:** https://jinsu-2005.github.io/NetSpeedDash/code-signing.html
+
+          See [CHANGELOG.md](https://github.com/jinsu-2005/NetSpeedDash/blob/main/CHANGELOG.md) for the complete release notes.
+          "@ | Out-File -FilePath "dist\RELEASE_NOTES.md" -Encoding utf8
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: NetSpeedDash ${{ steps.meta.outputs.tag }}
+          body_path: dist/RELEASE_NOTES.md
+          files: |
+            dist/NetSpeedDash-Setup-${{ steps.meta.outputs.version }}.exe
+            dist/NetSpeedDash-Portable-${{ steps.meta.outputs.version }}-x64.zip
+            dist/SHA256SUMS.txt
+
+  msix-package:
+    name: Build Microsoft Store MSIX (--features msstore)
+    runs-on: windows-latest
+    needs: release
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $ver = "${{ github.ref_name }}".TrimStart("v")
+          } else {
+            $ver = "${{ inputs.version }}".Trim().TrimStart("v")
+          }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build Store MSIX package (--features msstore)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & ".\packaging\msix\build-msix.ps1" -Version "${{ steps.meta.outputs.version }}"
+
+      - name: Upload MSIX workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-store-package-${{ steps.meta.outputs.version }}
+          path: dist/NetSpeedDash-${{ steps.meta.outputs.version }}-x64.msix
+          if-no-files-found: error

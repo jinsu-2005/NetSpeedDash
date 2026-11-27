@@ -1,0 +1,539 @@
+import { ScrollView } from "std-widgets.slint";
+import {
+    GlassCard,
+    PillButton,
+    GlassSwitch,
+    ThemeTokens,
+    L10n,
+    AppState,
+    Actions
+} from "theme.slint";
+import { ThemedSelect, SettingsGroup, SettingsDivider } from "components.slint";
+import { AppIcon } from "icons.slint";
+
+export component SystemSettingsView inherits ScrollView {
+    VerticalLayout {
+        width: root.visible-width;
+        padding: 4px;
+        padding-right: 20px;
+        padding-bottom: 12px;
+        spacing: 12px;
+        alignment: start;
+
+        // Group 1: Interface (App Font & Language)
+        Text { text: L10n.sec-interface-language; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+        SettingsGroup {
+            HorizontalLayout {
+                spacing: 12px;
+                height: 48px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.app-font; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    ThemedSelect {
+                        width: 280px;
+                        model: AppState.available-fonts;
+                        current-index <=> AppState.app-font-idx;
+                        selected(idx) => { Actions.select-app-font-index(idx); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                spacing: 12px;
+                height: 48px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.language; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    ThemedSelect {
+                        width: 280px;
+                        model: AppState.language-labels;
+                        item-fonts: AppState.language-fonts;
+                        current-index <=> AppState.language-idx;
+                        selected(idx) => { Actions.select-language-index(idx); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                spacing: 12px;
+                height: 48px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.time-format; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    ThemedSelect {
+                        width: 280px;
+                        model: [L10n.time-fmt-24h, L10n.time-fmt-12h];
+                        current-index <=> AppState.time-format-idx;
+                        selected(idx) => { Actions.select-time-format-index(idx); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                spacing: 12px;
+                height: 48px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.date-format; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    ThemedSelect {
+                        width: 280px;
+                        model: ["DD-MM-YYYY", "MM-DD-YYYY", "YYYY-MM-DD", "DD/MM/YYYY", "MM/DD/YYYY", "DD.MM.YYYY", "System Regional"];
+                        current-index <=> AppState.date-format-idx;
+                        selected(idx) => { Actions.select-date-format-index(idx); }
+                    }
+                }
+            }
+        }
+
+        // Group 2: General & Behavior
+        Text { text: L10n.sec-behavior-sampling; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+        SettingsGroup {
+            HorizontalLayout {
+                height: 48px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "startup"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.start-with-windows; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.start-with-windows;
+                        toggled(b) => { Actions.set-start-with-windows(b); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                height: 48px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "shield"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.hide-fullscreen; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.auto-hide-fullscreen;
+                        toggled(b) => { Actions.set-auto-hide-fullscreen(b); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                height: 48px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "wifi"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.hide-when-network-off; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.hide-when-network-off;
+                        toggled(b) => { Actions.set-hide-when-network-off(b); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                height: 54px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "ram"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: L10n.ultra-widget-ram; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                    Text {
+                        text: L10n.ultra-widget-ram-subtitle;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        font-weight: 500;
+                        overflow: elide;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.ultra-widget-ram-mode;
+                        toggled(b) => { Actions.set-ultra-widget-ram-mode(b); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                height: 50px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "ping"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.refresh-rate; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                for iv in [
+                    { ms: 500, label: "0.5s" },
+                    { ms: 1000, label: "1s" },
+                    { ms: 2000, label: "2s" },
+                ]: VerticalLayout {
+                    alignment: center;
+                    PillButton {
+                        label: iv.label;
+                        active: AppState.refresh-interval-ms == iv.ms;
+                        min-width: 60px;
+                        height: 28px;
+                        clicked => { Actions.set-refresh-interval(iv.ms); }
+                    }
+                }
+            }
+        }
+
+        // Group 3: Data Usage
+        Text { text: L10n.sec-data-usage; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+        SettingsGroup {
+            HorizontalLayout {
+                height: 48px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "usage"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.enable-app-tracker; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.app-tracker-enabled;
+                        toggled(b) => { Actions.set-enable-app-tracker(b); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                height: 48px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: L10n.per-app-tracking; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                    Text {
+                        text: AppState.is-msstore-build
+                            ? "Available when running elevated (auto-elevation in GitHub edition)"
+                            : L10n.elevated-task-subtitle;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        font-weight: 500;
+                        overflow: elide;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.per-app-tracker-enabled;
+                        toggled(b) => { Actions.set-enable-per-app-tracker(b); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            // Unified Per-App Status Summary (single row: status text left, auto-sized pill right)
+            HorizontalLayout {
+                min-height: 42px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+                spacing: 12px;
+
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text {
+                        text: AppState.etw-diag-detail;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 12px;
+                        font-weight: 500;
+                        overflow: elide;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Rectangle {
+                        height: 24px;
+                        horizontal-stretch: 0;
+                        border-radius: 12px;
+                        border-width: 1px;
+                        border-color: AppState.elevated-service-state == "active"
+                            ? ThemeTokens.success-color.with-alpha(0.35)
+                            : (AppState.elevated-service-state == "starting"
+                                ? ThemeTokens.accent-primary.with-alpha(0.35)
+                                : ThemeTokens.card-border);
+                        background: AppState.elevated-service-state == "active"
+                            ? ThemeTokens.success-color.with-alpha(0.16)
+                            : (AppState.elevated-service-state == "starting"
+                                ? ThemeTokens.accent-primary.with-alpha(0.16)
+                                : ThemeTokens.text-primary.with-alpha(0.06));
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 10px;
+                            spacing: 6px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 6px;
+                                    height: 6px;
+                                    border-radius: 3px;
+                                    background: AppState.elevated-service-state == "active"
+                                        ? ThemeTokens.success-color
+                                        : (AppState.elevated-service-state == "starting"
+                                            ? ThemeTokens.accent-primary
+                                            : ThemeTokens.text-secondary);
+                                }
+                            }
+                            Text {
+                                text: AppState.etw-diag-badge;
+                                color: AppState.elevated-service-state == "active"
+                                    ? ThemeTokens.success-color
+                                    : (AppState.elevated-service-state == "starting"
+                                        ? ThemeTokens.accent-primary
+                                        : ThemeTokens.text-secondary);
+                                font-size: 11px;
+                                font-weight: 700;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Group 4: Network Adapter
+        Text { text: L10n.sec-network-adapter; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+        SettingsGroup {
+            HorizontalLayout {
+                spacing: 12px;
+                height: 50px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "wifi"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.network-adapter; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    ThemedSelect {
+                        width: 280px;
+                        model: AppState.adapter-labels;
+                        current-index <=> AppState.adapter-current-idx;
+                        selected(idx) => { Actions.select-adapter-index(idx); }
+                    }
+                }
+            }
+
+            SettingsDivider {}
+
+            HorizontalLayout {
+                spacing: 12px;
+                height: 46px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.show-virtual-adapters; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 500; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.show-virtual-adapters;
+                        toggled(b) => { Actions.set-show-virtual-adapters(b); }
+                    }
+                }
+            }
+        }
+
+        // Group 5: Updates & Export
+        Text {
+            text: AppState.is-msstore-build ? L10n.sec-data-export : L10n.sec-updates-data;
+            color: ThemeTokens.text-secondary;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        SettingsGroup {
+            if (!AppState.is-msstore-build): HorizontalLayout {
+                spacing: 12px;
+                min-height: 52px;
+                padding-top: 6px;
+                padding-bottom: 6px;
+
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "about"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: "\{L10n.updates} (v\{AppState.app-version})"; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                    Text { text: AppState.update-status; color: AppState.update-available ? ThemeTokens.success-color : ThemeTokens.text-secondary; font-size: 11px; font-weight: 500; overflow: elide; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    PillButton {
+                        label: L10n.check-updates;
+                        height: 28px;
+                        clicked => { Actions.check-updates(); }
+                    }
+                }
+                if (AppState.update-available): VerticalLayout {
+                    alignment: center;
+                    PillButton {
+                        label: AppState.update-downloading ? L10n.updating : L10n.update-now;
+                        active: true;
+                        enabled: !AppState.update-downloading;
+                        height: 28px;
+                        clicked => { Actions.install-update(); }
+                    }
+                }
+            }
+
+            if (!AppState.is-msstore-build && AppState.update-downloading): VerticalLayout {
+                padding-top: 2px;
+                padding-bottom: 8px;
+                spacing: 4px;
+                Rectangle {
+                    height: 6px;
+                    border-radius: 3px;
+                    background: ThemeTokens.is-dark ? #ffffff16 : #0f172a14;
+                    clip: true;
+                    Rectangle {
+                        x: 0px;
+                        y: 0px;
+                        height: 6px;
+                        width: parent.width * clamp(AppState.update-download-progress, 0.0, 1.0);
+                        border-radius: 3px;
+                        background: @linear-gradient(90deg, ThemeTokens.accent-primary 0%, ThemeTokens.accent-secondary 100%);
+                    }
+                }
+            }
+
+            if (!AppState.is-msstore-build && AppState.update-available && AppState.update-notes != ""): Rectangle {
+                height: 54px;
+                border-radius: 8px;
+                background: ThemeTokens.is-dark ? #070b16aa : #f1f5f9cc;
+                HorizontalLayout {
+                    padding: 8px;
+                    Text {
+                        text: AppState.update-notes;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        wrap: word-wrap;
+                        overflow: elide;
+                    }
+                }
+            }
+
+            if (!AppState.is-msstore-build): SettingsDivider {}
+
+            if (!AppState.is-msstore-build): HorizontalLayout {
+                spacing: 12px;
+                height: 46px;
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.auto-check-updates; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 500; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    GlassSwitch {
+                        checked <=> AppState.auto-check-updates;
+                        toggled(b) => { Actions.set-auto-check-updates(b); }
+                    }
+                }
+            }
+
+            if (!AppState.is-msstore-build): SettingsDivider {}
+
+            HorizontalLayout {
+                spacing: 12px;
+                height: 48px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { name: "export"; size: 17px; icon-color: ThemeTokens.accent-primary; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Text { text: L10n.export-usage-report; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    PillButton {
+                        label: L10n.export-csv;
+                        height: 28px;
+                        clicked => { Actions.export-csv(); }
+                    }
+                }
+            }
+        }
+    }
+}

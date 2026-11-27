@@ -1,0 +1,65 @@
+# Build artifacts, MSIX packages & release outputs
+/target/
+/dist/
+packaging/msix/stage/
+*.exe
+*.msi
+*.msix
+*.msixupload
+*.msixbundle
+*.zip
+*.pdb
+*.log
+*.tmp
+*.part
+SHA256SUMS.txt
+
+# Local user databases, runtime state & private configuration
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-*
+config.toml
+bar_status.json
+elevated_setup_status.json
+
+# IDE, OS, toolchain caches & local agent workspace files
+.vscode/
+.idea/
+.agents/
+.agent/
+.cargo/
+.xwin-cache/
+_bug_report/
+future_update_ideas/
+AGENTS.md
+design_refs/
+*.docx
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Ignore stray root/scratch screenshots while keeping curated showcase media
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+Screenshot*.png
+Screenshot*.jpg
+
+# Explicitly track showcase screenshots, MSIX icons & official vector/raster brand assets
+!docs/screenshots/
+!docs/screenshots/*.png
+!docs/screenshots/*.jpg
+!docs/screenshots/*.webp
+!docs/assets/
+!docs/assets/*.png
+!docs/assets/*.svg
+!packaging/msix/Assets/
+!packaging/msix/Assets/*.png
+!assets/
+!assets/**/*.png
+!assets/**/*.svg
+!assets/**/*.ico

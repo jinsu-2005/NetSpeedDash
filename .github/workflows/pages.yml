@@ -1,0 +1,58 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/index.html"
+      - "docs/privacy.html"
+      - "docs/code-signing.html"
+      - "docs/robots.txt"
+      - "docs/sitemap.xml"
+      - "docs/.nojekyll"
+      - "docs/assets/**"
+      - "docs/screenshots/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage public site assets
+        run: |
+          mkdir -p _site
+          for f in index.html privacy.html code-signing.html robots.txt sitemap.xml .nojekyll; do
+            if [ -f "docs/$f" ]; then cp "docs/$f" "_site/"; fi
+          done
+          for d in assets screenshots; do
+            if [ -d "docs/$d" ]; then cp -r "docs/$d" "_site/$d"; fi
+          done
+          rm -f _site/screenshots/README.md
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,908 @@
+import { ScrollView } from "std-widgets.slint";
+import {
+    GlassCard,
+    PillButton,
+    GlassSwitch,
+    GlassSlider,
+    ThemeTokens,
+    L10n,
+    ArrowPackItem,
+    AppState,
+    Actions
+} from "theme.slint";
+import { ThemedSelect, SettingRow, SettingsGroup, SettingsDivider, SegmentedBar } from "components.slint";
+import { FluentIcon, AppIcon } from "icons.slint";
+import { ColorTokenTile } from "color_picker.slint";
+
+component OffsetStepper inherits HorizontalLayout {
+    in property <string> axis-label;
+    in property <int> offset-val;
+    callback decrement();
+    callback increment();
+
+    spacing: 6px;
+    height: 30px;
+
+    VerticalLayout {
+        alignment: center;
+        Text {
+            text: root.axis-label;
+            color: ThemeTokens.text-secondary;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    }
+
+    PillButton {
+        label: "−";
+        min-width: 30px;
+        height: 28px;
+        clicked => { root.decrement(); }
+    }
+
+    Rectangle {
+        width: 54px;
+        height: 28px;
+        border-radius: 7px;
+        border-width: 1px;
+        border-color: ThemeTokens.card-border;
+        background: ThemeTokens.is-dark ? #070b16cc : #f1f5f9e6;
+        Text {
+            text: root.offset-val + " px";
+            color: ThemeTokens.text-primary;
+            font-size: 12px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+
+    PillButton {
+        label: "+";
+        min-width: 30px;
+        height: 28px;
+        clicked => { root.increment(); }
+    }
+}
+
+component ArrowPackTile inherits Rectangle {
+    in property <ArrowPackItem> pack;
+    callback clicked();
+
+    height: 34px;
+    horizontal-stretch: 1;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.pack.active
+        ? ThemeTokens.accent-primary.with-alpha(0.45)
+        : ThemeTokens.card-border;
+    background: root.pack.active
+        ? ThemeTokens.accent-primary.with-alpha(0.18)
+        : (ap-ta.has-hover
+            ? ThemeTokens.text-primary.with-alpha(0.08)
+            : (ThemeTokens.is-dark ? #ffffff07 : #0f172a05));
+    animate background { duration: 140ms; }
+    animate border-color { duration: 140ms; }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        alignment: center;
+
+        if (root.pack.use-bitmap): VerticalLayout {
+            alignment: center;
+            HorizontalLayout {
+                spacing: 2px;
+                Image { source: root.pack.up-icon; width: 12px; height: 12px; }
+                Image { source: root.pack.down-icon; width: 12px; height: 12px; }
+            }
+        }
+
+        if (!root.pack.use-bitmap && root.pack.badge-text != ""): VerticalLayout {
+            alignment: center;
+            Rectangle {
+                height: 18px;
+                width: badge-t.preferred-width + 8px;
+                border-radius: 4px;
+                background: ThemeTokens.accent-primary.with-alpha(0.16);
+                badge-t := Text {
+                    text: root.pack.badge-text;
+                    color: ThemeTokens.accent-primary;
+                    font-size: 10px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        Text {
+            text: root.pack.label;
+            color: root.pack.active ? ThemeTokens.text-primary : ThemeTokens.text-secondary;
+            font-size: 12px;
+            font-weight: root.pack.active ? 700 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+
+    ap-ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component SegOpt inherits Rectangle {
+    in property <string> label;
+    in property <bool> active: false;
+    callback clicked();
+
+    horizontal-stretch: 1;
+    height: 26px;
+    border-radius: 6px;
+    background: root.active
+        ? ThemeTokens.accent-primary.with-alpha(0.24)
+        : (ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.07) : transparent);
+
+    Text {
+        text: root.label;
+        color: root.active ? ThemeTokens.text-primary : ThemeTokens.text-secondary;
+        font-size: 11px;
+        font-weight: root.active ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component TaskbarCustomizerView inherits VerticalLayout {
+    spacing: 12px;
+
+    private property <bool> is-bytes-unit:
+        AppState.tb-unit-mode == "auto_bytes"
+        || AppState.tb-unit-mode == "fixed_kbytes"
+        || AppState.tb-unit-mode == "fixed_mbytes";
+
+    // Slim Top Header with Reset to Defaults action (zero duplicate preview box)
+    HorizontalLayout {
+        height: 34px;
+        spacing: 10px;
+
+        VerticalLayout {
+            alignment: center;
+            AppIcon {
+                name: "appearance";
+                size: 17px;
+                icon-color: ThemeTokens.accent-primary;
+            }
+        }
+        Text {
+            text: L10n.tab-taskbar;
+            color: ThemeTokens.text-primary;
+            font-size: 15px;
+            font-weight: 700;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            PillButton {
+                label: L10n.reset-defaults;
+                height: 28px;
+                clicked => { Actions.reset-appearance-defaults(); }
+            }
+        }
+    }
+
+    tb-sv := ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            width: tb-sv.visible-width;
+            padding-right: 20px;
+            padding-bottom: 10px;
+            spacing: 12px;
+            alignment: start;
+
+            // Section 1: Widget Mode & Floating Options
+            Text { text: L10n.sec-widget-mode; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+            SettingsGroup {
+                SettingRow {
+                    title: L10n.display-mode;
+                    SegmentedBar {
+                        width: 280px;
+                        SegOpt { label: L10n.taskbar-dock; active: AppState.widget-mode != "floating"; clicked => { Actions.set-widget-mode("docked"); } }
+                        SegOpt { label: L10n.floating-widget; active: AppState.widget-mode == "floating"; clicked => { Actions.set-widget-mode("floating"); } }
+                    }
+                }
+
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.hide-when-network-off;
+                    GlassSwitch {
+                        checked <=> AppState.hide-when-network-off;
+                        toggled(b) => { Actions.set-hide-when-network-off(b); }
+                    }
+                }
+
+                if (AppState.widget-mode == "floating"): SettingsDivider {}
+                if (AppState.widget-mode == "floating"): SettingRow {
+                    title: L10n.hide-floating-fullscreen;
+                    GlassSwitch {
+                        checked <=> AppState.floating-hide-fullscreen;
+                        toggled(b) => { Actions.set-floating-bool("hide_in_fullscreen", b); }
+                    }
+                }
+
+                if (AppState.widget-mode == "floating"): SettingsDivider {}
+                if (AppState.widget-mode == "floating"): SettingRow {
+                    title: L10n.floating-style;
+                    ThemedSelect {
+                        width: 210px;
+                        model: ["Compact Pill", "Horizontal Bar", "Glass Card + Graph"];
+                        current-index <=> AppState.floating-style-idx;
+                        selected(i) => {
+                            Actions.set-floating-str("style", i == 1 ? "horizontal_bar" : (i == 2 ? "glass_card" : "compact_pill"));
+                        }
+                    }
+                }
+
+                if (AppState.widget-mode == "floating"): SettingsDivider {}
+                if (AppState.widget-mode == "floating"): SettingRow {
+                    title: L10n.always-on-top;
+                    GlassSwitch {
+                        checked <=> AppState.floating-always-on-top;
+                        toggled(b) => { Actions.set-floating-bool("always_on_top", b); }
+                    }
+                }
+
+                if (AppState.widget-mode == "floating"): SettingsDivider {}
+                if (AppState.widget-mode == "floating"): SettingRow {
+                    title: L10n.lock-floating-pos;
+                    GlassSwitch {
+                        checked <=> AppState.floating-locked;
+                        toggled(b) => { Actions.set-floating-bool("locked", b); }
+                    }
+                }
+
+                if (AppState.widget-mode == "floating" && AppState.floating-locked): SettingsDivider {}
+                if (AppState.widget-mode == "floating" && AppState.floating-locked): SettingRow {
+                    title: L10n.click-through-locked;
+                    subtitle: L10n.click-through-subtitle;
+                    GlassSwitch {
+                        checked <=> AppState.floating-click-through;
+                        toggled(b) => { Actions.set-floating-bool("click_through_when_locked", b); }
+                    }
+                }
+
+                if (AppState.widget-mode == "floating"): SettingsDivider {}
+                if (AppState.widget-mode == "floating"): VerticalLayout {
+                    padding-top: 10px;
+                    padding-bottom: 10px;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 16px;
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.floating-opacity;
+                            min-val: 0.35; max-val: 1.0;
+                            value <=> AppState.floating-opacity;
+                            display-text: Math.round(AppState.floating-opacity * 100) + "%";
+                            changed(v) => { Actions.set-floating-float("opacity", v); }
+                        }
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.floating-radius;
+                            min-val: 4.0; max-val: 24.0;
+                            value <=> AppState.floating-corner-radius;
+                            display-text: Math.round(AppState.floating-corner-radius) + " px";
+                            changed(v) => { Actions.set-floating-float("corner_radius", v); }
+                        }
+                    }
+                    GlassSlider {
+                        label: L10n.floating-scale;
+                        min-val: 0.8; max-val: 1.4;
+                        value <=> AppState.floating-scale;
+                        display-text: Math.round(AppState.floating-scale * 100) + "%";
+                        changed(v) => { Actions.set-floating-float("scale", v); }
+                    }
+                }
+            }
+
+            // Section 2: Arrow Icons
+            Text { text: L10n.arrow-icons; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+            GlassCard {
+                VerticalLayout {
+                    padding: 14px;
+                    spacing: 8px;
+
+                    for row in AppState.favorite-arrow-rows: HorizontalLayout {
+                        spacing: 8px;
+                        for pack in row.items: ArrowPackTile {
+                            pack: pack;
+                            clicked => { Actions.select-arrow-pack(pack.id); }
+                        }
+                        if (row.items.length < 4): Rectangle { horizontal-stretch: 1; }
+                        if (row.items.length < 3): Rectangle { horizontal-stretch: 1; }
+                        if (row.items.length < 2): Rectangle { horizontal-stretch: 1; }
+                    }
+
+                    HorizontalLayout {
+                        alignment: center;
+                        padding-top: 2px;
+                        Rectangle {
+                            horizontal-stretch: 0;
+                            width: more-ico-lbl.preferred-width + 38px;
+                            height: 28px;
+                            border-radius: 8px;
+                            border-width: 1px;
+                            border-color: extra-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.18) : ThemeTokens.card-border;
+                            background: extra-ta.has-hover
+                                ? ThemeTokens.text-primary.with-alpha(0.08)
+                                : (ThemeTokens.is-dark ? #ffffff08 : #0f172a06);
+                            animate background { duration: 140ms; }
+
+                            HorizontalLayout {
+                                padding-left: 11px;
+                                padding-right: 10px;
+                                spacing: 7px;
+                                more-ico-lbl := Text {
+                                    text: AppState.show-extra-arrows
+                                        ? L10n.less-icons
+                                        : "\{L10n.more-icons} (\{AppState.extra-arrow-count})";
+                                    color: ThemeTokens.text-primary;
+                                    font-size: 12px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    if (!AppState.show-extra-arrows): Path {
+                                        width: 10px; height: 10px; viewbox-width: 12; viewbox-height: 12;
+                                        stroke: ThemeTokens.text-secondary; stroke-width: 1.7px;
+                                        MoveTo { x: 2.5; y: 4; } LineTo { x: 6; y: 8; } LineTo { x: 9.5; y: 4; }
+                                    }
+                                    if (AppState.show-extra-arrows): Path {
+                                        width: 10px; height: 10px; viewbox-width: 12; viewbox-height: 12;
+                                        stroke: ThemeTokens.text-secondary; stroke-width: 1.7px;
+                                        MoveTo { x: 2.5; y: 8; } LineTo { x: 6; y: 4; } LineTo { x: 9.5; y: 8; }
+                                    }
+                                }
+                            }
+
+                            extra-ta := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { Actions.toggle-extra-arrows(); }
+                            }
+                        }
+                    }
+
+                    if (AppState.show-extra-arrows): VerticalLayout {
+                        spacing: 8px;
+                        padding-top: 4px;
+
+                        SettingsDivider {}
+
+                        for row in AppState.extra-arrow-rows: HorizontalLayout {
+                            spacing: 8px;
+                            for pack in row.items: ArrowPackTile {
+                                pack: pack;
+                                clicked => { Actions.select-arrow-pack(pack.id); }
+                            }
+                            if (row.items.length < 4): Rectangle { horizontal-stretch: 1; }
+                            if (row.items.length < 3): Rectangle { horizontal-stretch: 1; }
+                            if (row.items.length < 2): Rectangle { horizontal-stretch: 1; }
+                        }
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            padding-top: 4px;
+                            PillButton { label: L10n.upload-up-icon; height: 28px; clicked => { Actions.pick-custom-icon(true); } }
+                            PillButton { label: L10n.upload-down-icon; height: 28px; clicked => { Actions.pick-custom-icon(false); } }
+                            PillButton { label: L10n.reset; height: 28px; clicked => { Actions.clear-custom-icons(); } }
+                            Rectangle { horizontal-stretch: 1; min-width: 0px; preferred-width: 0px; }
+                        }
+                    }
+                }
+            }
+
+            // Section 3: Typography & Colors
+            Text { text: L10n.sec-typography-colors; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+            SettingsGroup {
+                SettingRow {
+                    title: L10n.font;
+                    ThemedSelect {
+                        width: 260px;
+                        model: AppState.available-fonts;
+                        current-index <=> AppState.tb-font-idx;
+                        selected(idx) => { Actions.select-taskbar-font-index(idx); }
+                    }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.font-size-pt;
+                    GlassSlider {
+                        width: 260px;
+                        label: "";
+                        min-val: 8.0; max-val: 18.0;
+                        value <=> AppState.tb-font-size-pt;
+                        display-text: (Math.round(AppState.tb-font-size-pt * 2) / 2) + " pt";
+                        changed(v) => { Actions.set-taskbar-float("font_size_pt", v); }
+                    }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.weight;
+                    SegmentedBar {
+                        width: 370px;
+                        for w in [
+                            { id: "light", label: L10n.weight-light },
+                            { id: "regular", label: L10n.weight-regular },
+                            { id: "medium", label: L10n.weight-medium },
+                            { id: "semibold", label: L10n.weight-semibold },
+                            { id: "bold", label: L10n.weight-bold },
+                        ]: SegOpt {
+                            label: w.label;
+                            active: AppState.tb-font-weight == w.id;
+                            clicked => { Actions.set-taskbar-str("font_weight", w.id); }
+                        }
+                    }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.adapt-dark-light-taskbar;
+                    GlassSwitch {
+                        checked <=> AppState.tb-auto-dark-light;
+                        toggled(b) => { Actions.set-taskbar-bool("auto_dark_light_taskbar", b); }
+                    }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.sync-widget-colors;
+                    GlassSwitch {
+                        checked <=> AppState.sync-widget-colors-with-theme;
+                        toggled(b) => { Actions.set-sync-widget-colors(b); }
+                    }
+                }
+
+                if (AppState.tb-auto-dark-light): SettingsDivider {}
+                if (AppState.tb-auto-dark-light): HorizontalLayout {
+                    height: 44px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            height: 24px;
+                            width: edit-badge-txt.preferred-width + 20px;
+                            border-radius: 12px;
+                            background: ThemeTokens.accent-primary.with-alpha(0.16);
+                            edit-badge-txt := Text {
+                                text: AppState.tb-editing-light-palette
+                                    ? L10n.editing-light-palette
+                                    : L10n.editing-dark-palette;
+                                color: ThemeTokens.accent-primary;
+                                font-size: 11px;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        SegmentedBar {
+                            width: 240px;
+                            SegOpt {
+                                label: L10n.dark-taskbar;
+                                active: !AppState.tb-editing-light-palette;
+                                clicked => { Actions.set-editing-light-palette(false); }
+                            }
+                            SegOpt {
+                                label: L10n.light-taskbar;
+                                active: AppState.tb-editing-light-palette;
+                                clicked => { Actions.set-editing-light-palette(true); }
+                            }
+                        }
+                    }
+                }
+
+                SettingsDivider {}
+                VerticalLayout {
+                    padding-top: 12px;
+                    padding-bottom: 10px;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ColorTokenTile {
+                            label: L10n.up-arrow;
+                            target: "up_arrow";
+                            swatch-color: AppState.tb-up-arrow-color;
+                            hex-text: AppState.tb-up-arrow-hex;
+                        }
+                        ColorTokenTile {
+                            label: L10n.up-text;
+                            target: "up_text";
+                            swatch-color: AppState.tb-up-text-color;
+                            hex-text: AppState.tb-up-text-hex;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ColorTokenTile {
+                            label: L10n.down-arrow;
+                            target: "dn_arrow";
+                            swatch-color: AppState.tb-dn-arrow-color;
+                            hex-text: AppState.tb-dn-arrow-hex;
+                        }
+                        ColorTokenTile {
+                            label: L10n.down-text;
+                            target: "dn_text";
+                            swatch-color: AppState.tb-dn-text-color;
+                            hex-text: AppState.tb-dn-text-hex;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ColorTokenTile {
+                            label: L10n.pill-fill;
+                            target: "pill_bg";
+                            swatch-color: AppState.tb-pill-bg-color;
+                            hex-text: AppState.tb-pill-bg-hex;
+                        }
+                        ColorTokenTile {
+                            label: L10n.pill-border;
+                            target: "border";
+                            swatch-color: AppState.tb-border-color;
+                            hex-text: AppState.tb-border-hex;
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ColorTokenTile {
+                            label: L10n.glow-color;
+                            target: "glow";
+                            swatch-color: AppState.tb-glow-color;
+                            hex-text: AppState.tb-glow-hex;
+                        }
+                        Rectangle { horizontal-stretch: 1; min-width: 0px; preferred-width: 0px; }
+                    }
+
+                    if (AppState.widget-mode != "floating"): HorizontalLayout {
+                        spacing: 16px;
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.pill-opacity;
+                            min-val: 0.0; max-val: 1.0;
+                            value <=> AppState.tb-pill-opacity;
+                            display-text: Math.round(AppState.tb-pill-opacity * 100) + "%";
+                            changed(v) => { Actions.set-taskbar-float("pill_opacity", v); }
+                        }
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.glow-intensity;
+                            min-val: 0.0; max-val: 1.0;
+                            value <=> AppState.tb-glow-intensity;
+                            display-text: Math.round(AppState.tb-glow-intensity * 100) + "%";
+                            changed(v) => { Actions.set-taskbar-float("glow_intensity", v); }
+                        }
+                    }
+                    if (AppState.widget-mode != "floating"): HorizontalLayout {
+                        spacing: 16px;
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.corner-radius;
+                            min-val: 0.0; max-val: 14.0;
+                            value <=> AppState.tb-corner-radius;
+                            display-text: Math.round(AppState.tb-corner-radius) + " px";
+                            changed(v) => { Actions.set-taskbar-float("corner_radius", v); }
+                        }
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.border-width;
+                            min-val: 0.0; max-val: 3.0;
+                            value <=> AppState.tb-border-width;
+                            display-text: Math.round(AppState.tb-border-width * 10) / 10 + " px";
+                            changed(v) => { Actions.set-taskbar-float("border_width", v); }
+                        }
+                    }
+                    if (AppState.widget-mode == "floating"): HorizontalLayout {
+                        spacing: 16px;
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.glow-intensity;
+                            min-val: 0.0; max-val: 1.0;
+                            value <=> AppState.tb-glow-intensity;
+                            display-text: Math.round(AppState.tb-glow-intensity * 100) + "%";
+                            changed(v) => { Actions.set-taskbar-float("glow_intensity", v); }
+                        }
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.border-width;
+                            min-val: 0.0; max-val: 3.0;
+                            value <=> AppState.tb-border-width;
+                            display-text: Math.round(AppState.tb-border-width * 10) / 10 + " px";
+                            changed(v) => { Actions.set-taskbar-float("border_width", v); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        height: 28px;
+                        Text { text: L10n.speed-reactive-glow; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 500; horizontal-stretch: 1; vertical-alignment: center; }
+                        GlassSwitch { checked <=> AppState.tb-speed-reactive-glow; toggled(b) => { Actions.set-taskbar-bool("speed_reactive_glow", b); } }
+                    }
+                }
+            }
+
+            // Section 4: Display Format
+            Text { text: L10n.sec-display-format; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+            SettingsGroup {
+                SettingRow {
+                    title: L10n.unit-type;
+                    ThemedSelect {
+                        width: 220px;
+                        model: ["Auto Bits (Kbps/Mbps)", "Auto Bytes (KB/MB)", "Fixed Kbps", "Fixed Mbps", "Fixed KB/s", "Fixed MB/s"];
+                        current-index <=> AppState.tb-unit-idx;
+                        selected(i) => {
+                            Actions.set-unit-mode(
+                                i == 0 ? "auto_bits" :
+                                i == 1 ? "auto_bytes" :
+                                i == 2 ? "fixed_kbps" :
+                                i == 3 ? "fixed_mbps" :
+                                i == 4 ? "fixed_kbytes" : "fixed_mbytes"
+                            );
+                        }
+                    }
+                }
+
+                if (AppState.tb-unit-mode == "auto_bits"): SettingsDivider {}
+                if (AppState.tb-unit-mode == "auto_bits"): SettingRow {
+                    title: L10n.hide-kbps;
+                    subtitle: L10n.hide-kbps-subtitle;
+                    GlassSwitch {
+                        checked <=> AppState.tb-hide-kbps;
+                        toggled(b) => { Actions.set-taskbar-bool("hide_kbps", b); }
+                    }
+                }
+
+                if (AppState.tb-unit-mode == "auto_bytes"): SettingsDivider {}
+                if (AppState.tb-unit-mode == "auto_bytes"): SettingRow {
+                    title: L10n.show-raw-bytes;
+                    subtitle: L10n.show-raw-bytes-subtitle;
+                    GlassSwitch {
+                        checked <=> AppState.tb-show-raw-bytes;
+                        toggled(b) => { Actions.set-taskbar-bool("show_raw_bytes", b); }
+                    }
+                }
+                if (AppState.tb-unit-mode == "auto_bytes"): SettingsDivider {}
+                if (AppState.tb-unit-mode == "auto_bytes"): SettingRow {
+                    title: L10n.hide-kbytes;
+                    subtitle: L10n.hide-kbytes-subtitle;
+                    GlassSwitch {
+                        checked <=> AppState.tb-hide-kbytes;
+                        toggled(b) => { Actions.set-taskbar-bool("hide_kbytes", b); }
+                    }
+                }
+
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.decimal-places;
+                    SegmentedBar {
+                        width: 150px;
+                        for d in [0, 1, 2]: SegOpt {
+                            label: d;
+                            active: AppState.tb-decimals == d;
+                            clicked => { Actions.set-decimals(d); }
+                        }
+                    }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.idle-threshold;
+                    GlassSwitch {
+                        checked <=> AppState.tb-idle-lt-01;
+                        toggled(b) => { Actions.set-idle-lt-01(b); }
+                    }
+                }
+            }
+
+            // Section 5: Interface Layout & Positioning
+            Text { text: L10n.sec-layout-position; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+            SettingsGroup {
+                if (AppState.widget-mode != "floating"): SettingRow {
+                    title: L10n.layout;
+                    SegmentedBar {
+                        width: 220px;
+                        SegOpt { label: "2-Line Stacked"; active: AppState.tb-layout-mode != "single_line"; clicked => { Actions.set-taskbar-str("layout_mode", "two_line"); } }
+                        SegOpt { label: "1-Line Inline"; active: AppState.tb-layout-mode == "single_line"; clicked => { Actions.set-taskbar-str("layout_mode", "single_line"); } }
+                    }
+                }
+                if (AppState.widget-mode != "floating"): SettingsDivider {}
+                SettingRow {
+                    title: L10n.swap-ul-dl;
+                    GlassSwitch { checked <=> AppState.tb-swap-order; toggled(b) => { Actions.set-taskbar-bool("swap_order", b); } }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.hide-arrows;
+                    GlassSwitch { checked <=> AppState.tb-hide-arrows; toggled(b) => { Actions.set-taskbar-bool("hide_arrows", b); } }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.dynamic-arrow-spacing;
+                    GlassSwitch { checked <=> AppState.tb-dynamic-arrow-spacing; toggled(b) => { Actions.set-taskbar-bool("dynamic_arrow_spacing", b); } }
+                }
+                if (!AppState.tb-hide-arrows): SettingsDivider {}
+                if (!AppState.tb-hide-arrows): SettingRow {
+                    title: L10n.arrow-gap;
+                    HorizontalLayout {
+                        spacing: 6px;
+                        height: 30px;
+                        PillButton {
+                            label: "−";
+                            min-width: 30px;
+                            height: 28px;
+                            enabled: AppState.tb-arrow-speed-gap-px > 2;
+                            clicked => {
+                                let next = Math.max(2, AppState.tb-arrow-speed-gap-px - 1);
+                                AppState.tb-arrow-speed-gap-px = next;
+                                Actions.set-taskbar-int("arrow_speed_gap_px", next);
+                            }
+                        }
+                        Rectangle {
+                            width: 54px;
+                            height: 28px;
+                            border-radius: 7px;
+                            border-width: 1px;
+                            border-color: ThemeTokens.card-border;
+                            background: ThemeTokens.is-dark ? #070b16cc : #f1f5f9e6;
+                            Text {
+                                text: AppState.tb-arrow-speed-gap-px + " px";
+                                color: ThemeTokens.text-primary;
+                                font-size: 12px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+                        PillButton {
+                            label: "+";
+                            min-width: 30px;
+                            height: 28px;
+                            enabled: AppState.tb-arrow-speed-gap-px < 10;
+                            clicked => {
+                                let next = Math.min(10, AppState.tb-arrow-speed-gap-px + 1);
+                                AppState.tb-arrow-speed-gap-px = next;
+                                Actions.set-taskbar-int("arrow_speed_gap_px", next);
+                            }
+                        }
+                    }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.hide-unit-suffix;
+                    GlassSwitch { checked <=> AppState.tb-hide-unit-suffix; toggled(b) => { Actions.set-taskbar-bool("hide_unit_suffix", b); } }
+                }
+                SettingsDivider {}
+                SettingRow {
+                    title: L10n.short-unit-labels;
+                    GlassSwitch { checked <=> AppState.tb-short-unit-labels; toggled(b) => { Actions.set-taskbar-bool("short_unit_labels", b); } }
+                }
+                if ((AppState.widget-mode != "floating" && AppState.tb-layout-mode != "single_line") || (AppState.widget-mode == "floating" && AppState.floating-style == "compact_pill")): SettingsDivider {}
+                if ((AppState.widget-mode != "floating" && AppState.tb-layout-mode != "single_line") || (AppState.widget-mode == "floating" && AppState.floating-style == "compact_pill")): SettingRow {
+                    title: L10n.line-spacing;
+                    SegmentedBar {
+                        width: 390px;
+                        for sp in [
+                            { v: -4, lbl: "-4" }, { v: -3, lbl: "-3" }, { v: -2, lbl: "-2" }, { v: -1, lbl: "-1" },
+                            { v: 0, lbl: "Default" },
+                            { v: 1, lbl: "+1" }, { v: 2, lbl: "+2" }, { v: 3, lbl: "+3" }, { v: 4, lbl: "+4" },
+                        ]: SegOpt {
+                            label: sp.lbl;
+                            active: AppState.tb-line-spacing-px == sp.v;
+                            clicked => { Actions.set-taskbar-int("line_spacing_px", sp.v); }
+                        }
+                    }
+                }
+                if (AppState.widget-mode != "floating"): SettingsDivider {}
+                if (AppState.widget-mode != "floating"): SettingRow {
+                    title: L10n.dpi-override;
+                    SegmentedBar {
+                        width: 290px;
+                        for dpi in [
+                            { v: 0.0, label: L10n.auto-label },
+                            { v: 1.0, label: "100%" },
+                            { v: 1.25, label: "125%" },
+                            { v: 1.5, label: "150%" },
+                            { v: 2.0, label: "200%" },
+                        ]: SegOpt {
+                            label: dpi.label;
+                            active: Math.abs(AppState.tb-dpi-override - dpi.v) < 0.02;
+                            clicked => { Actions.set-taskbar-float("dpi_override", dpi.v); }
+                        }
+                    }
+                }
+                if (AppState.widget-mode != "floating"): SettingsDivider {}
+                if (AppState.widget-mode != "floating"): HorizontalLayout {
+                    height: 48px;
+                    spacing: 14px;
+                    VerticalLayout { alignment: center; OffsetStepper { axis-label: L10n.offset-x; offset-val: AppState.tb-offset-x; decrement => { Actions.nudge-offset(-1, 0); } increment => { Actions.nudge-offset(1, 0); } } }
+                    VerticalLayout { alignment: center; OffsetStepper { axis-label: L10n.offset-y; offset-val: AppState.tb-offset-y; decrement => { Actions.nudge-offset(0, -1); } increment => { Actions.nudge-offset(0, 1); } } }
+                    VerticalLayout {
+                        alignment: center;
+                        PillButton { label: L10n.reset; min-width: 64px; height: 28px; clicked => { Actions.nudge-offset(-AppState.tb-offset-x, -AppState.tb-offset-y); } }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+            }
+
+            // Section 6: Speed Color Coding
+            Text { text: L10n.sec-speed-color-coding; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 700; }
+            SettingsGroup {
+                SettingRow {
+                    title: L10n.enable-speed-color-coding;
+                    subtitle: L10n.speed-color-coding-subtitle;
+                    GlassSwitch {
+                        checked <=> AppState.tb-color-coding;
+                        toggled(b) => { Actions.set-taskbar-bool("enable_color_coding", b); }
+                    }
+                }
+                if (AppState.tb-color-coding): SettingsDivider {}
+                if (AppState.tb-color-coding): VerticalLayout {
+                    padding-top: 12px;
+                    padding-bottom: 10px;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 16px;
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.low-idle-threshold;
+                            min-val: 0.2; max-val: 50.0;
+                            value <=> AppState.tb-speed-low-mbps;
+                            display-text: root.is-bytes-unit
+                                ? (Math.round((AppState.tb-speed-low-mbps / 8.0) * 100) / 100) + " MB/s"
+                                : (Math.round(AppState.tb-speed-low-mbps * 10) / 10) + " Mbps";
+                            changed(v) => { Actions.set-taskbar-float("speed_low_mbps", v); }
+                        }
+                        GlassSlider {
+                            horizontal-stretch: 1;
+                            label: L10n.high-speed-threshold;
+                            min-val: 2.0; max-val: 500.0;
+                            value <=> AppState.tb-speed-high-mbps;
+                            display-text: root.is-bytes-unit
+                                ? (Math.round((AppState.tb-speed-high-mbps / 8.0) * 10) / 10) + " MB/s"
+                                : Math.round(AppState.tb-speed-high-mbps) + " Mbps";
+                            changed(v) => { Actions.set-taskbar-float("speed_high_mbps", v); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        ColorTokenTile {
+                            label: L10n.low-idle;
+                            target: "low_speed";
+                            swatch-color: AppState.tb-color-low;
+                            hex-text: AppState.tb-color-low-hex;
+                        }
+                        ColorTokenTile {
+                            label: L10n.medium-speed;
+                            target: "med_speed";
+                            swatch-color: AppState.tb-color-medium;
+                            hex-text: AppState.tb-color-medium-hex;
+                        }
+                        ColorTokenTile {
+                            label: L10n.high-speed;
+                            target: "high_speed";
+                            swatch-color: AppState.tb-color-high;
+                            hex-text: AppState.tb-color-high-hex;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

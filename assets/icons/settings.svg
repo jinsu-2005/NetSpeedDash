@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="setGrad" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <line x1="4" y1="7" x2="20" y2="7" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="9" cy="7" r="2.8" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="1.2"/>
+  <line x1="4" y1="12" x2="20" y2="12" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="15.5" cy="12" r="2.8" fill="#10B981" stroke="#FFFFFF" stroke-width="1.2"/>
+  <line x1="4" y1="17" x2="20" y2="17" stroke="url(#setGrad)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="10.5" cy="17" r="2.8" fill="url(#setGrad)" stroke="#FFFFFF" stroke-width="1.2"/>
+</svg>

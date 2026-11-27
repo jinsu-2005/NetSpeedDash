@@ -1,0 +1,479 @@
+import { ThemeTokens, AppState } from "theme.slint";
+
+export component FluentIcon inherits Rectangle {
+    in property <string> name;
+    in property <length> size: 18px;
+    in property <color> icon-color: ThemeTokens.text-secondary;
+
+    width: root.size;
+    height: root.size;
+    background: transparent;
+
+    // 1. Hamburger menu (☰)
+    if (root.name == "menu"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.8px;
+        MoveTo { x: 4; y: 6.5; } LineTo { x: 20; y: 6.5; }
+        MoveTo { x: 4; y: 12; } LineTo { x: 20; y: 12; }
+        MoveTo { x: 4; y: 17.5; } LineTo { x: 20; y: 17.5; }
+    }
+
+    // 2. Live Monitor (pulse waveform in rounded frame)
+    if (root.name == "overview"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 5; y: 3.5; } LineTo { x: 19; y: 3.5; }
+        ArcTo { x: 20.5; y: 5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 20.5; y: 19; }
+        ArcTo { x: 19; y: 20.5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 5; y: 20.5; }
+        ArcTo { x: 3.5; y: 19; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 3.5; y: 5; }
+        ArcTo { x: 5; y: 3.5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        Close {}
+        MoveTo { x: 5.5; y: 12.5; }
+        LineTo { x: 8.8; y: 12.5; }
+        LineTo { x: 10.8; y: 8; }
+        LineTo { x: 13.4; y: 16; }
+        LineTo { x: 15.5; y: 11.5; }
+        LineTo { x: 18.5; y: 11.5; }
+    }
+
+    // 3. Data Usage (ascending bar columns + baseline)
+    if (root.name == "usage"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 3.5; y: 20; } LineTo { x: 20.5; y: 20; }
+        MoveTo { x: 5.5; y: 17; } LineTo { x: 5.5; y: 12; } LineTo { x: 8.5; y: 12; } LineTo { x: 8.5; y: 17; } Close {}
+        MoveTo { x: 10.5; y: 17; } LineTo { x: 10.5; y: 6.5; } LineTo { x: 13.5; y: 6.5; } LineTo { x: 13.5; y: 17; } Close {}
+        MoveTo { x: 15.5; y: 17; } LineTo { x: 15.5; y: 9.5; } LineTo { x: 18.5; y: 9.5; } LineTo { x: 18.5; y: 17; } Close {}
+    }
+
+    // 4. Speed Test (dial gauge arc + needle)
+    if (root.name == "speedtest"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 4.5; y: 17.5; }
+        ArcTo { x: 19.5; y: 17.5; radius-x: 9; radius-y: 9; sweep: true; large-arc: true; }
+        MoveTo { x: 12; y: 15; }
+        LineTo { x: 16.5; y: 10; }
+        MoveTo { x: 11.2; y: 15.5; }
+        ArcTo { x: 12.8; y: 15.5; radius-x: 0.8; radius-y: 0.8; sweep: true; }
+        ArcTo { x: 11.2; y: 15.5; radius-x: 0.8; radius-y: 0.8; sweep: true; }
+    }
+
+    // 5. Appearance (taskbar dock + active pill outline)
+    if (root.name == "appearance"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 4.5; y: 4.5; } LineTo { x: 19.5; y: 4.5; }
+        ArcTo { x: 21; y: 6; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 21; y: 18; }
+        ArcTo { x: 19.5; y: 19.5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 4.5; y: 19.5; }
+        ArcTo { x: 3; y: 18; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 3; y: 6; }
+        ArcTo { x: 4.5; y: 4.5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        Close {}
+        MoveTo { x: 3; y: 14.5; } LineTo { x: 21; y: 14.5; }
+        MoveTo { x: 13.5; y: 17; } LineTo { x: 18.5; y: 17; }
+    }
+
+    // 6. Themes (layered theme cards / palette)
+    if (root.name == "themes"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 3.5; }
+        LineTo { x: 20.5; y: 8.5; }
+        LineTo { x: 12; y: 13.5; }
+        LineTo { x: 3.5; y: 8.5; }
+        Close {}
+        MoveTo { x: 4.5; y: 12.2; }
+        LineTo { x: 12; y: 16.7; }
+        LineTo { x: 19.5; y: 12.2; }
+        MoveTo { x: 4.5; y: 16; }
+        LineTo { x: 12; y: 20.5; }
+        LineTo { x: 19.5; y: 16; }
+    }
+
+    // 7. Settings (clean 3-line Fluent sliders)
+    if (root.name == "settings"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 4; y: 6.5; } LineTo { x: 9; y: 6.5; }
+        MoveTo { x: 13; y: 6.5; } LineTo { x: 20; y: 6.5; }
+        MoveTo { x: 9; y: 6.5; }
+        ArcTo { x: 13; y: 6.5; radius-x: 2; radius-y: 2; sweep: true; }
+        ArcTo { x: 9; y: 6.5; radius-x: 2; radius-y: 2; sweep: true; }
+
+        MoveTo { x: 4; y: 12; } LineTo { x: 13.5; y: 12; }
+        MoveTo { x: 17.5; y: 12; } LineTo { x: 20; y: 12; }
+        MoveTo { x: 13.5; y: 12; }
+        ArcTo { x: 17.5; y: 12; radius-x: 2; radius-y: 2; sweep: true; }
+        ArcTo { x: 13.5; y: 12; radius-x: 2; radius-y: 2; sweep: true; }
+
+        MoveTo { x: 4; y: 17.5; } LineTo { x: 6.5; y: 17.5; }
+        MoveTo { x: 10.5; y: 17.5; } LineTo { x: 20; y: 17.5; }
+        MoveTo { x: 6.5; y: 17.5; }
+        ArcTo { x: 10.5; y: 17.5; radius-x: 2; radius-y: 2; sweep: true; }
+        ArcTo { x: 6.5; y: 17.5; radius-x: 2; radius-y: 2; sweep: true; }
+    }
+
+    // 8. About (info circle)
+    if (root.name == "about"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 3; }
+        ArcTo { x: 12; y: 21; radius-x: 9; radius-y: 9; sweep: true; }
+        ArcTo { x: 12; y: 3; radius-x: 9; radius-y: 9; sweep: true; }
+        MoveTo { x: 12; y: 11; } LineTo { x: 12; y: 16.5; }
+        MoveTo { x: 12; y: 7.7; } LineTo { x: 12; y: 8.3; }
+    }
+
+    // 9. Widget Launcher (compact floating/docked speed pill)
+    if (root.name == "widget"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 5; y: 6.5; } LineTo { x: 19; y: 6.5; }
+        ArcTo { x: 21; y: 8.5; radius-x: 2; radius-y: 2; sweep: true; }
+        LineTo { x: 21; y: 15.5; }
+        ArcTo { x: 19; y: 17.5; radius-x: 2; radius-y: 2; sweep: true; }
+        LineTo { x: 5; y: 17.5; }
+        ArcTo { x: 3; y: 15.5; radius-x: 2; radius-y: 2; sweep: true; }
+        LineTo { x: 3; y: 8.5; }
+        ArcTo { x: 5; y: 6.5; radius-x: 2; radius-y: 2; sweep: true; }
+        Close {}
+        MoveTo { x: 7.5; y: 10.2; } LineTo { x: 16.5; y: 10.2; }
+        MoveTo { x: 7.5; y: 13.8; } LineTo { x: 14.5; y: 13.8; }
+    }
+
+    // 10. Wi-Fi (signal arcs + dot)
+    if (root.name == "wifi"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 3.5; y: 9.5; }
+        ArcTo { x: 20.5; y: 9.5; radius-x: 12; radius-y: 12; sweep: true; }
+        MoveTo { x: 6.5; y: 12.8; }
+        ArcTo { x: 17.5; y: 12.8; radius-x: 8; radius-y: 8; sweep: true; }
+        MoveTo { x: 9.5; y: 16; }
+        ArcTo { x: 14.5; y: 16; radius-x: 4; radius-y: 4; sweep: true; }
+        MoveTo { x: 11.4; y: 19; } LineTo { x: 12.6; y: 19; }
+    }
+
+    // 11. Shield (fullscreen guard)
+    if (root.name == "shield"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 3.2; }
+        LineTo { x: 19.5; y: 6.2; }
+        LineTo { x: 19.5; y: 12; }
+        ArcTo { x: 12; y: 20.8; radius-x: 10; radius-y: 10; sweep: true; }
+        ArcTo { x: 4.5; y: 12; radius-x: 10; radius-y: 10; sweep: true; }
+        LineTo { x: 4.5; y: 6.2; }
+        Close {}
+    }
+
+    // 12. Sparkle (startup star)
+    if (root.name == "sparkle"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 3; }
+        LineTo { x: 14.3; y: 9.7; }
+        LineTo { x: 21; y: 12; }
+        LineTo { x: 14.3; y: 14.3; }
+        LineTo { x: 12; y: 21; }
+        LineTo { x: 9.7; y: 14.3; }
+        LineTo { x: 3; y: 12; }
+        LineTo { x: 9.7; y: 9.7; }
+        Close {}
+    }
+
+    // 13. Ping / Refresh Rate timer
+    if (root.name == "ping"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 4; }
+        ArcTo { x: 12; y: 20; radius-x: 8; radius-y: 8; sweep: true; }
+        ArcTo { x: 12; y: 4; radius-x: 8; radius-y: 8; sweep: true; }
+        MoveTo { x: 12; y: 8; } LineTo { x: 12; y: 12.5; } LineTo { x: 15.5; y: 14.5; }
+    }
+
+    // 14. Export tray + upward arrow
+    if (root.name == "export"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 4; y: 15; } LineTo { x: 4; y: 19.5; } LineTo { x: 20; y: 19.5; } LineTo { x: 20; y: 15; }
+        MoveTo { x: 12; y: 15.5; } LineTo { x: 12; y: 4.5; }
+        MoveTo { x: 8; y: 8.5; } LineTo { x: 12; y: 4.5; } LineTo { x: 16; y: 8.5; }
+    }
+
+    // 15. Refresh circular arrow
+    if (root.name == "refresh"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 19.5; y: 12; }
+        ArcTo { x: 12; y: 4.5; radius-x: 7.5; radius-y: 7.5; sweep: false; }
+        ArcTo { x: 4.5; y: 12; radius-x: 7.5; radius-y: 7.5; sweep: false; }
+        ArcTo { x: 12; y: 19.5; radius-x: 7.5; radius-y: 7.5; sweep: false; }
+        ArcTo { x: 17.8; y: 16.8; radius-x: 7.5; radius-y: 7.5; sweep: false; }
+        MoveTo { x: 16.5; y: 12; } LineTo { x: 19.5; y: 12; } LineTo { x: 19.5; y: 8.8; }
+    }
+
+    // 16. Lock padlock
+    if (root.name == "lock"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 6; y: 11; } LineTo { x: 18; y: 11; } LineTo { x: 18; y: 20; } LineTo { x: 6; y: 20; } Close {}
+        MoveTo { x: 8.5; y: 11; } LineTo { x: 8.5; y: 7.5; }
+        ArcTo { x: 15.5; y: 7.5; radius-x: 3.5; radius-y: 3.5; sweep: true; }
+        LineTo { x: 15.5; y: 11; }
+    }
+
+    // 17. Color droplet
+    if (root.name == "color"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 3.2; }
+        LineTo { x: 17.8; y: 11.2; }
+        ArcTo { x: 12; y: 20.5; radius-x: 6.2; radius-y: 6.2; sweep: true; }
+        ArcTo { x: 6.2; y: 11.2; radius-x: 6.2; radius-y: 6.2; sweep: true; }
+        Close {}
+    }
+
+    // 18. Sun (Light theme toggle)
+    if (root.name == "sun"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 7.5; }
+        ArcTo { x: 12; y: 16.5; radius-x: 4.5; radius-y: 4.5; sweep: true; }
+        ArcTo { x: 12; y: 7.5; radius-x: 4.5; radius-y: 4.5; sweep: true; }
+        MoveTo { x: 12; y: 2.2; } LineTo { x: 12; y: 4.4; }
+        MoveTo { x: 12; y: 19.6; } LineTo { x: 12; y: 21.8; }
+        MoveTo { x: 2.2; y: 12; } LineTo { x: 4.4; y: 12; }
+        MoveTo { x: 19.6; y: 12; } LineTo { x: 21.8; y: 12; }
+        MoveTo { x: 5.1; y: 5.1; } LineTo { x: 6.7; y: 6.7; }
+        MoveTo { x: 17.3; y: 17.3; } LineTo { x: 18.9; y: 18.9; }
+        MoveTo { x: 18.9; y: 5.1; } LineTo { x: 17.3; y: 6.7; }
+        MoveTo { x: 6.7; y: 17.3; } LineTo { x: 5.1; y: 18.9; }
+    }
+
+    // 19. Moon (Dark theme toggle)
+    if (root.name == "moon"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 19.8; y: 14.5; }
+        ArcTo { x: 9.5; y: 4.2; radius-x: 8.2; radius-y: 8.2; sweep: true; large-arc: true; }
+        ArcTo { x: 19.8; y: 14.5; radius-x: 6.4; radius-y: 6.4; sweep: false; }
+        Close {}
+    }
+
+    // 20. Globe (Website)
+    if (root.name == "globe"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 3; }
+        ArcTo { x: 12; y: 21; radius-x: 9; radius-y: 9; sweep: true; }
+        ArcTo { x: 12; y: 3; radius-x: 9; radius-y: 9; sweep: true; }
+        MoveTo { x: 3.4; y: 9.5; } LineTo { x: 20.6; y: 9.5; }
+        MoveTo { x: 3.4; y: 14.5; } LineTo { x: 20.6; y: 14.5; }
+        MoveTo { x: 12; y: 3; }
+        ArcTo { x: 12; y: 21; radius-x: 4.5; radius-y: 9; sweep: true; }
+        ArcTo { x: 12; y: 3; radius-x: 4.5; radius-y: 9; sweep: true; }
+    }
+
+    // 21. GitHub / Code Repository
+    if (root.name == "github"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 8.5; y: 8; } LineTo { x: 4; y: 12; } LineTo { x: 8.5; y: 16; }
+        MoveTo { x: 15.5; y: 8; } LineTo { x: 20; y: 12; } LineTo { x: 15.5; y: 16; }
+        MoveTo { x: 13.8; y: 5.5; } LineTo { x: 10.2; y: 18.5; }
+    }
+
+    // 22. Bug / Issue Support
+    if (root.name == "bug"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 12; y: 6.5; }
+        ArcTo { x: 12; y: 19.5; radius-x: 5; radius-y: 6.5; sweep: true; }
+        ArcTo { x: 12; y: 6.5; radius-x: 5; radius-y: 6.5; sweep: true; }
+        MoveTo { x: 7; y: 11.5; } LineTo { x: 17; y: 11.5; }
+        MoveTo { x: 4; y: 8.5; } LineTo { x: 7.4; y: 10; }
+        MoveTo { x: 20; y: 8.5; } LineTo { x: 16.6; y: 10; }
+        MoveTo { x: 3.5; y: 13.5; } LineTo { x: 7; y: 13.5; }
+        MoveTo { x: 20.5; y: 13.5; } LineTo { x: 17; y: 13.5; }
+        MoveTo { x: 4.5; y: 18; } LineTo { x: 7.8; y: 16.5; }
+        MoveTo { x: 19.5; y: 18; } LineTo { x: 16.2; y: 16.5; }
+    }
+
+    // 23. Folder
+    if (root.name == "folder"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 3.5; y: 6.5; } LineTo { x: 9.5; y: 6.5; } LineTo { x: 11.5; y: 8.5; } LineTo { x: 20.5; y: 8.5; }
+        LineTo { x: 20.5; y: 18.5; } LineTo { x: 3.5; y: 18.5; } Close {}
+    }
+
+    // 24. Widget Launch (Monochrome taskbar pill + launch play triangle)
+    if (root.name == "widget-launch"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 5.5; y: 5; } LineTo { x: 18.5; y: 5; }
+        ArcTo { x: 21.5; y: 8; radius-x: 3; radius-y: 3; sweep: true; }
+        LineTo { x: 21.5; y: 16; }
+        ArcTo { x: 18.5; y: 19; radius-x: 3; radius-y: 3; sweep: true; }
+        LineTo { x: 5.5; y: 19; }
+        ArcTo { x: 2.5; y: 16; radius-x: 3; radius-y: 3; sweep: true; }
+        LineTo { x: 2.5; y: 8; }
+        ArcTo { x: 5.5; y: 5; radius-x: 3; radius-y: 3; sweep: true; }
+        Close {}
+        MoveTo { x: 10; y: 9; } LineTo { x: 15.6; y: 12; } LineTo { x: 10; y: 15; } Close {}
+    }
+
+    // 25. Widget Close (Monochrome taskbar pill + power stop symbol)
+    if (root.name == "widget-close"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 5.5; y: 5; } LineTo { x: 18.5; y: 5; }
+        ArcTo { x: 21.5; y: 8; radius-x: 3; radius-y: 3; sweep: true; }
+        LineTo { x: 21.5; y: 16; }
+        ArcTo { x: 18.5; y: 19; radius-x: 3; radius-y: 3; sweep: true; }
+        LineTo { x: 5.5; y: 19; }
+        ArcTo { x: 2.5; y: 16; radius-x: 3; radius-y: 3; sweep: true; }
+        LineTo { x: 2.5; y: 8; }
+        ArcTo { x: 5.5; y: 5; radius-x: 3; radius-y: 3; sweep: true; }
+        Close {}
+        MoveTo { x: 12; y: 8.2; } LineTo { x: 12; y: 11.8; }
+        MoveTo { x: 9.6; y: 9.8; }
+        ArcTo { x: 14.4; y: 9.8; radius-x: 3.4; radius-y: 3.4; large-arc: true; sweep: false; }
+    }
+
+    // 26. Start with Windows (Monochrome launch rocket)
+    if (root.name == "startup"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 20; y: 4; }
+        QuadraticTo { control-x: 13.5; control-y: 4.5; x: 8.5; y: 10.5; }
+        LineTo { x: 13.5; y: 15.5; }
+        QuadraticTo { control-x: 19.5; control-y: 10.5; x: 20; y: 4; }
+        Close {}
+        MoveTo { x: 8.5; y: 10.5; } LineTo { x: 5; y: 11.2; } LineTo { x: 7.4; y: 13.6; }
+        MoveTo { x: 13.5; y: 15.5; } LineTo { x: 12.8; y: 19; } LineTo { x: 10.4; y: 16.6; }
+        MoveTo { x: 8.5; y: 14; } LineTo { x: 4.5; y: 19.5; } LineTo { x: 10; y: 15.5; }
+        MoveTo { x: 13.3; y: 9.3; }
+        ArcTo { x: 16.1; y: 9.3; radius-x: 1.4; radius-y: 1.4; sweep: true; }
+        ArcTo { x: 13.3; y: 9.3; radius-x: 1.4; radius-y: 1.4; sweep: true; }
+    }
+
+    // 27. Ultra RAM Optimization (Monochrome microchip / memory IC)
+    if (root.name == "ram"): Path {
+        width: 100%; height: 100%;
+        viewbox-width: 24; viewbox-height: 24;
+        fill: transparent; stroke: root.icon-color; stroke-width: 1.7px;
+        MoveTo { x: 8; y: 6.5; } LineTo { x: 16; y: 6.5; }
+        ArcTo { x: 17.5; y: 8; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 17.5; y: 16; }
+        ArcTo { x: 16; y: 17.5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 8; y: 17.5; }
+        ArcTo { x: 6.5; y: 16; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        LineTo { x: 6.5; y: 8; }
+        ArcTo { x: 8; y: 6.5; radius-x: 1.5; radius-y: 1.5; sweep: true; }
+        Close {}
+        MoveTo { x: 10; y: 10; } LineTo { x: 14; y: 10; } LineTo { x: 14; y: 14; } LineTo { x: 10; y: 14; } Close {}
+        MoveTo { x: 9.5; y: 3.5; } LineTo { x: 9.5; y: 6.5; }
+        MoveTo { x: 14.5; y: 3.5; } LineTo { x: 14.5; y: 6.5; }
+        MoveTo { x: 9.5; y: 17.5; } LineTo { x: 9.5; y: 20.5; }
+        MoveTo { x: 14.5; y: 17.5; } LineTo { x: 14.5; y: 20.5; }
+        MoveTo { x: 3.5; y: 9.5; } LineTo { x: 6.5; y: 9.5; }
+        MoveTo { x: 3.5; y: 14.5; } LineTo { x: 6.5; y: 14.5; }
+        MoveTo { x: 17.5; y: 9.5; } LineTo { x: 20.5; y: 9.5; }
+        MoveTo { x: 17.5; y: 14.5; } LineTo { x: 20.5; y: 14.5; }
+    }
+}
+
+export component AppIcon inherits Rectangle {
+    in property <string> name;
+    in property <length> size: 17px;
+    in property <color> icon-color: ThemeTokens.text-secondary;
+    in property <bool> colorful: AppState.icon-style == "colorful";
+
+    private property <bool> has-svg:
+        root.name == "overview"
+        || root.name == "usage"
+        || root.name == "speedtest"
+        || root.name == "appearance"
+        || root.name == "taskbar"
+        || root.name == "themes"
+        || root.name == "settings"
+        || root.name == "about"
+        || root.name == "widget-launch"
+        || root.name == "widget-close"
+        || root.name == "wifi"
+        || root.name == "shield"
+        || root.name == "sparkle"
+        || root.name == "startup"
+        || root.name == "ram"
+        || root.name == "ping"
+        || root.name == "export"
+        || root.name == "folder"
+        || root.name == "alert"
+        || root.name == "download"
+        || root.name == "upload";
+
+    width: root.size;
+    height: root.size;
+    background: transparent;
+
+    if (root.colorful && root.name == "overview"): Image { source: @image-url("../assets/icons/overview.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "usage"): Image { source: @image-url("../assets/icons/usage.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "speedtest"): Image { source: @image-url("../assets/icons/speedtest.svg"); width: 100%; height: 100%; }
+    if (root.colorful && (root.name == "appearance" || root.name == "taskbar")): Image { source: @image-url("../assets/icons/taskbar.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "themes"): Image { source: @image-url("../assets/icons/themes.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "settings"): Image { source: @image-url("../assets/icons/settings.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "about"): Image { source: @image-url("../assets/icons/about.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "widget-launch"): Image { source: @image-url("../assets/icons/widget_launch.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "widget-close"): Image { source: @image-url("../assets/icons/widget_close.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "wifi"): Image { source: @image-url("../assets/icons/wifi.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "shield"): Image { source: @image-url("../assets/icons/shield.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "sparkle"): Image { source: @image-url("../assets/icons/sparkle.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "startup"): Image { source: @image-url("../assets/icons/startup.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "ram"): Image { source: @image-url("../assets/icons/ram.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "ping"): Image { source: @image-url("../assets/icons/ping.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "export"): Image { source: @image-url("../assets/icons/export.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "folder"): Image { source: @image-url("../assets/icons/folder.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "alert"): Image { source: @image-url("../assets/icons/alert.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "download"): Image { source: @image-url("../assets/icons/download.svg"); width: 100%; height: 100%; }
+    if (root.colorful && root.name == "upload"): Image { source: @image-url("../assets/icons/upload.svg"); width: 100%; height: 100%; }
+
+    if (!root.colorful || !root.has-svg): FluentIcon {
+        name: root.name;
+        size: root.size;
+        icon-color: root.icon-color;
+    }
+}

@@ -1,0 +1,262 @@
+import { ScrollView } from "std-widgets.slint";
+import { ThemeTokens, L10n, AppState, Actions, GlassCard, PillButton } from "theme.slint";
+import { SettingsDivider } from "components.slint";
+
+component MetricPill inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <color> accent: ThemeTokens.accent-primary;
+
+    height: 70px;
+    horizontal-stretch: 1;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: ThemeTokens.card-border;
+    background: ThemeTokens.is-dark ? #0b1122aa : #f8fafcee;
+
+    VerticalLayout {
+        padding: 12px;
+        alignment: center;
+        spacing: 4px;
+        Text {
+            text: root.label;
+            color: ThemeTokens.text-secondary;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        Text {
+            text: root.value;
+            color: root.accent;
+            font-size: 16px;
+            font-weight: 800;
+            overflow: elide;
+        }
+    }
+}
+
+export component SpeedTestView inherits ScrollView {
+    VerticalLayout {
+        width: root.visible-width;
+        padding: 14px;
+        padding-right: 20px;
+        spacing: 12px;
+        alignment: start;
+
+        // Top Gauge, Scale Ticks & Live Waveform Card
+        GlassCard {
+            height: 318px;
+            HorizontalLayout {
+                padding: 16px;
+                spacing: 20px;
+
+                // Left Logarithmic Gauge with Scale Markers
+                VerticalLayout {
+                    alignment: center;
+                    width: 268px;
+                    Rectangle {
+                        width: 264px;
+                        height: 248px;
+                        Image {
+                            x: 17px;
+                            y: 9px;
+                            source: AppState.st-gauge-img;
+                            width: 230px;
+                            height: 230px;
+                        }
+                        for tick in [
+                            { lbl: "0", deg: 150deg },
+                            { lbl: "5", deg: 180deg },
+                            { lbl: "10", deg: 210deg },
+                            { lbl: "25", deg: 240deg },
+                            { lbl: "50", deg: 270deg },
+                            { lbl: "100", deg: 300deg },
+                            { lbl: "250", deg: 330deg },
+                            { lbl: "500", deg: 360deg },
+                            { lbl: "1000", deg: 390deg },
+                        ]: Text {
+                            x: 132px + 114px * Math.cos(tick.deg) - 16px;
+                            y: 133px + 114px * Math.sin(tick.deg) - 8px;
+                            width: 32px;
+                            text: tick.lbl;
+                            color: ThemeTokens.text-secondary;
+                            font-size: 10px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            y: 12px;
+                            Text {
+                                text: AppState.st-live-mbps;
+                                color: ThemeTokens.text-primary;
+                                font-size: 34px;
+                                font-weight: 800;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: "Mbps";
+                                color: ThemeTokens.text-secondary;
+                                font-size: 12px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                // Right Controls + Progress + Live Waveform + 4 Metrics
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 10px;
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text {
+                                text: L10n.speed-test;
+                                color: ThemeTokens.text-primary;
+                                font-size: 16px;
+                                font-weight: 700;
+                            }
+                            Text {
+                                text: "\{AppState.st-phase-label}  •  \{AppState.st-server}";
+                                color: AppState.st-running ? ThemeTokens.accent-primary : ThemeTokens.text-secondary;
+                                font-size: 12px;
+                                font-weight: 500;
+                                overflow: elide;
+                            }
+                        }
+
+                        PillButton {
+                            label: AppState.st-running ? L10n.stop-test : L10n.start-test;
+                            active: true;
+                            active-color: AppState.st-running ? ThemeTokens.warning-color : ThemeTokens.accent-primary;
+                            min-width: 112px;
+                            height: 36px;
+                            clicked => {
+                                if (AppState.st-running) {
+                                    Actions.stop-speed-test();
+                                } else {
+                                    Actions.start-speed-test();
+                                }
+                            }
+                        }
+                    }
+
+                    // Smooth Progress Track
+                    Rectangle {
+                        height: 8px;
+                        border-radius: 4px;
+                        background: ThemeTokens.text-secondary.with-alpha(0.24);
+                        Rectangle {
+                            x: 0;
+                            y: 0;
+                            height: 8px;
+                            width: parent.width * AppState.st-progress.clamp(0.0, 1.0);
+                            border-radius: 4px;
+                            background: @linear-gradient(90deg, ThemeTokens.download-color 0%, ThemeTokens.upload-color 100%);
+                            animate width { duration: 120ms; }
+                        }
+                    }
+
+                    // Live Throughput Waveform Strip (hidden cleanly when idle)
+                    if (AppState.st-running || AppState.st-has-waveform): Rectangle {
+                        height: 44px;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: ThemeTokens.card-border.with-alpha(0.6);
+                        background: ThemeTokens.is-dark ? #0b0f1d80 : #ffffff99;
+                        clip: true;
+                        Image {
+                            source: AppState.st-waveform-img;
+                            width: 100%;
+                            height: 100%;
+                            image-fit: fill;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        MetricPill { label: L10n.ping; value: AppState.st-ping; accent: ThemeTokens.success-color; }
+                        MetricPill { label: L10n.jitter; value: AppState.st-jitter; accent: ThemeTokens.warning-color; }
+                        MetricPill { label: L10n.download; value: AppState.st-download; accent: ThemeTokens.download-color; }
+                        MetricPill { label: L10n.upload; value: AppState.st-upload; accent: ThemeTokens.upload-color; }
+                    }
+                }
+            }
+        }
+
+        // Last 5 Results + Clear History
+        GlassCard {
+            VerticalLayout {
+                padding: 14px;
+                spacing: 8px;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        text: L10n.recent-tests;
+                        color: ThemeTokens.text-primary;
+                        font-size: 13px;
+                        font-weight: 700;
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                    }
+                    PillButton {
+                        label: L10n.clear-history;
+                        height: 26px;
+                        enabled: AppState.st-history.length > 0;
+                        clicked => { Actions.clear-speed-test-history(); }
+                    }
+                }
+
+                if (AppState.st-history.length == 0): Text {
+                    text: "—";
+                    color: ThemeTokens.text-secondary;
+                    font-size: 12px;
+                }
+
+                if (AppState.st-history.length > 0): Rectangle {
+                    border-radius: 10px;
+                    background: ThemeTokens.is-dark ? #0b0f1e72 : #ffffff99;
+
+                    VerticalLayout {
+                        padding-top: 2px;
+                        padding-bottom: 2px;
+                        spacing: 0px;
+
+                        for item[idx] in AppState.st-history: VerticalLayout {
+                            spacing: 0px;
+                            if (idx > 0): SettingsDivider {}
+                            Rectangle {
+                                height: 38px;
+                                border-radius: 8px;
+                                background: hist-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.05) : transparent;
+                                animate background { duration: 120ms; }
+
+                                hist-ta := TouchArea {}
+
+                                HorizontalLayout {
+                                    padding-left: 12px;
+                                    padding-right: 12px;
+                                    spacing: 12px;
+
+                                    Text { text: item.tested-at; color: ThemeTokens.text-secondary; font-size: 12px; vertical-alignment: center; width: 130px; }
+                                    Text { text: "↓ \{item.download}"; color: ThemeTokens.download-color; font-size: 12px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                                    Text { text: "↑ \{item.upload}"; color: ThemeTokens.upload-color; font-size: 12px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+                                    Text { text: "\{L10n.ping}: \{item.ping}"; color: ThemeTokens.success-color; font-size: 12px; font-weight: 600; vertical-alignment: center; width: 100px; }
+                                    Text { text: "\{L10n.jitter}: \{item.jitter}"; color: ThemeTokens.warning-color; font-size: 12px; font-weight: 600; vertical-alignment: center; width: 90px; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

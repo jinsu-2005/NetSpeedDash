@@ -1,0 +1,661 @@
+import { ThemeTokens, L10n, AppState, Actions, GlassCard, PillButton, GlassInput } from "theme.slint";
+import { ThemedSelect } from "components.slint";
+
+component TelemetryCard inherits GlassCard {
+    in property <string> label;
+    in property <string> value;
+    in property <color> accent: ThemeTokens.accent-primary;
+    in property <string> sub-badge: "";
+    in property <color> sub-badge-color: ThemeTokens.success-color;
+    in property <bool> show-signal-bars: false;
+    in property <int> signal-level: 0;
+    in property <string> icon-kind: "wifi"; // wifi | link | ip | ping
+
+    height: 76px;
+    horizontal-stretch: 1;
+    border-tint: ThemeTokens.is-dark ? root.accent.with-alpha(0.20) : ThemeTokens.card-border;
+    background: ThemeTokens.is-dark
+        ? @linear-gradient(135deg, root.accent.with-alpha(0.08) 0%, ThemeTokens.card-bg 58%, root.accent.with-alpha(0.04) 100%)
+        : ThemeTokens.card-bg;
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        alignment: start;
+
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                background: root.accent.with-alpha(ThemeTokens.is-dark ? 0.18 : 0.12);
+                border-width: 1px;
+                border-color: root.accent.with-alpha(0.28);
+
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        alignment: center;
+                        if (root.icon-kind == "wifi"): Path {
+                            width: 20px; height: 20px; viewbox-width: 24; viewbox-height: 24;
+                            stroke: root.accent; stroke-width: 2.1px;
+                            MoveTo { x: 2.5; y: 8.8; }
+                            ArcTo { x: 21.5; y: 8.8; radius-x: 13.5; radius-y: 13.5; sweep: true; large-arc: false; }
+                            MoveTo { x: 6.0; y: 12.8; }
+                            ArcTo { x: 18.0; y: 12.8; radius-x: 8.5; radius-y: 8.5; sweep: true; large-arc: false; }
+                            MoveTo { x: 9.5; y: 16.5; }
+                            ArcTo { x: 14.5; y: 16.5; radius-x: 3.8; radius-y: 3.8; sweep: true; large-arc: false; }
+                            MoveTo { x: 11.4; y: 19.6; }
+                            LineTo { x: 12.6; y: 19.6; }
+                        }
+                        if (root.icon-kind == "link"): Path {
+                            width: 19px; height: 19px; viewbox-width: 24; viewbox-height: 24;
+                            stroke: root.accent; stroke-width: 2.1px;
+                            MoveTo { x: 10; y: 13; }
+                            LineTo { x: 14; y: 9; }
+                            MoveTo { x: 11.5; y: 6.5; }
+                            LineTo { x: 14.2; y: 3.8; }
+                            ArcTo { x: 20.2; y: 9.8; radius-x: 4.2; radius-y: 4.2; sweep: true; large-arc: false; }
+                            LineTo { x: 17.5; y: 12.5; }
+                            MoveTo { x: 12.5; y: 17.5; }
+                            LineTo { x: 9.8; y: 20.2; }
+                            ArcTo { x: 3.8; y: 14.2; radius-x: 4.2; radius-y: 4.2; sweep: true; large-arc: false; }
+                            LineTo { x: 6.5; y: 11.5; }
+                        }
+                        if (root.icon-kind == "ip"): Path {
+                            width: 19px; height: 19px; viewbox-width: 24; viewbox-height: 24;
+                            stroke: root.accent; stroke-width: 2.0px;
+                            MoveTo { x: 12; y: 21; }
+                            LineTo { x: 6.5; y: 13.8; }
+                            ArcTo { x: 17.5; y: 13.8; radius-x: 6.8; radius-y: 6.8; sweep: true; large-arc: true; }
+                            LineTo { x: 12; y: 21; }
+                            MoveTo { x: 12; y: 7.5; }
+                            ArcTo { x: 12; y: 12.5; radius-x: 2.5; radius-y: 2.5; sweep: true; large-arc: true; }
+                            ArcTo { x: 12; y: 7.5; radius-x: 2.5; radius-y: 2.5; sweep: true; large-arc: true; }
+                        }
+                        if (root.icon-kind == "ping"): Path {
+                            width: 19px; height: 19px; viewbox-width: 24; viewbox-height: 24;
+                            stroke: root.accent; stroke-width: 2.0px;
+                            MoveTo { x: 13.5; y: 2.5; }
+                            LineTo { x: 5.5; y: 13.5; }
+                            LineTo { x: 12; y: 13.5; }
+                            LineTo { x: 10.5; y: 21.5; }
+                            LineTo { x: 18.5; y: 10.5; }
+                            LineTo { x: 12; y: 10.5; }
+                            Close {}
+                        }
+                    }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+
+            Text {
+                text: root.label;
+                color: ThemeTokens.text-secondary;
+                font-size: 11px;
+                font-weight: 500;
+            }
+            Text {
+                text: root.value;
+                color: ThemeTokens.text-primary;
+                font-size: 14px;
+                font-weight: 700;
+                overflow: elide;
+            }
+            if (root.sub-badge != ""): HorizontalLayout {
+                spacing: 5px;
+                alignment: start;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle { width: 6px; height: 6px; border-radius: 3px; background: root.sub-badge-color; }
+                }
+                Text {
+                    text: root.sub-badge;
+                    color: root.sub-badge-color;
+                    font-size: 11px;
+                    font-weight: 600;
+                }
+            }
+        }
+
+        // Crisp 5-bar green signal strength indicator (Wi-Fi card)
+        if (root.show-signal-bars): VerticalLayout {
+            alignment: end;
+            padding-bottom: 12px;
+            HorizontalLayout {
+                spacing: 3px;
+                alignment: end;
+                for bar in [
+                    { lvl: 1, h: 5px },
+                    { lvl: 2, h: 8px },
+                    { lvl: 3, h: 11px },
+                    { lvl: 4, h: 14px },
+                    { lvl: 5, h: 17px },
+                ]: VerticalLayout {
+                    alignment: end;
+                    Rectangle {
+                        width: 3px;
+                        height: bar.h;
+                        border-radius: 1.5px;
+                        background: root.signal-level >= bar.lvl
+                            ? ThemeTokens.success-color
+                            : (ThemeTokens.is-dark ? #ffffff20 : #0f172a1c);
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component OverviewView inherits VerticalLayout {
+    spacing: 14px;
+
+    // Row 1: 3 Rich Gradient Hero Stat Cards (Download, Upload, Total Today)
+    if (!AppState.live-graph-expanded): HorizontalLayout {
+        spacing: 14px;
+
+        // 1. Download Hero Card
+        GlassCard {
+            height: 112px;
+            horizontal-stretch: 1;
+            border-tint: ThemeTokens.download-color.with-alpha(ThemeTokens.is-dark ? 0.28 : 0.20);
+            background: ThemeTokens.is-dark
+                ? @linear-gradient(135deg, ThemeTokens.download-color.with-alpha(0.20) 0%, ThemeTokens.card-bg 58%, ThemeTokens.download-color.with-alpha(0.14) 100%)
+                : @linear-gradient(135deg, ThemeTokens.download-color.with-alpha(0.08) 0%, ThemeTokens.card-bg 75%);
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 14px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+                spacing: 14px;
+
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 46px;
+                        height: 46px;
+                        border-radius: 23px;
+                        background: @linear-gradient(135deg, ThemeTokens.download-color 0%, ThemeTokens.download-color.darker(0.32) 100%);
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: ThemeTokens.download-color.with-alpha(0.42);
+
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                alignment: center;
+                                Path {
+                                    width: 20px; height: 20px; viewbox-width: 24; viewbox-height: 24;
+                                    stroke: #ffffff; stroke-width: 2.6px;
+                                    MoveTo { x: 12; y: 5; }
+                                    LineTo { x: 12; y: 19; }
+                                    MoveTo { x: 6.5; y: 13.5; }
+                                    LineTo { x: 12; y: 19; }
+                                    LineTo { x: 17.5; y: 13.5; }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+
+                    Text {
+                        text: L10n.download;
+                        color: ThemeTokens.download-color;
+                        font-size: 12px;
+                        font-weight: 700;
+                    }
+                    HorizontalLayout {
+                        spacing: 5px;
+                        alignment: start;
+                        Text {
+                            text: AppState.live-dl-value;
+                            color: ThemeTokens.text-primary;
+                            font-size: 28px;
+                            font-weight: 800;
+                        }
+                        Text {
+                            text: AppState.live-dl-unit;
+                            color: ThemeTokens.text-secondary;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: bottom;
+                        }
+                    }
+                    Text {
+                        text: AppState.peak-dl-text;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        font-weight: 500;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: end;
+                    Image {
+                        source: AppState.dl-sparkline-img;
+                        width: 68px;
+                        height: 30px;
+                    }
+                }
+            }
+        }
+
+        // 2. Upload Hero Card
+        GlassCard {
+            height: 112px;
+            horizontal-stretch: 1;
+            border-tint: ThemeTokens.upload-color.with-alpha(ThemeTokens.is-dark ? 0.28 : 0.20);
+            background: ThemeTokens.is-dark
+                ? @linear-gradient(135deg, ThemeTokens.upload-color.with-alpha(0.20) 0%, ThemeTokens.card-bg 58%, ThemeTokens.upload-color.with-alpha(0.14) 100%)
+                : @linear-gradient(135deg, ThemeTokens.upload-color.with-alpha(0.08) 0%, ThemeTokens.card-bg 75%);
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 14px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+                spacing: 14px;
+
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 46px;
+                        height: 46px;
+                        border-radius: 23px;
+                        background: @linear-gradient(135deg, ThemeTokens.upload-color 0%, ThemeTokens.upload-color.darker(0.32) 100%);
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: ThemeTokens.upload-color.with-alpha(0.42);
+
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                alignment: center;
+                                Path {
+                                    width: 20px; height: 20px; viewbox-width: 24; viewbox-height: 24;
+                                    stroke: #ffffff; stroke-width: 2.6px;
+                                    MoveTo { x: 12; y: 19; }
+                                    LineTo { x: 12; y: 5; }
+                                    MoveTo { x: 6.5; y: 10.5; }
+                                    LineTo { x: 12; y: 5; }
+                                    LineTo { x: 17.5; y: 10.5; }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+
+                    Text {
+                        text: L10n.upload;
+                        color: ThemeTokens.upload-color;
+                        font-size: 12px;
+                        font-weight: 700;
+                    }
+                    HorizontalLayout {
+                        spacing: 5px;
+                        alignment: start;
+                        Text {
+                            text: AppState.live-ul-value;
+                            color: ThemeTokens.text-primary;
+                            font-size: 28px;
+                            font-weight: 800;
+                        }
+                        Text {
+                            text: AppState.live-ul-unit;
+                            color: ThemeTokens.text-secondary;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: bottom;
+                        }
+                    }
+                    Text {
+                        text: AppState.peak-ul-text;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        font-weight: 500;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: end;
+                    Image {
+                        source: AppState.ul-sparkline-img;
+                        width: 68px;
+                        height: 30px;
+                    }
+                }
+            }
+        }
+
+        // 3. Total Today Hero Card (matches image_cddc64.jpg)
+        GlassCard {
+            height: 112px;
+            horizontal-stretch: 1;
+            border-tint: ThemeTokens.success-color.with-alpha(ThemeTokens.is-dark ? 0.28 : 0.20);
+            background: ThemeTokens.is-dark
+                ? @linear-gradient(135deg, ThemeTokens.success-color.with-alpha(0.20) 0%, ThemeTokens.card-bg 58%, ThemeTokens.success-color.with-alpha(0.14) 100%)
+                : @linear-gradient(135deg, ThemeTokens.success-color.with-alpha(0.08) 0%, ThemeTokens.card-bg 75%);
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 14px;
+                padding-top: 14px;
+                padding-bottom: 14px;
+                spacing: 14px;
+
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 46px;
+                        height: 46px;
+                        border-radius: 23px;
+                        background: @linear-gradient(135deg, ThemeTokens.success-color 0%, ThemeTokens.success-color.darker(0.32) 100%);
+                        drop-shadow-blur: 14px;
+                        drop-shadow-color: ThemeTokens.success-color.with-alpha(0.42);
+
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                alignment: center;
+                                Path {
+                                    width: 20px; height: 20px; viewbox-width: 24; viewbox-height: 24;
+                                    stroke: #ffffff; stroke-width: 2.3px;
+                                    // Up arrow left
+                                    MoveTo { x: 8.5; y: 18; }
+                                    LineTo { x: 8.5; y: 6; }
+                                    MoveTo { x: 5; y: 9.5; }
+                                    LineTo { x: 8.5; y: 6; }
+                                    LineTo { x: 12; y: 9.5; }
+                                    // Down arrow right
+                                    MoveTo { x: 15.5; y: 6; }
+                                    LineTo { x: 15.5; y: 18; }
+                                    MoveTo { x: 12; y: 14.5; }
+                                    LineTo { x: 15.5; y: 18; }
+                                    LineTo { x: 19; y: 14.5; }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+
+                    Text {
+                        text: L10n.total-today;
+                        color: ThemeTokens.success-color;
+                        font-size: 12px;
+                        font-weight: 700;
+                    }
+                    HorizontalLayout {
+                        spacing: 5px;
+                        alignment: start;
+                        Text {
+                            text: AppState.live-today-value;
+                            color: ThemeTokens.text-primary;
+                            font-size: 28px;
+                            font-weight: 800;
+                        }
+                        Text {
+                            text: AppState.live-today-unit;
+                            color: ThemeTokens.text-secondary;
+                            font-size: 13px;
+                            font-weight: 600;
+                            vertical-alignment: bottom;
+                        }
+                    }
+                    Text {
+                        text: AppState.live-today-delta;
+                        color: AppState.live-today-delta-positive ? ThemeTokens.success-color : ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        font-weight: 600;
+                        overflow: elide;
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: end;
+                    Image {
+                        source: AppState.today-bars-img;
+                        width: 54px;
+                        height: 34px;
+                    }
+                }
+            }
+        }
+    }
+
+    // Center: Hero Live Speed Graph Card
+    GlassCard {
+        vertical-stretch: 1;
+        min-height: 260px;
+        border-tint: ThemeTokens.is-dark ? ThemeTokens.accent-primary.with-alpha(0.18) : ThemeTokens.card-border;
+        background: ThemeTokens.is-dark
+            ? @linear-gradient(155deg, ThemeTokens.card-bg 0%, #0b1122f6 65%, ThemeTokens.accent-secondary.with-alpha(0.10) 100%)
+            : ThemeTokens.card-bg;
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                spacing: 12px;
+                height: 30px;
+
+                HorizontalLayout {
+                    spacing: 14px;
+                    horizontal-stretch: 0;
+                    alignment: start;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        horizontal-stretch: 0;
+                        VerticalLayout {
+                            alignment: center;
+                            Image { source: @image-url("../assets/icons/logo.svg"); width: 18px; height: 18px; }
+                        }
+                        Text {
+                            text: L10n.live-speed;
+                            color: ThemeTokens.text-primary;
+                            font-size: 15px;
+                            font-weight: 800;
+                            vertical-alignment: center;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        horizontal-stretch: 0;
+                        alignment: start;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            horizontal-stretch: 0;
+                            VerticalLayout { alignment: center; Rectangle { width: 9px; height: 9px; border-radius: 5px; background: ThemeTokens.download-color; } }
+                            Text { text: L10n.download; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 500; vertical-alignment: center; }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            horizontal-stretch: 0;
+                            VerticalLayout { alignment: center; Rectangle { width: 9px; height: 9px; border-radius: 5px; background: ThemeTokens.upload-color; } }
+                            Text { text: L10n.upload; color: ThemeTokens.text-secondary; font-size: 12px; font-weight: 500; vertical-alignment: center; }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    alignment: center;
+                    ThemedSelect {
+                        width: 126px;
+                        height: 28px;
+                        model: [L10n.range-last-60s, L10n.range-last-3m, L10n.range-last-5m, L10n.range-last-60m, L10n.range-custom];
+                        current-index <=> AppState.live-graph-range-idx;
+                        selected(idx) => { Actions.select-live-graph-range(idx); }
+                    }
+                }
+
+                if (AppState.live-graph-range-idx == 4): HorizontalLayout {
+                    spacing: 6px;
+                    horizontal-stretch: 0;
+                    alignment: start;
+                    VerticalLayout {
+                        alignment: center;
+                        GlassInput {
+                            width: 48px;
+                            height: 28px;
+                            text <=> AppState.live-custom-minutes-text;
+                            placeholder: "15";
+                        }
+                    }
+                    Text {
+                        text: L10n.min-short;
+                        color: ThemeTokens.text-secondary;
+                        font-size: 11px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        PillButton {
+                            label: L10n.apply;
+                            active: true;
+                            min-width: 50px;
+                            height: 28px;
+                            clicked => { Actions.apply-live-custom-minutes(AppState.live-custom-minutes-text); }
+                        }
+                    }
+                }
+
+                Rectangle { horizontal-stretch: 1; }
+
+                // Full Screen / Compact Expand Toggle
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    Rectangle {
+                        width: fs-lbl.preferred-width + 40px;
+                        height: 28px;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: exp-ta.has-hover ? ThemeTokens.accent-primary.with-alpha(0.45) : ThemeTokens.card-border;
+                        background: AppState.live-graph-expanded
+                            ? ThemeTokens.accent-primary.with-alpha(0.18)
+                            : (exp-ta.has-hover ? ThemeTokens.text-primary.with-alpha(0.08) : (ThemeTokens.is-dark ? #ffffff08 : #0f172a06));
+                        animate background { duration: 140ms; }
+
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 11px;
+                            spacing: 6px;
+
+                            VerticalLayout {
+                                alignment: center;
+                                Path {
+                                    width: 12px; height: 12px; viewbox-width: 16; viewbox-height: 16;
+                                    stroke: ThemeTokens.text-primary; stroke-width: 1.6px;
+                                    MoveTo { x: 2.5; y: 6; } LineTo { x: 2.5; y: 2.5; } LineTo { x: 6; y: 2.5; }
+                                    MoveTo { x: 10; y: 2.5; } LineTo { x: 13.5; y: 2.5; } LineTo { x: 13.5; y: 6; }
+                                    MoveTo { x: 13.5; y: 10; } LineTo { x: 13.5; y: 13.5; } LineTo { x: 10; y: 13.5; }
+                                    MoveTo { x: 6; y: 13.5; } LineTo { x: 2.5; y: 13.5; } LineTo { x: 2.5; y: 10; }
+                                }
+                            }
+                            fs-lbl := Text {
+                                text: AppState.live-graph-expanded ? L10n.compact : L10n.full-screen;
+                                color: ThemeTokens.text-primary;
+                                font-size: 12px;
+                                font-weight: 600;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        exp-ta := TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { AppState.live-graph-expanded = !AppState.live-graph-expanded; }
+                        }
+                    }
+                }
+            }
+
+            chart-box := Rectangle {
+                horizontal-stretch: 1;
+                vertical-stretch: 1;
+                border-radius: 10px;
+                clip: true;
+
+                Image {
+                    source: AppState.spline-chart;
+                    width: 100%;
+                    height: 100%;
+                    image-fit: fill;
+                }
+
+                TouchArea {
+                    moved => {
+                        Actions.hover-spline-xy(
+                            (self.mouse-x / max(1px, chart-box.width)).clamp(0.0, 1.0),
+                            (self.mouse-y / max(1px, chart-box.height)).clamp(0.0, 1.0)
+                        );
+                    }
+                    changed has-hover => {
+                        if (!self.has-hover) {
+                            Actions.hover-spline-xy(-1.0, -1.0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Bottom Row: 4 Crisp Telemetry Cards (Wi-Fi, Link, Local IP, Ping)
+    if (!AppState.live-graph-expanded): HorizontalLayout {
+        spacing: 12px;
+
+        TelemetryCard {
+            icon-kind: "wifi";
+            label: L10n.wifi;
+            value: AppState.wifi-ssid != "" && AppState.wifi-ssid != "—"
+                ? "\{AppState.wifi-ssid} (\{AppState.wifi-signal}/4)"
+                : AppState.adapter-name;
+            accent: ThemeTokens.download-color;
+            show-signal-bars: AppState.wifi-ssid != "" && AppState.wifi-ssid != "—";
+            signal-level: AppState.wifi-signal >= 4 ? 5 : AppState.wifi-signal;
+        }
+        TelemetryCard {
+            icon-kind: "link";
+            label: L10n.link;
+            value: AppState.link-speed-text;
+            sub-badge: AppState.adapter-status-text;
+            sub-badge-color: AppState.adapter-status-text == L10n.status-connected ? ThemeTokens.success-color : ThemeTokens.warning-color;
+            accent: ThemeTokens.upload-color;
+        }
+        TelemetryCard {
+            icon-kind: "ip";
+            label: L10n.local-ip;
+            value: AppState.local-ip-text;
+            accent: ThemeTokens.success-color;
+        }
+        TelemetryCard {
+            icon-kind: "ping";
+            label: L10n.ping;
+            value: AppState.ping-text;
+            accent: ThemeTokens.warning-color;
+        }
+    }
+}
