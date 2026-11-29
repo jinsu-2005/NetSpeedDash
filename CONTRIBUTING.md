@@ -1,6 +1,6 @@
 # Contributing to NetSpeedDash
 
-Thank you for helping improve **NetSpeedDash**! Whether you are fixing a Windows 11 taskbar edge case, improving localization, optimizing resource usage, or reporting a bug, contributions are warmly welcomed.
+Thank you for helping improve **NetSpeedDash**! Whether you are fixing a Windows 11 taskbar edge case, improving localization, optimizing resource usage, or reporting a bug, contributions are warmly welcomed. Please follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all interactions.
 
 ## License & Distribution Permission
 

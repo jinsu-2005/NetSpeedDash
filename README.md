@@ -33,11 +33,11 @@
   <a href="#code-signing-policy">Code Signing</a>
 </p>
 
+</div>
+
 <br>
 
-> **Looking for an easy, non-technical overview?** Read the complete guide in **[`FEATURES.md`](FEATURES.md)** covering every user-facing feature, all **18 languages**, all **16 themes**, all **22 icon styles**, and why NetSpeedDash stands out on Windows 11.
-
-</div>
+> **Looking for an easy, non-technical overview?** Read the complete visual guide in **[`FEATURES.md`](FEATURES.md)** covering every user-facing feature, all **18 languages**, all **16 themes**, all **22 icon styles**, and why NetSpeedDash stands out on Windows 11.
 
 <br>
 <img src="docs/assets/readme-divider.svg" alt="" width="100%">
@@ -65,57 +65,86 @@ NetSpeedDash uses a **Dual-Track Windows 11 Distribution Strategy** so both Micr
 ## <a id="showcase"></a>Screenshots &amp; Visual Showcase
 
 <div align="center">
-  <img src="docs/screenshots/live_monitor.webp" alt="NetSpeedDash Live Monitor showing real-time download and upload speed graphs and Wi-Fi metrics" width="840">
-  <br><br>
-  <table>
-    <tr>
-      <td align="center" width="38%">
-        <img src="docs/screenshots/taskbar_widget.webp" alt="Dark Windows 11 taskbar docked speed widget with speed-reactive glow" width="320">
-        <br><sub><strong>Dark Taskbar Dock</strong> — Speed-reactive glow</sub>
-      </td>
-      <td align="center" width="38%">
-        <img src="docs/screenshots/taskbar_light.webp" alt="Light Windows 11 taskbar docked speed widget" width="310">
-        <br><sub><strong>Light Taskbar Dock</strong> — Auto Dark/Light palette</sub>
-      </td>
-      <td align="center" width="24%">
-        <img src="docs/screenshots/floating_widget.webp" alt="Draggable floating Glass Card speed widget with mini sparkline" width="185">
-        <br><sub><strong>Floating Glass Card</strong></sub>
-      </td>
-    </tr>
-  </table>
-  <br>
-  <table>
-    <tr>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/data_usage.webp" alt="App Tracker hourly stacked usage bars and per-app breakdown" width="100%">
-        <br><sub><strong>App Tracker</strong> — Hourly bars, Wi-Fi breakdown &amp; per-app usage</sub>
-      </td>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/windows_tracker.webp" alt="Windows 30-day Wi-Fi usage tracker in Fluent Light mode" width="100%">
-        <br><sub><strong>Windows Tracker (30 Days)</strong> — System-wide Wi-Fi history &amp; CSV export</sub>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/speed_test.webp" alt="Built-in speed test showing download, upload, ping, and jitter" width="100%">
-        <br><sub><strong>Built-In Speed Test</strong> — Download, upload, ping &amp; local history</sub>
-      </td>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/themes.webp" alt="Theme Studio showing 16 Dark and Light themes and backdrop controls" width="100%">
-        <br><sub><strong>Theme Studio</strong> — 16 Dark &amp; Light themes with Mica, Acrylic &amp; Solid</sub>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/appearance.webp" alt="Widget Appearance settings with 22 arrow icon styles and typography controls" width="100%">
-        <br><sub><strong>Widget Appearance</strong> — 22 arrow styles, fonts, custom colors &amp; glow</sub>
-      </td>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/ram_footprint.webp" alt="Windows 11 Task Manager confirming 2.7 MB RAM, 0% CPU, and 0% GPU" width="100%">
-        <br><sub><strong>Verified Footprint</strong> — &lt; 3 MB RAM, 0% CPU &amp; 0% idle GPU in Task Manager</sub>
-      </td>
-    </tr>
-  </table>
+
+### 1. Windows 11 Taskbar Dock &amp; Floating Widgets
+
+<table>
+  <tr>
+    <td align="center" width="38%">
+      <img src="docs/screenshots/taskbar_widget.webp" alt="Dark Windows 11 taskbar docked speed widget with speed-reactive glow" width="320">
+      <br><sub><strong>Speed-Reactive Glow Dock</strong> — Highlights burst speeds</sub>
+    </td>
+    <td align="center" width="38%">
+      <img src="docs/screenshots/taskbar_bars.webp" alt="Dark Windows 11 taskbar docked speed widget with Signal Bars icon pack" width="315">
+      <br><sub><strong>Signal Bars Dock</strong> — 22 built-in icon styles</sub>
+    </td>
+    <td align="center" width="24%">
+      <img src="docs/screenshots/floating_widget.webp" alt="Draggable floating Glass Card speed widget with mini sparkline" width="185">
+      <br><sub><strong>Floating Glass Card</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3">
+      <img src="docs/screenshots/taskbar_light.webp" alt="Light Windows 11 taskbar docked speed widget" width="330">
+      <br><sub><strong>Light Taskbar Dock</strong> — Auto-adapts to Windows Light &amp; Dark taskbars</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+### 2. Local Data Usage Graphs &amp; Per-App Analytics
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/data_usage.webp" alt="App Tracker hourly stacked usage bars and per-app breakdown" width="100%">
+      <br><sub><strong>App Tracker</strong> — Hourly bars, Wi-Fi breakdown &amp; per-app usage</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/windows_tracker.webp" alt="Windows 30-day Wi-Fi usage tracker in Fluent Light mode" width="100%">
+      <br><sub><strong>Windows Tracker (30 Days)</strong> — System-wide Wi-Fi history &amp; CSV export</sub>
+    </td>
+  </tr>
+</table>
+
+<br>
+
+### 3. Live Monitor Graphs, Speed Test, Customization &amp; Footprint
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/live_monitor.webp" alt="NetSpeedDash Live Monitor Dark showing real-time download and upload speed graphs" width="100%">
+      <br><sub><strong>Live Monitor (Dark)</strong> — Real-time bandwidth splines &amp; Wi-Fi signal</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/live_monitor_light.webp" alt="NetSpeedDash Live Monitor Light in Fluent Paper mode" width="100%">
+      <br><sub><strong>Live Monitor (Light)</strong> — Clean Fluent Paper dashboard theme</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/speed_test.webp" alt="Built-in speed test showing download, upload, ping, and jitter" width="100%">
+      <br><sub><strong>Built-In Speed Test</strong> — Download, upload, ping &amp; local history</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/themes.webp" alt="Theme Studio showing 16 Dark and Light themes and backdrop controls" width="100%">
+      <br><sub><strong>Theme Studio</strong> — 16 Dark &amp; Light themes with Mica, Acrylic &amp; Solid</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/appearance.webp" alt="Widget Appearance settings with 22 arrow icon styles and typography controls" width="100%">
+      <br><sub><strong>Widget Appearance</strong> — 22 arrow styles, fonts, custom colors &amp; glow</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/ram_footprint.webp" alt="Windows 11 Task Manager confirming 2.7 MB RAM, 0% CPU, and 0% GPU" width="100%">
+      <br><sub><strong>Verified Footprint</strong> — &lt; 3 MB RAM, 0% CPU &amp; 0% idle GPU in Task Manager</sub>
+    </td>
+  </tr>
+</table>
+
 </div>
 
 <br>
@@ -127,8 +156,8 @@ NetSpeedDash uses a **Dual-Track Windows 11 Distribution Strategy** so both Micr
 | Area | What You Get | Full Details |
 | :--- | :--- | :--- |
 | **Taskbar &amp; Floating Widget** | Native taskbar dock beside your clock plus draggable **Compact Pill**, **Horizontal Bar**, and **Glass Card** floating styles, lock &amp; click-through (`Ctrl` override), fullscreen/offline auto-hide, **&lt; 3 MB RAM** default (**~1 MB Ultra RAM** mode), and **0% idle GPU**. | [Widget Features](FEATURES.md#1-always-on-taskbar--floating-widget) |
-| **Live Monitor** | Smooth real-time Download &amp; Upload curves (`Last 60s`, `3m`, `5m`, `60m`, `Custom 1–180m`), hover inspection card, peak speeds, *Total Today* vs. yesterday comparison, **Full Screen** mode, and Location-free Wi-Fi name + signal bars. | [Live Monitor](FEATURES.md#2-live-monitor--real-time-bandwidth-graph) |
-| **Local Usage Analytics** | **App Tracker** (`Day`, `Week`, `Month`, `Year` per Wi-Fi network), **Windows Tracker (30 Days)** (`Today`, `7 Days`, `30 Days` with smart empty-network fallback), opt-in **Per-App Breakdown** + **Live Active Apps**, and **CSV export**. | [Usage Analytics](FEATURES.md#3-100-local-data-usage-analytics) |
+| **Local Usage Analytics** | **App Tracker** (`Day`, `Week`, `Month`, `Year` per Wi-Fi network), **Windows Tracker (30 Days)** (`Today`, `7 Days`, `30 Days` with smart empty-network fallback), opt-in **Per-App Breakdown** + **Live Active Apps**, and **CSV export**. | [Usage Analytics](FEATURES.md#2-100-local-data-usage-analytics) |
+| **Live Monitor** | Smooth real-time Download &amp; Upload curves (`Last 60s`, `3m`, `5m`, `60m`, `Custom 1–180m`), hover inspection card, peak speeds, *Total Today* vs. yesterday comparison, **Full Screen** mode, and Location-free Wi-Fi name + signal bars. | [Live Monitor](FEATURES.md#3-live-monitor--real-time-bandwidth-graph) |
 | **Built-In Speed Test** | One-click download, upload, ping, and jitter tests with live speedometer dial, waveform, and persistent local test history. | [Speed Test](FEATURES.md#4-built-in-speed-test) |
 | **Deep Personalization** | **16 Dark &amp; Light themes** + Custom Theme import/export, Windows 11 **Mica / Acrylic / Solid** surfaces, **22 arrow styles** + custom icons, **Speed Color Coding**, **11 curated fonts**, and separate Light/Dark taskbar palettes. | [Customization](FEATURES.md#5-appearance-icon-styles--theme-studio) |
 | **Zero Telemetry &amp; Privacy** | No accounts, no ads, no cloud sync, no background telemetry. Preferences and usage history live strictly on your PC. | [FEATURES.md](FEATURES.md#why-netspeeddash-is-the-best-network-monitor-for-windows-11) &bull; [PRIVACY.md](PRIVACY.md) |
@@ -159,17 +188,17 @@ All dashboard screens, tooltips, settings, and the widget context menu ship **10
 
 <br>
 
-| Priority | Language | Native Name | Locale Code | Priority | Language | Native Name | Locale Code |
+| # | Language | Native Name | Locale Code | # | Language | Native Name | Locale Code |
 | :---: | :--- | :--- | :---: | :---: | :--- | :--- | :---: |
-| Default | English | English | `en` | 9 | Korean | 한국어 | `ko-KR` |
-| 1 | Chinese (Simplified) | 简体中文 | `zh-CN` | 10 | Turkish | Türkçe | `tr-TR` |
-| 2 | Russian | Русский | `ru-RU` | 11 | Chinese (Traditional) | 繁體中文 | `zh-TW` |
-| 3 | Spanish | Español | `es-ES` | 12 | Italian | Italiano | `it-IT` |
-| 4 | Portuguese (Brazil) | Português (Brasil) | `pt-BR` | 13 | Hungarian | Magyar | `hu-HU` |
-| 5 | German | Deutsch | `de-DE` | 14 | Dutch | Nederlands | `nl-NL` |
-| 6 | Japanese | 日本語 | `ja-JP` | 15 | Tamil | தமிழ் | `ta-IN` |
-| 7 | French | Français | `fr-FR` | 16 | Hindi | हिन्दी | `hi-IN` |
-| 8 | Polish | Polski | `pl-PL` | 17 | Slovenian | Slovenščina | `sl-SI` |
+| 1 | English | English | `en` | 10 | Korean | 한국어 | `ko-KR` |
+| 2 | Chinese (Simplified) | 简体中文 | `zh-CN` | 11 | Turkish | Türkçe | `tr-TR` |
+| 3 | Russian | Русский | `ru-RU` | 12 | Chinese (Traditional) | 繁體中文 | `zh-TW` |
+| 4 | Spanish | Español | `es-ES` | 13 | Italian | Italiano | `it-IT` |
+| 5 | Portuguese (Brazil) | Português (Brasil) | `pt-BR` | 14 | Hungarian | Magyar | `hu-HU` |
+| 6 | German | Deutsch | `de-DE` | 15 | Dutch | Nederlands | `nl-NL` |
+| 7 | Japanese | 日本語 | `ja-JP` | 16 | Tamil | தமிழ் | `ta-IN` |
+| 8 | French | Français | `fr-FR` | 17 | Hindi | हिन्दी | `hi-IN` |
+| 9 | Polish | Polski | `pl-PL` | 18 | Slovenian | Slovenščina | `sl-SI` |
 
 > See **[`FEATURES.md`](FEATURES.md#supported-languages-18-built-in-100-offline)** for full localization details and how NetSpeedDash handles mixed-script fonts cleanly.
 
@@ -225,8 +254,9 @@ Free code signing provided by SignPath.io, certificate by SignPath Foundation
 
 <br>
 
-## License &amp; Brand Notice
+## License, Governance &amp; Brand Notice
 
 - **Source Code:** Licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE).
 - **Name, Logo &amp; Icons:** Protected under the separate **Trademark &amp; Brand Notice** — see [LICENSE-brand.txt](LICENSE-brand.txt).
+- **Community &amp; Security:** See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [PRIVACY.md](PRIVACY.md).
 - **Copyright &copy; 2026 Jinsu J.**
