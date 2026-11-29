@@ -43,3 +43,5 @@
 
 - Complete Feature Guide: https://github.com/jinsu-2005/NetSpeedDash/blob/main/FEATURES.md
 - Sitemap: https://jinsu-2005.github.io/NetSpeedDash/sitemap.xml
+- **Report an Issue:** https://github.com/jinsu-2005/NetSpeedDash/issues
+- **Discussions / Contact:** https://github.com/jinsu-2005/NetSpeedDash/discussions

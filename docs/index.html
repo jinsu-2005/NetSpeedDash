@@ -918,6 +918,11 @@
       background: rgba(255, 255, 255, 0.22);
     }
 
+    .taskbar-stack { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .taskbar-stack .taskbar-strip-btn { cursor: zoom-in; }
+    .community-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
+    .footer-links a svg { vertical-align: -3px; margin-right: 5px; }
+
     /* Responsive Breakpoints */
     @media (max-width: 900px) {
       .features-grid {
@@ -1027,19 +1032,19 @@
       </div>
 
       <div class="hero-stage">
-        <div class="hero-frame js-lightbox-item" role="button" tabindex="0" data-lightbox-src="screenshots/live_monitor.webp" data-lightbox-alt="NetSpeedDash Live Monitor showing real-time download and upload speed graphs" aria-label="Zoom Live Monitor screenshot">
-          <img class="hero-img-dark" src="screenshots/live_monitor.webp" alt="NetSpeedDash Dark Live Monitor showing live download and upload bandwidth graphs" width="1280" height="845" decoding="async" fetchpriority="high">
-          <img class="hero-img-light" src="screenshots/live_monitor_light.webp" alt="NetSpeedDash Light Live Monitor showing live download and upload bandwidth graphs" width="1280" height="845" decoding="async">
-        </div>
-
         <div class="taskbar-strip">
-          <span class="strip-label">Taskbar dock preview:</span>
+          <span class="strip-label">Taskbar dock:</span>
           <button class="taskbar-strip-btn hero-img-dark js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_widget.webp" data-lightbox-alt="Dark Windows 11 taskbar docked speed widget with speed-reactive glow" aria-label="Zoom Dark taskbar speed widget screenshot">
-            <img src="screenshots/taskbar_widget.webp" alt="Dark Windows 11 taskbar speed widget beside system tray" width="500" height="57" decoding="async">
+            <img src="screenshots/taskbar_widget.webp" alt="Dark Windows 11 taskbar speed widget beside system tray" width="500" height="57" decoding="async" fetchpriority="high">
           </button>
           <button class="taskbar-strip-btn hero-img-light js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_light.webp" data-lightbox-alt="Light Windows 11 taskbar docked speed widget" aria-label="Zoom Light taskbar speed widget screenshot">
-            <img src="screenshots/taskbar_light.webp" alt="Light Windows 11 taskbar speed widget beside system tray" width="485" height="57" decoding="async">
+            <img src="screenshots/taskbar_light.webp" alt="Light Windows 11 taskbar speed widget beside system tray" width="485" height="57" decoding="async" fetchpriority="high">
           </button>
+        </div>
+
+        <div class="hero-frame js-lightbox-item" role="button" tabindex="0" data-lightbox-src="screenshots/data_usage.webp" data-lightbox-alt="NetSpeedDash data usage graph with hourly traffic and per-app breakdown" aria-label="Zoom Data Usage screenshot">
+          <img class="hero-img-dark" src="screenshots/data_usage.webp" alt="NetSpeedDash data usage graph showing hourly traffic and per-app breakdown" width="1280" height="844" decoding="async">
+          <img class="hero-img-light" src="screenshots/windows_tracker.webp" alt="NetSpeedDash 30-day Wi-Fi data usage history in Light mode" width="1280" height="845" decoding="async">
         </div>
       </div>
     </section>
@@ -1128,12 +1133,40 @@
 
       <div class="gallery-grid">
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/ram_footprint.webp" data-lightbox-alt="Windows 11 Task Manager confirming NetSpeedDash Widget runs at 2.7 MB RAM, 0% CPU, and 0% GPU" aria-label="Zoom Task Manager footprint proof">
-            <img src="screenshots/ram_footprint.webp" alt="Windows 11 Task Manager showing NetSpeedDash Widget at 2.7 MB RAM, 0% CPU, and 0% idle GPU" width="1200" height="638" loading="lazy" decoding="async">
+          <div class="gallery-trigger widget-stage taskbar-stack">
+            <button class="taskbar-strip-btn js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_widget.webp" data-lightbox-alt="Dark taskbar speed widget with glow" aria-label="Zoom Dark taskbar speed widget with glow">
+              <img src="screenshots/taskbar_widget.webp" alt="Dark taskbar speed widget with glow" width="500" height="57" loading="lazy" decoding="async">
+            </button>
+            <button class="taskbar-strip-btn js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_bars.webp" data-lightbox-alt="Taskbar speed widget with signal bars" aria-label="Zoom Taskbar speed widget with signal bars">
+              <img src="screenshots/taskbar_bars.webp" alt="Taskbar speed widget with signal bars" width="486" height="57" loading="lazy" decoding="async">
+            </button>
+            <button class="taskbar-strip-btn js-lightbox-item" type="button" data-lightbox-src="screenshots/taskbar_light.webp" data-lightbox-alt="Light taskbar speed widget" aria-label="Zoom Light taskbar speed widget">
+              <img src="screenshots/taskbar_light.webp" alt="Light taskbar speed widget" width="485" height="57" loading="lazy" decoding="async">
+            </button>
+          </div>
+          <figcaption>
+            <strong>Taskbar dock widget</strong>
+            <span>Live speeds by your clock</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/data_usage.webp" data-lightbox-alt="NetSpeedDash data usage graph with hourly traffic and per-app breakdown" aria-label="Zoom Data Usage screenshot">
+            <img src="screenshots/data_usage.webp" alt="NetSpeedDash data usage graph with hourly traffic and per-app breakdown" width="1280" height="844" loading="lazy" decoding="async">
           </button>
           <figcaption>
-            <strong>Verified memory footprint</strong>
-            <span>&lt; 3 MB RAM &middot; 0% idle GPU</span>
+            <strong>Data usage graph</strong>
+            <span>Hourly &amp; per-app usage</span>
+          </figcaption>
+        </figure>
+
+        <figure class="gallery-card">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/windows_tracker.webp" data-lightbox-alt="NetSpeedDash 30-day Wi-Fi history in Light mode" aria-label="Zoom 30-day Wi-Fi history screenshot">
+            <img src="screenshots/windows_tracker.webp" alt="NetSpeedDash 30-day Wi-Fi history in Light mode" width="1280" height="845" loading="lazy" decoding="async">
+          </button>
+          <figcaption>
+            <strong>30-day Wi-Fi history</strong>
+            <span>Per-Wi-Fi CSV export</span>
           </figcaption>
         </figure>
 
@@ -1148,28 +1181,28 @@
         </figure>
 
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/data_usage.webp" data-lightbox-alt="App Tracker showing hourly traffic bars, Wi-Fi usage, and per-app breakdown" aria-label="Zoom App Tracker screenshot">
-            <img src="screenshots/data_usage.webp" alt="NetSpeedDash App Tracker showing hourly stacked bars and per-app breakdown" width="1280" height="844" loading="lazy" decoding="async">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/live_monitor.webp" data-lightbox-alt="NetSpeedDash dark Live Monitor with real-time speed graph" aria-label="Zoom Live Monitor screenshot">
+            <img src="screenshots/live_monitor.webp" alt="NetSpeedDash dark Live Monitor with real-time speed graph" width="1280" height="845" loading="lazy" decoding="async">
           </button>
           <figcaption>
-            <strong>App Tracker</strong>
-            <span>Hourly &amp; per-app usage</span>
+            <strong>Live Monitor</strong>
+            <span>Real-time speed graph</span>
           </figcaption>
         </figure>
 
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/windows_tracker.webp" data-lightbox-alt="Windows 30-day Wi-Fi history in Light theme" aria-label="Zoom Windows Tracker screenshot">
-            <img src="screenshots/windows_tracker.webp" alt="NetSpeedDash Windows Tracker showing 30-day Wi-Fi network breakdown in Light mode" width="1280" height="845" loading="lazy" decoding="async">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/live_monitor_light.webp" data-lightbox-alt="NetSpeedDash Live Monitor in Fluent light theme" aria-label="Zoom Light Live Monitor screenshot">
+            <img src="screenshots/live_monitor_light.webp" alt="NetSpeedDash Live Monitor in Fluent light theme" width="1280" height="845" loading="lazy" decoding="async">
           </button>
           <figcaption>
-            <strong>Windows Tracker (30 Days)</strong>
-            <span>Per-Wi-Fi CSV export</span>
+            <strong>Live Monitor (Light)</strong>
+            <span>Auto Light/Dark taskbar</span>
           </figcaption>
         </figure>
 
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/speed_test.webp" data-lightbox-alt="Built-in speed test showing download, upload, ping, jitter, and saved test history" aria-label="Zoom Speed Test screenshot">
-            <img src="screenshots/speed_test.webp" alt="NetSpeedDash built-in Speed Test with live dial, waveform, and recent tests" width="1280" height="845" loading="lazy" decoding="async">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/speed_test.webp" data-lightbox-alt="Built-in speed test with download, upload, ping, jitter and history" aria-label="Zoom Speed Test screenshot">
+            <img src="screenshots/speed_test.webp" alt="Built-in speed test with download, upload, ping, jitter and history" width="1280" height="845" loading="lazy" decoding="async">
           </button>
           <figcaption>
             <strong>Built-in speed test</strong>
@@ -1178,8 +1211,8 @@
         </figure>
 
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/appearance.webp" data-lightbox-alt="Widget Appearance customization with arrow packs, fonts, and color pickers" aria-label="Zoom Appearance settings screenshot">
-            <img src="screenshots/appearance.webp" alt="NetSpeedDash Appearance tab showing 22 arrow packs and font customization" width="1280" height="845" loading="lazy" decoding="async">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/appearance.webp" data-lightbox-alt="Appearance tab with arrow packs, fonts and color pickers" aria-label="Zoom Appearance screenshot">
+            <img src="screenshots/appearance.webp" alt="Appearance tab with arrow packs, fonts and color pickers" width="1280" height="845" loading="lazy" decoding="async">
           </button>
           <figcaption>
             <strong>Appearance studio</strong>
@@ -1188,8 +1221,8 @@
         </figure>
 
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/themes.webp" data-lightbox-alt="16 Dark and Light color themes with Mica and Acrylic backdrop options" aria-label="Zoom Themes gallery screenshot">
-            <img src="screenshots/themes.webp" alt="NetSpeedDash Themes page showing 16 Dark and Light color themes" width="1280" height="845" loading="lazy" decoding="async">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/themes.webp" data-lightbox-alt="16 Dark and Light color themes" aria-label="Zoom Themes screenshot">
+            <img src="screenshots/themes.webp" alt="16 Dark and Light color themes" width="1280" height="845" loading="lazy" decoding="async">
           </button>
           <figcaption>
             <strong>16 Dark &amp; Light themes</strong>
@@ -1198,12 +1231,12 @@
         </figure>
 
         <figure class="gallery-card">
-          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/live_monitor_light.webp" data-lightbox-alt="NetSpeedDash Live Monitor in Fluent Paper light theme" aria-label="Zoom Light Live Monitor screenshot">
-            <img src="screenshots/live_monitor_light.webp" alt="NetSpeedDash Fluent Light Live Monitor dashboard" width="1280" height="845" loading="lazy" decoding="async">
+          <button class="gallery-trigger js-lightbox-item" type="button" data-lightbox-src="screenshots/ram_footprint.webp" data-lightbox-alt="Windows Task Manager showing NetSpeedDash at 2.7 MB RAM, 0% CPU and 0% GPU" aria-label="Zoom Task Manager footprint proof">
+            <img src="screenshots/ram_footprint.webp" alt="Windows Task Manager showing NetSpeedDash at 2.7 MB RAM, 0% CPU and 0% GPU" width="1200" height="638" loading="lazy" decoding="async">
           </button>
           <figcaption>
-            <strong>Fluent Light theme</strong>
-            <span>Auto Light/Dark taskbar</span>
+            <strong>Verified memory footprint</strong>
+            <span>&lt; 3 MB RAM &middot; 0% idle GPU</span>
           </figcaption>
         </figure>
       </div>
@@ -1307,6 +1340,18 @@
       </div>
     </section>
 
+    <!-- Community -->
+    <section class="container section" id="community">
+      <div class="section-head">
+        <h2>Community &amp; support</h2>
+        <p>Report bugs, suggest features, or chat with the developer.</p>
+      </div>
+      <div class="community-actions">
+        <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash/issues" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>Report an Issue</span></a>
+        <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash/discussions" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Chat &amp; Contact Us</span></a>
+      </div>
+    </section>
+
     <!-- Code Signing Policy -->
     <section class="container section" id="code-signing">
       <article class="signing-card">
@@ -1337,6 +1382,8 @@
       <div class="footer-links">
         <a href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/jinsu-2005/NetSpeedDash/blob/main/FEATURES.md" target="_blank" rel="noopener">Features</a>
+        <a href="https://github.com/jinsu-2005/NetSpeedDash/issues" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Report an Issue</a>
+        <a href="https://github.com/jinsu-2005/NetSpeedDash/discussions" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Chat &amp; Contact Us</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="code-signing.html">Code Signing</a>
         <a href="llms.txt">llms.txt</a>
@@ -1409,8 +1456,8 @@
         var el = list[activeIndex];
         var src = el.getAttribute("data-lightbox-src");
         var alt = el.getAttribute("data-lightbox-alt") || "";
-        if (root.getAttribute("data-theme") === "light" && src === "screenshots/live_monitor.webp") {
-          src = "screenshots/live_monitor_light.webp";
+        if (root.getAttribute("data-theme") === "light" && src === "screenshots/data_usage.webp" && el.classList.contains("hero-frame")) {
+          src = "screenshots/windows_tracker.webp";
         }
         lbImg.src = src;
         lbImg.alt = alt;
