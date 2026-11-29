@@ -59,6 +59,7 @@ Screenshot*.jpg
 !docs/assets/
 !docs/assets/*.png
 !docs/assets/*.svg
+!docs/assets/*.webp
 !packaging/msix/Assets/
 !packaging/msix/Assets/*.png
 !assets/

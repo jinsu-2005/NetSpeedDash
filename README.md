@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://jinsu-2005.github.io/NetSpeedDash/">
-  <img src="docs/assets/readme-hero.svg" alt="NetSpeedDash — Windows 11 Network Speed Monitor &amp; Development Stack" width="100%">
+  <img src="docs/assets/readme-hero.webp" alt="NetSpeedDash — Windows 11 Taskbar Screenshots &amp; Development Stack" width="100%">
 </a>
 
 <br><br>
