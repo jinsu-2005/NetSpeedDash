@@ -54,10 +54,10 @@ NetSpeedDash uses a **Dual-Track Windows 11 Distribution Strategy** so both Micr
 
 | Distribution Track | Package | Best For | Signing &amp; Updates |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Microsoft Store** | [**Get from Microsoft Store**](https://apps.microsoft.com/detail/9NQ01VDRCK4G) &middot; [Open Store App](ms-windows-store://pdp/?productid=9NQ01VDRCK4G) | Everyday Windows 11 users | Signed &amp; auto-updated by Microsoft Store |
+| **Track 1 — Microsoft Store** | [**Get from Microsoft Store**](https://apps.microsoft.com/detail/9NQ01VDRCK4G) *(ID: `9NQ01VDRCK4G`)* | Everyday Windows 11 users | Signed &amp; auto-updated by Microsoft Store |
 | **Track 2 — Direct Installer** | [`NetSpeedDash-Setup-1.0.1.exe`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Non-Store Windows 11, LTSC, enterprise &amp; power users | [SignPath Foundation](CODE_SIGNING_POLICY.md) code signing + `SHA256SUMS.txt` |
 | **Track 2 — Portable Archive** | [`NetSpeedDash-Portable-1.0.1-x64.zip`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Zero-install USB / portable setups | Contains release binaries + portable `data\` folder |
-| **Track 2 — WinGet** | `winget install JinsuJ.NetSpeedDash` *(manifest pending `v1.0.0`)* | Automated terminal installs | Points directly to signed GitHub Release installer |
+| **Track 2 — WinGet** | `winget install JinsuJ.NetSpeedDash` *(manifest pending)* | Automated terminal installs | Points directly to signed GitHub Release installer |
 
 > Verify SHA-256 checksums anytime with [`SHA256SUMS.txt`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) and inspect the [Code signing policy](#code-signing-policy) below.
 
