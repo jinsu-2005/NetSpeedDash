@@ -1,4 +1,4 @@
-# Microsoft Partner Center Store Listing & Certification Kit — NetSpeedDash (`v1.0.0`)
+# Microsoft Partner Center Store Listing & Certification Kit — NetSpeedDash (`v1.0.1`)
 
 Prepared strictly in accordance with **Microsoft Store Policies** (`learn.microsoft.com`, v7.20) for an **Individual / Personal Developer** publishing a packaged Windows 11 desktop app (`MSIX`, `runFullTrust`).
 
@@ -19,7 +19,7 @@ Once you copy **Package/Identity/Name**, **Package/Identity/Publisher**, and **P
 
 ```powershell
 .\packaging\msix\build-msix.ps1 `
-  -Version "1.0.0" `
+  -Version "1.0.1" `
   -IdentityName "<PartnerCenter.PackageIdentityName>" `
   -Publisher "<PartnerCenter.PublisherDN>" `
   -PublisherDisplayName "Jinsu J"
@@ -73,7 +73,7 @@ Real-Time Live Monitor
 
 Built-In Speed Test and Customization
 - Run manual download, upload, ping, and jitter speed tests directly inside the dashboard with persistent local test history.
-- Customize with 22 vector arrow packs, custom arrow icon uploads, 16 Dark and Light color themes, Mica/Acrylic/Solid backdrops, speed color tiers, flexible unit modes, 18 interface languages, and regional date/time formatting.
+- Customize with 22 vector arrow packs, custom arrow icon uploads, 16 Dark and Light color themes, Solid (default), Mica, and Acrylic backdrops, speed color tiers, flexible unit modes, 18 interface languages, and regional date/time formatting.
 
 Privacy First
 All settings, logs, and usage databases remain 100% locally on your Windows PC. NetSpeedDash includes zero ads, zero analytics, and zero background telemetry.
@@ -87,12 +87,19 @@ All settings, logs, and usage databases remain 100% locally on your Windows PC. 
 5. `100% local Wi-Fi data usage history (Day, Week, Month, Year drill-downs)`
 6. `Windows 30-day network usage viewer with CSV report export`
 7. `Built-in speed test measuring download, upload, ping, and jitter`
-8. `22 vector arrow packs, 16 Dark & Light themes, Mica & Acrylic glass backdrops`
+8. `22 vector arrow packs, 16 Dark & Light themes, Solid (default), Mica, and Acrylic backdrops`
 9. `18 interface languages, flexible unit modes, and zero ads or telemetry`
 
-### What's New *(leave blank on initial v1.0.0 submission; use below for future updates, max 1,500 chars)*
+### What's New *(v1.0.1 update notes, max 1,500 chars)*
 ```text
-Initial v1.0.0 Windows 11 release featuring a featherlight < 3 MB RAM taskbar speed widget (0% idle GPU), optional Ultra RAM Optimization mode (~1 MB RAM), 18 built-in offline languages, 16 themes, Start/Search/Tray Z-order improvements, and improved Windows Tracker empty-network fallback.
+NetSpeedDash v1.0.1 fixes Windows 11 taskbar stability, Floating Widget behavior, and Microsoft Store integration:
+- Fixed taskbar widget disappearing and spiking CPU when opening Start Menu, Search, System Tray, or Quick Settings (now stays visible at ~0-0.2% CPU).
+- Fixed stuck blue spinning wait cursor when hovering over the widget or its context menu.
+- Fixed Floating Widget vertical centering on the taskbar, visibility during Start/Search/Tray, Show Desktop survival when Always on Top is off, and smooth drag-in/drag-out across the taskbar and desktop.
+- Fixed Dashboard Mica/Acrylic startup rendering (true frosted Mica instead of unblurred transparency, eliminated ghost native caption buttons in Acrylic/Mica, crisp hardware rounded corners) and set Solid as the default backdrop for new installations.
+- Fixed "Start with Windows" in the Microsoft Store edition using native Windows StartupTask controls so the setting syncs accurately with Windows Startup Apps.
+- Opening NetSpeedDash now automatically launches the taskbar widget in the background if it is not already running.
+- Cleaned up Microsoft Store UI to show only Store-supported local Wi-Fi usage trackers (zero admin prompts).
 ```
 
 ### Search Terms *(7 keywords, max 40 chars each, <= 21 words total)*
@@ -147,5 +154,6 @@ Testing & Architecture Notes:
 1. NetSpeedDash consists of two signed desktop executables inside the MSIX package: netspeeddash.exe (the main Dashboard & Settings window) and netspeeddash-widget.exe (the lightweight taskbar/floating speed widget, also exposed via windows.startupTask and windows.appExecutionAlias).
 2. Double-clicking the taskbar widget or selecting "Open Monitor" / "Data Usage" / "Speed Test" / "Appearance" from its right-click context menu launches or focuses the dashboard window. Closing the dashboard exits netspeeddash.exe cleanly while leaving the widget active.
 3. External self-updating is completely compiled out (--features msstore) and all data remains locally in %LOCALAPPDATA%\NetSpeedDash\data\. No sign-in or test credentials are required.
-4. Optional "Track per-app usage" in Settings only reads local kernel ETW session events if the user manually runs elevated; no UAC prompts or schtasks.exe calls are ever invoked by the Store package.
+4. Elevated per-app ETW tracking UI and code paths are completely excluded from the Microsoft Store edition (`--features msstore`); no UAC prompts or schtasks.exe calls are ever invoked.
+5. "Start with Windows" uses the native WinRT Windows.ApplicationModel.StartupTask API (`NetSpeedDashWidgetStartup`), and opening the app automatically launches the lightweight taskbar widget if it is not already running.
 ```

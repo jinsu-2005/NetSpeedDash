@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g. 1.0.0)"
+        description: "Release version (e.g. 1.0.1)"
         required: true
-        default: "1.0.0"
+        default: "1.0.1"
 
 permissions:
   contents: write
@@ -222,10 +222,22 @@ jobs:
             "Built cleanly on GitHub-hosted windows-latest runners (awaiting SignPath Foundation approval; verify SHA-256 checksums below until SignPath signing is activated)."
           }
 
-          @"
+          $changelogSection = ""
+          if (Test-Path "CHANGELOG.md") {
+            $cl = Get-Content "CHANGELOG.md" -Raw
+            $escVer = [regex]::Escape($ver)
+            if ($cl -match "(?ms)^## \[$escVer\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)") {
+              $changelogSection = $Matches[1].Trim()
+            }
+          }
+
+          $notes = @"
           ## NetSpeedDash v$ver (Windows 11 x64)
 
+          $changelogSection
+
           ### Downloads
+          - **Microsoft Store:** https://apps.microsoft.com/detail/9NQ01VDRCK4G (or launch Store app: `ms-windows-store://pdp/?productid=9NQ01VDRCK4G`)
           - **Installer:** ``$setupName`` (clean upgrade & uninstallation, preserves optional data choice)
           - **Portable Archive:** ``$zipName`` (unzip anywhere, stores config & usage databases cleanly inside local ``data\``)
           - **Checksums:** ``SHA256SUMS.txt``
@@ -238,8 +250,9 @@ jobs:
           - **Privacy Policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. Full policy: https://jinsu-2005.github.io/NetSpeedDash/privacy.html
           - **Policy & Verification:** https://jinsu-2005.github.io/NetSpeedDash/code-signing.html
 
-          See [CHANGELOG.md](https://github.com/jinsu-2005/NetSpeedDash/blob/main/CHANGELOG.md) for the complete release notes.
-          "@ | Out-File -FilePath "dist\RELEASE_NOTES.md" -Encoding utf8
+          See [CHANGELOG.md](https://github.com/jinsu-2005/NetSpeedDash/blob/main/CHANGELOG.md) for the full history.
+          "@
+          $notes | Out-File -FilePath "dist\RELEASE_NOTES.md" -Encoding utf8
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -283,7 +296,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          & ".\packaging\msix\build-msix.ps1" -Version "${{ steps.meta.outputs.version }}"
+          & ".\packaging\msix\build-msix.ps1" `
+            -Version "${{ steps.meta.outputs.version }}" `
+            -IdentityName "JinsuJ.NetSpeedDash" `
+            -Publisher "CN=7406CA0C-9D5B-498D-A77A-32643757388D" `
+            -PublisherDisplayName "Jinsu J"
 
       - name: Upload MSIX workflow artifact
         uses: actions/upload-artifact@v4

@@ -1,6 +1,6 @@
 [package]
 name = "netspeeddash"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 authors = ["Jinsu J <https://github.com/jinsu-2005>"]
 description = "Live network speed in the Windows 11 taskbar or floating widget, plus local Wi-Fi and per-app data usage tracking."
@@ -55,6 +55,7 @@ windows = { version = "0.62", features = [
     "Win32_Security_Authorization",
     "Win32_System_IO",
     "Networking_Connectivity",
+    "ApplicationModel",
     "Foundation",
     "Foundation_Collections",
 ] }

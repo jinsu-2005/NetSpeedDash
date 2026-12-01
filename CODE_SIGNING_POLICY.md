@@ -50,11 +50,11 @@ After downloading a signed release asset, run the following commands in PowerShe
 
 ```powershell
 # Verify Authenticode signatures on the installer and installed executables
-Get-AuthenticodeSignature .\NetSpeedDash-Setup-1.0.0.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
+Get-AuthenticodeSignature .\NetSpeedDash-Setup-1.0.1.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
 Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\NetSpeedDash\netspeeddash.exe" | Format-List Status, SignerCertificate
 Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\NetSpeedDash\netspeeddash-widget.exe" | Format-List Status, SignerCertificate
 
 # Verify SHA-256 checksum against SHA256SUMS.txt from the GitHub Release
-Get-FileHash .\NetSpeedDash-Setup-1.0.0.exe -Algorithm SHA256
-Get-FileHash .\NetSpeedDash-Portable-1.0.0-x64.zip -Algorithm SHA256
+Get-FileHash .\NetSpeedDash-Setup-1.0.1.exe -Algorithm SHA256
+Get-FileHash .\NetSpeedDash-Portable-1.0.1-x64.zip -Algorithm SHA256
 ```

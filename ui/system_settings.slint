@@ -263,9 +263,9 @@ export component SystemSettingsView inherits ScrollView {
                 }
             }
 
-            SettingsDivider {}
+            if (!AppState.is-msstore-build): SettingsDivider {}
 
-            HorizontalLayout {
+            if (!AppState.is-msstore-build): HorizontalLayout {
                 height: 48px;
                 spacing: 12px;
                 VerticalLayout {
@@ -274,9 +274,7 @@ export component SystemSettingsView inherits ScrollView {
                     spacing: 2px;
                     Text { text: L10n.per-app-tracking; color: ThemeTokens.text-primary; font-size: 13px; font-weight: 600; }
                     Text {
-                        text: AppState.is-msstore-build
-                            ? "Available when running elevated (auto-elevation in GitHub edition)"
-                            : L10n.elevated-task-subtitle;
+                        text: L10n.elevated-task-subtitle;
                         color: ThemeTokens.text-secondary;
                         font-size: 11px;
                         font-weight: 500;
@@ -292,10 +290,10 @@ export component SystemSettingsView inherits ScrollView {
                 }
             }
 
-            SettingsDivider {}
+            if (!AppState.is-msstore-build): SettingsDivider {}
 
             // Unified Per-App Status Summary (single row: status text left, auto-sized pill right)
-            HorizontalLayout {
+            if (!AppState.is-msstore-build): HorizontalLayout {
                 min-height: 42px;
                 padding-top: 6px;
                 padding-bottom: 6px;

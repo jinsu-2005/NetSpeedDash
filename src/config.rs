@@ -234,9 +234,10 @@ impl BackdropMode {
 
     pub fn from_id(s: &str) -> Self {
         match s {
+            "mica" | "mica_alt" => Self::Mica,
             "acrylic" => Self::Acrylic,
             "solid" => Self::VibrantSolid,
-            _ => Self::Mica,
+            _ => Self::VibrantSolid,
         }
     }
 }
@@ -937,7 +938,7 @@ impl ThemePreset {
             name: "Fluent Light".to_string(),
             tagline: "Authentic Windows 11 Fluent 2 luminous daylight acrylic & mica".to_string(),
             is_dark: false,
-            default_backdrop: BackdropMode::Mica,
+            default_backdrop: BackdropMode::VibrantSolid,
             window_bg: RgbaColor::new(247, 249, 252, 236),
             window_bg_secondary: RgbaColor::new(241, 245, 250, 242),
             card_bg: RgbaColor::new(255, 255, 255, 246),
@@ -961,7 +962,7 @@ impl ThemePreset {
             name: "Fluent Dark".to_string(),
             tagline: "Calm Windows 11 Fluent 2 obsidian slate with crisp mica translucency".to_string(),
             is_dark: true,
-            default_backdrop: BackdropMode::Mica,
+            default_backdrop: BackdropMode::VibrantSolid,
             window_bg: RgbaColor::new(16, 20, 30, 234),
             window_bg_secondary: RgbaColor::new(20, 25, 38, 240),
             card_bg: RgbaColor::new(30, 36, 52, 224),
@@ -1028,7 +1029,7 @@ impl ThemePreset {
                 name: "Midnight Glass".to_string(),
                 tagline: "Deep slate sapphire, sky cyan & soft indigo".to_string(),
                 is_dark: true,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(11, 15, 25, 246),
                 window_bg_secondary: RgbaColor::new(15, 22, 37, 250),
                 card_bg: RgbaColor::new(18, 25, 41, 224),
@@ -1057,7 +1058,7 @@ impl ThemePreset {
                 name: "Graphite Pro".to_string(),
                 tagline: "Warm zinc charcoal, cobalt blue & warm amber".to_string(),
                 is_dark: true,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(24, 24, 27, 246),
                 window_bg_secondary: RgbaColor::new(28, 28, 32, 250),
                 card_bg: RgbaColor::new(34, 34, 38, 228),
@@ -1086,7 +1087,7 @@ impl ThemePreset {
                 name: "Nordic Frost".to_string(),
                 tagline: "Nordic slate, glacier ice & sage mint".to_string(),
                 is_dark: true,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(26, 31, 41, 246),
                 window_bg_secondary: RgbaColor::new(30, 36, 48, 250),
                 card_bg: RgbaColor::new(36, 43, 56, 228),
@@ -1144,7 +1145,7 @@ impl ThemePreset {
                 name: "Midnight Nebula".to_string(),
                 tagline: "Obsidian indigo, sky cyan & electric violet".to_string(),
                 is_dark: true,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(9, 13, 26, 246),
                 window_bg_secondary: RgbaColor::new(13, 19, 36, 250),
                 card_bg: RgbaColor::new(17, 24, 44, 242),
@@ -1173,7 +1174,7 @@ impl ThemePreset {
                 name: "Obsidian Carbon".to_string(),
                 tagline: "Refined slate dark, crisp blue & amber".to_string(),
                 is_dark: true,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(14, 17, 22, 246),
                 window_bg_secondary: RgbaColor::new(18, 22, 29, 250),
                 card_bg: RgbaColor::new(22, 27, 34, 244),
@@ -1202,7 +1203,7 @@ impl ThemePreset {
                 name: "Deep Aurora".to_string(),
                 tagline: "Slate teal, mint & coral".to_string(),
                 is_dark: true,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(10, 21, 27, 246),
                 window_bg_secondary: RgbaColor::new(13, 27, 35, 250),
                 card_bg: RgbaColor::new(17, 34, 43, 244),
@@ -1261,7 +1262,7 @@ impl ThemePreset {
                 name: "Fluent Paper".to_string(),
                 tagline: "Clean Windows 11 paper, fluent blue & deep teal".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(243, 245, 249, 250),
                 window_bg_secondary: RgbaColor::new(237, 241, 247, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 244),
@@ -1290,7 +1291,7 @@ impl ThemePreset {
                 name: "Porcelain Studio".to_string(),
                 tagline: "Warm alabaster, studio indigo & warm amber".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(249, 247, 244, 250),
                 window_bg_secondary: RgbaColor::new(244, 240, 234, 252),
                 card_bg: RgbaColor::new(255, 254, 252, 244),
@@ -1319,7 +1320,7 @@ impl ThemePreset {
                 name: "Glacier Light".to_string(),
                 tagline: "Cool ice mist, ocean azure & crisp teal".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(240, 246, 250, 250),
                 window_bg_secondary: RgbaColor::new(233, 242, 248, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 244),
@@ -1348,7 +1349,7 @@ impl ThemePreset {
                 name: "Rose Quartz".to_string(),
                 tagline: "Soft pearl blush, royal violet & crimson rose".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(250, 245, 248, 250),
                 window_bg_secondary: RgbaColor::new(245, 238, 243, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 244),
@@ -1377,7 +1378,7 @@ impl ThemePreset {
                 name: "Daylight Frost".to_string(),
                 tagline: "Crisp white cards, royal blue & emerald".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(244, 246, 251, 250),
                 window_bg_secondary: RgbaColor::new(238, 242, 249, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 250),
@@ -1406,7 +1407,7 @@ impl ThemePreset {
                 name: "Warm Ivory".to_string(),
                 tagline: "Soft paper, indigo & tangerine".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(250, 248, 245, 250),
                 window_bg_secondary: RgbaColor::new(245, 241, 235, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 250),
@@ -1435,7 +1436,7 @@ impl ThemePreset {
                 name: "Mint Breeze".to_string(),
                 tagline: "Airy mint, deep teal & violet".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(241, 247, 246, 250),
                 window_bg_secondary: RgbaColor::new(233, 243, 241, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 250),
@@ -1464,7 +1465,7 @@ impl ThemePreset {
                 name: "Soft Lavender".to_string(),
                 tagline: "Clean lavender, electric purple & sky blue".to_string(),
                 is_dark: false,
-                default_backdrop: BackdropMode::Mica,
+                default_backdrop: BackdropMode::VibrantSolid,
                 window_bg: RgbaColor::new(245, 243, 250, 250),
                 window_bg_secondary: RgbaColor::new(238, 234, 247, 252),
                 card_bg: RgbaColor::new(255, 255, 255, 250),
@@ -1554,7 +1555,7 @@ impl Default for AppConfig {
             theme_mode: "system".to_string(),
             active_theme_id: initial_theme_id.to_string(),
             icon_style: "colorful".to_string(),
-            backdrop_mode: BackdropMode::Mica,
+            backdrop_mode: BackdropMode::VibrantSolid,
             window_opacity: 0.86,
             unit_mode: UnitMode::AutoBits,
             decimal_precision: 1,
@@ -1938,12 +1939,12 @@ impl AppConfig {
             .unwrap_or_else(|| ThemePreset::builtin_presets()[0].clone())
     }
 
-    /// Returns calibrated window surface alpha (`0.35..=1.0`, or `1.0` for `Solid` backdrop).
+    /// Returns calibrated window surface alpha (`0.20..=1.0`, or `1.0` for `Solid` backdrop).
     pub fn effective_surface_opacity(&self, _theme: &ThemePreset) -> f32 {
         if self.backdrop_mode == BackdropMode::VibrantSolid {
             return 1.0;
         }
-        self.window_opacity.clamp(0.35, 1.0)
+        self.window_opacity.clamp(0.20, 1.0)
     }
 
     pub fn apply_theme(&mut self, theme_id: &str) -> bool {
@@ -1959,7 +1960,11 @@ impl AppConfig {
                 "fluent-dark" => "dark".to_string(),
                 _ => "preset".to_string(),
             };
-            self.backdrop_mode = theme.default_backdrop;
+            // Preserve the user's selected backdrop (Solid/Mica/Acrylic) across built-in color
+            // themes; only custom/imported themes carry their own saved backdrop preference.
+            if theme.id.starts_with("custom-") || theme.id.starts_with("imported-") {
+                self.backdrop_mode = theme.default_backdrop;
+            }
             if self.sync_widget_colors_with_theme {
                 self.taskbar.apply_palette(&theme.taskbar_palette);
                 self.taskbar.dark_palette = Some(theme.dark_taskbar_palette());
@@ -2249,7 +2254,9 @@ mod tests {
             LayoutMode::from_id("one_line"),
             LayoutMode::SingleLineHorizontal
         );
+        assert_eq!(AppConfig::default().backdrop_mode, BackdropMode::VibrantSolid);
         assert_eq!(BackdropMode::from_id("mica_alt"), BackdropMode::Mica);
+        assert_eq!(BackdropMode::from_id("unknown"), BackdropMode::VibrantSolid);
     }
 
     #[test]

@@ -8,8 +8,14 @@ Set-Location $RepoRoot
 
 $env:PATH = "$env:USERPROFILE\.cargo\bin;C:\GCC\mingw64\bin;$env:PATH"
 
+$cargoToml = Get-Content (Join-Path $RepoRoot "Cargo.toml") -Raw
+if ($cargoToml -notmatch '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"') {
+    throw "Failed to read package version from Cargo.toml"
+}
+$AppVersion = $Matches[1]
+
 if (-not $SkipCargoBuild) {
-    Write-Host "[1/3] Building NetSpeedDash v1.0.0 release binary..." -ForegroundColor Cyan
+    Write-Host "[1/3] Building NetSpeedDash v$AppVersion release binary..." -ForegroundColor Cyan
     cargo build --release
     if ($LASTEXITCODE -ne 0) {
         throw "cargo build --release failed with exit code $LASTEXITCODE"
@@ -82,12 +88,12 @@ if (-not $IsccExe) {
 }
 
 Write-Host "[3/3] Compiling installer via Inno Setup ($IsccExe)..." -ForegroundColor Cyan
-& $IsccExe $IssPath
+& $IsccExe "/DMyAppVersion=$AppVersion" $IssPath
 if ($LASTEXITCODE -ne 0) {
     throw "ISCC.exe failed with exit code $LASTEXITCODE"
 }
 
-$OutExe = Join-Path $RepoRoot "dist\NetSpeedDash-Setup-1.0.0.exe"
+$OutExe = Join-Path $RepoRoot "dist\NetSpeedDash-Setup-$AppVersion.exe"
 if (Test-Path $OutExe) {
     if ($SignToolExe -and $env:SIGN_CERT_PATH) {
         Write-Host "[SignTool] Signing $OutExe..." -ForegroundColor Cyan

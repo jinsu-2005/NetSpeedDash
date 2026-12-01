@@ -15,6 +15,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="apple-touch-icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://apps.microsoft.com" crossorigin>
+  <link rel="preload" as="image" href="screenshots/data_usage.webp" fetchpriority="high">
 
   <!-- OpenGraph & Twitter Cards -->
   <meta property="og:type" content="website">
@@ -39,13 +41,17 @@
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Windows 11",
         "processorRequirements": "x64",
-        "softwareVersion": "1.0.0",
-        "datePublished": "2026-11-27",
+        "softwareVersion": "1.0.1",
+        "datePublished": "2026-12-01",
         "memoryRequirements": "< 3 MB RAM default (~1 MB RAM in Ultra RAM mode), 0% idle GPU",
         "description": "Free, open-source Windows 11 taskbar and floating network speed monitor with live bandwidth graphs, 100% offline Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 offline languages.",
         "url": "https://jinsu-2005.github.io/NetSpeedDash/",
-        "downloadUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.0.exe",
-        "installUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest",
+        "downloadUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.1.exe",
+        "installUrl": "https://apps.microsoft.com/detail/9NQ01VDRCK4G",
+        "sameAs": [
+          "https://apps.microsoft.com/detail/9NQ01VDRCK4G",
+          "https://github.com/jinsu-2005/NetSpeedDash"
+        ],
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "inLanguage": ["en", "zh-CN", "ru-RU", "es-ES", "pt-BR", "de-DE", "ja-JP", "fr-FR", "pl-PL", "ko-KR", "tr-TR", "zh-TW", "it-IT", "hu-HU", "nl-NL", "ta-IN", "hi-IN", "sl-SI"],
         "screenshot": [
@@ -106,7 +112,7 @@
             "name": "How do I install NetSpeedDash on Windows 11?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Download the direct Windows Installer (.exe) or Portable archive (.zip) from GitHub Releases today. Microsoft Store availability is coming soon."
+              "text": "Install NetSpeedDash in one click from the Microsoft Store (https://apps.microsoft.com/detail/9NQ01VDRCK4G), or download the Direct Windows Installer (.exe) or Portable archive (.zip) from GitHub Releases."
             }
           }
         ]
@@ -702,12 +708,19 @@
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 16px;
+      padding: 10px 16px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       width: fit-content;
       color: var(--ink);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .store-badge-link:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .store-badge-text {
@@ -998,7 +1011,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M3 3h8.5v8.5H3V3zm9.5 0H21v8.5h-8.5V3zM3 12.5h8.5V21H3v-8.5zm9.5 0H21V21h-8.5v-8.5z"/>
         </svg>
-        <span>Windows 11 &middot; v1.0.0 &middot; Free &amp; Open Source</span>
+        <span>Windows 11 &middot; v1.0.1 &middot; Free &amp; Open Source</span>
       </div>
 
       <h1>Live speeds on your taskbar.</h1>
@@ -1015,6 +1028,12 @@
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
           <span>Download for Windows 11</span>
+        </a>
+        <a class="btn btn-secondary" href="https://apps.microsoft.com/detail/9NQ01VDRCK4G" target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13zm5-3h8V4H8V2.5zM7 9v4h4V9H7zm6 0v4h4V9h-4zm-6 5.5v4h4v-4H7zm6 0v4h4v-4h-4z"/>
+          </svg>
+          <span>Microsoft Store</span>
         </a>
         <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1246,7 +1265,7 @@
     <section class="container section" id="download">
       <div class="section-head">
         <h2>Download NetSpeedDash</h2>
-        <p>Free for Windows 11 (64-bit). Pick an installer, portable archive, or upcoming Store release.</p>
+        <p>Free for Windows 11 (64-bit). Install in one click from Microsoft Store, or pick the Direct Installer or Portable ZIP.</p>
       </div>
 
       <div class="download-grid">
@@ -1257,12 +1276,12 @@
                 <h3>Direct Windows Release</h3>
                 <p>Recommended for all Windows 11, LTSC, and portable setups.</p>
               </div>
-              <span class="status-pill pill-ready">v1.0.0 Ready</span>
+              <span class="status-pill pill-ready">v1.0.1 Ready</span>
             </div>
           </div>
 
           <div class="dl-buttons">
-            <a class="btn btn-primary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.0.exe">
+            <a class="btn btn-primary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.1.exe">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -1270,7 +1289,7 @@
               </svg>
               <span>Download Installer (.exe)</span>
             </a>
-            <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Portable-1.0.0-x64.zip">
+            <a class="btn btn-secondary" href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Portable-1.0.1-x64.zip">
               <span>Portable (.zip)</span>
             </a>
           </div>
@@ -1287,25 +1306,30 @@
             <div class="dl-top">
               <div>
                 <h3>Microsoft Store</h3>
-                <p>Automatic Store updates with one-click install for everyday PCs.</p>
+                <p>Automatic Store updates with one-click install for everyday Windows 11 PCs.</p>
               </div>
-              <span class="status-pill pill-soon">Coming soon</span>
+              <span class="status-pill pill-ready">Live Now</span>
             </div>
           </div>
 
-          <div class="store-badge-box" aria-label="Microsoft Store badge coming soon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13zm5-3h8V4H8V2.5zM7 9v4h4V9H7zm6 0v4h4V9h-4zm-6 5.5v4h4v-4H7zm6 0v4h4v-4h-4z"/>
-            </svg>
-            <div class="store-badge-text">
-              <small>Coming soon to</small>
-              <span>Microsoft Store</span>
-            </div>
+          <div class="dl-buttons">
+            <a class="store-badge-box store-badge-link" href="https://apps.microsoft.com/detail/9NQ01VDRCK4G" target="_blank" rel="noopener" aria-label="Get NetSpeedDash from Microsoft Store">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5v-13zm5-3h8V4H8V2.5zM7 9v4h4V9H7zm6 0v4h4V9h-4zm-6 5.5v4h4v-4H7zm6 0v4h4v-4h-4z"/>
+              </svg>
+              <div class="store-badge-text">
+                <small>Get it from</small>
+                <span>Microsoft Store</span>
+              </div>
+            </a>
+            <a class="btn btn-secondary" href="ms-windows-store://pdp/?productid=9NQ01VDRCK4G">
+              <span>Open in Store App</span>
+            </a>
           </div>
 
           <div class="dl-meta">
-            <span>Store submission in review</span>
-            <a href="https://github.com/jinsu-2005/NetSpeedDash/releases" target="_blank" rel="noopener">Follow release updates</a>
+            <span>Signed &amp; auto-updated by Microsoft</span>
+            <a href="https://apps.microsoft.com/detail/9NQ01VDRCK4G" target="_blank" rel="noopener">Store Page (9NQ01VDRCK4G)</a>
           </div>
         </article>
       </div>
@@ -1331,6 +1355,11 @@
         <details class="faq-item">
           <summary>Which languages are supported?</summary>
           <p>All 18 languages ship built-in offline: English, Simplified Chinese, Russian, Spanish, Portuguese (Brazil), German, Japanese, French, Polish, Korean, Turkish, Traditional Chinese, Italian, Hungarian, Dutch, Tamil, Hindi, and Slovenian.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>What is the difference between Microsoft Store and the Direct GitHub Release?</summary>
+          <p>Both include the full taskbar/floating speed widget, live bandwidth monitor, Wi-Fi &amp; Windows 30-day usage trackers, speed test, 16 themes, and 18 offline languages. The Microsoft Store edition installs and updates automatically with zero admin prompts, while the Direct GitHub edition also includes optional elevated Per-App ETW tracking and a Portable ZIP option.</p>
         </details>
 
         <details class="faq-item">
@@ -1380,6 +1409,7 @@
       </a>
 
       <div class="footer-links">
+        <a href="https://apps.microsoft.com/detail/9NQ01VDRCK4G" target="_blank" rel="noopener">Microsoft Store</a>
         <a href="https://github.com/jinsu-2005/NetSpeedDash" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/jinsu-2005/NetSpeedDash/blob/main/FEATURES.md" target="_blank" rel="noopener">Features</a>
         <a href="https://github.com/jinsu-2005/NetSpeedDash/issues" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Report an Issue</a>

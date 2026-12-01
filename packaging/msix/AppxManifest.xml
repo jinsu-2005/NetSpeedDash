@@ -65,7 +65,7 @@
 
       <uap:VisualElements
         DisplayName="NetSpeedDash"
-        Description="Live Windows 11 taskbar and floating network speed monitor with 100% local Wi-Fi and per-app data usage analytics."
+        Description="Live Windows 11 taskbar and floating network speed monitor with 100% local Wi-Fi data usage analytics."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\MedTile.png"
         Square44x44Logo="Assets\AppList.png">

@@ -2,22 +2,24 @@ use crate::config::{BackdropMode, ThemePreset};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use slint::winit_030::WinitWindowAccessor;
 use std::ffi::c_void;
-use std::sync::atomic::{AtomicIsize, Ordering};
-use window_vibrancy::{apply_acrylic, apply_mica};
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
+use window_vibrancy::{apply_acrylic, apply_mica, clear_acrylic, clear_mica};
 use windows::core::BOOL;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
-    DwmExtendFrameIntoClientArea, DwmSetWindowAttribute, DWMSBT_MAINWINDOW, DWMSBT_NONE,
-    DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_USE_IMMERSIVE_DARK_MODE,
-    DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
+    DwmEnableBlurBehindWindow, DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
+    DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_SYSTEMBACKDROP_TYPE,
+    DWMWA_USE_IMMERSIVE_DARK_MODE, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DWM_BB_ENABLE,
+    DWM_BLURBEHIND,
 };
 use windows::Win32::Graphics::Gdi::{
-    GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
+    GetMonitorInfoW, InvalidateRect, MonitorFromWindow, HRGN, MONITORINFO,
+    MONITOR_DEFAULTTONEAREST,
 };
 use windows::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::HiDpi::{GetDpiForWindow, GetSystemMetricsForDpi};
-use windows::Win32::UI::Input::KeyboardAndMouse::ReleaseCapture;
+use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, VK_F4};
 use windows::Win32::UI::Shell::{
     DefSubclassProc, RemoveWindowSubclass, SHAppBarMessage, SetWindowSubclass, ABM_GETSTATE,
     ABS_AUTOHIDE, APPBARDATA,
@@ -28,15 +30,38 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SetWindowLongW, SetWindowPos, ShowWindow, GWL_STYLE, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMRIGHT,
     HTCAPTION, HTCLIENT, HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, HWND_NOTOPMOST,
     HWND_TOPMOST, MINMAXINFO, NCCALCSIZE_PARAMS, SM_CXPADDEDBORDER, SM_CXSIZEFRAME,
-    SM_CYSIZEFRAME, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-    SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, SW_SHOW, WM_ERASEBKGND, WM_GETMINMAXINFO,
-    WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCHITTEST, WM_NCLBUTTONDOWN, WM_NCPAINT,
-    WM_SETICON, WM_SETTEXT, WM_SYNCPAINT, WS_CAPTION, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP,
-    WS_SYSMENU, WS_THICKFRAME, WS_VISIBLE,
+    SM_CYSIZEFRAME, STYLESTRUCT, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+    SWP_NOZORDER, SW_MAXIMIZE, SW_MINIMIZE, SW_RESTORE, SW_SHOW, WM_CLOSE, WM_ERASEBKGND,
+    WM_GETMINMAXINFO, WM_NCACTIVATE, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCHITTEST, WM_NCLBUTTONDOWN,
+    WM_NCPAINT, WM_SETICON, WM_SETTEXT, WM_STYLECHANGING, WM_SYNCPAINT, WM_SYSKEYDOWN, WS_CAPTION,
+    WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_POPUP, WS_SYSMENU, WS_THICKFRAME, WS_VISIBLE,
 };
 
 const FRAMELESS_SUBCLASS_ID: usize = 0x4E53_4D01;
 static SUBCLASSED_HWND: AtomicIsize = AtomicIsize::new(0);
+/// Tracks whether the active backdrop uses DWM alpha transparency (`Mica` / `Acrylic`) so
+/// `WM_ERASEBKGND` can let Slint's transparent-black erase clear newly exposed resize margins
+/// without flashing white, while `Solid` skips redundant GDI erases.
+static CURRENT_BACKDROP_IS_GLASS: AtomicBool = AtomicBool::new(false);
+
+/// Computes the exact frameless Windows 11 style bits for the Dashboard HWND:
+/// - Keeps `WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX` so Windows 11 grants
+///   native `DWMWCP_ROUND` rounded corners, DWM drop shadow, Aero Snap, maximize/minimize
+///   animations, and `DWMWA_SYSTEMBACKDROP_TYPE` (Mica / Acrylic).
+/// - Strips `WS_POPUP` (which disables Aero Snap and system backdrops) AND strips `WS_SYSMENU`:
+///   on Windows 11, whenever `WS_CAPTION | WS_SYSMENU` is combined with
+///   `DwmExtendFrameIntoClientArea(-1)` and a translucent client surface (Acrylic/Mica), DWM
+///   composites faint ghost native `— □ ✕` caption buttons behind the custom Slint titlebar.
+///   Removing `WS_SYSMENU` eliminates those ghost buttons 100% at the compositor level while
+///   `WM_SYSKEYDOWN(VK_F4)` preserves `Alt+F4` closing cleanly.
+#[inline]
+fn normalize_frameless_style(style: u32) -> u32 {
+    (style & !(WS_POPUP.0 | WS_SYSMENU.0))
+        | WS_CAPTION.0
+        | WS_THICKFRAME.0
+        | WS_MINIMIZEBOX.0
+        | WS_MAXIMIZEBOX.0
+}
 
 unsafe extern "system" fn frameless_subclass_proc(
     hwnd: HWND,
@@ -47,20 +72,49 @@ unsafe extern "system" fn frameless_subclass_proc(
     _ref_data: usize,
 ) -> LRESULT {
     match msg {
-        // Suppress ALL legacy Win32/UXTheme non-client frame & square caption button painting
-        // (including focus loss WM_NCACTIVATE, deferred WM_SYNCPAINT, and GDI WM_ERASEBKGND).
+        // Suppress legacy Win32/UXTheme non-client frame painting.
         WM_NCPAINT | WM_SYNCPAINT => LRESULT(0),
-        WM_ERASEBKGND => LRESULT(1),
+
+        // In Mica/Acrylic modes, delegate WM_ERASEBKGND to Slint's own `erase_background` subclass
+        // which clears newly exposed resize regions with BLACK_BRUSH (`0x00000000` = transparent in
+        // DWM alpha) so resizing never flashes white. In opaque Solid mode, skip GDI erase.
+        WM_ERASEBKGND => {
+            if CURRENT_BACKDROP_IS_GLASS.load(Ordering::Acquire) {
+                DefSubclassProc(hwnd, msg, wparam, lparam)
+            } else {
+                LRESULT(1)
+            }
+        }
+
+        // Guard against winit ever re-injecting WS_SYSMENU or WS_POPUP after initial creation
+        // (e.g. during window flag diffs), keeping ghost DWM caption buttons permanently gone.
+        WM_STYLECHANGING => {
+            if wparam.0 == (GWL_STYLE.0 as usize) && lparam.0 != 0 {
+                let ss = &mut *(lparam.0 as *mut STYLESTRUCT);
+                ss.styleNew = normalize_frameless_style(ss.styleNew);
+            }
+            DefSubclassProc(hwnd, msg, wparam, lparam)
+        }
+
+        // Preserve standard Alt+F4 close shortcut when WS_SYSMENU is stripped.
+        WM_SYSKEYDOWN => {
+            if wparam.0 == (VK_F4.0 as usize) {
+                let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
+                return LRESULT(0);
+            }
+            DefSubclassProc(hwnd, msg, wparam, lparam)
+        }
+
         WM_NCACTIVATE => {
             if IsIconic(hwnd).as_bool() {
                 return DefSubclassProc(hwnd, msg, wparam, lparam);
             }
             // Return TRUE (1) directly without calling DefWindowProcW: calling DefWindowProcW
-            // with LPARAM(-1) on Windows 11 + WS_CAPTION + softbuffer GDI causes uxtheme to
-            // paint the classic Windows 7 Basic light-blue frame & 3D [_][□][X] buttons on top
-            // of the client area the instant focus leaves.
+            // on Windows 11 + WS_CAPTION + softbuffer GDI causes uxtheme to paint a classic
+            // Windows 7 Basic frame & 3D caption border on top of the client area on focus loss.
             LRESULT(1)
         }
+
         WM_SETTEXT | WM_SETICON => {
             // DefWindowProc paints a classic caption bar during WM_SETTEXT/WM_SETICON whenever
             // WS_VISIBLE and WS_CAPTION are both set; temporarily strip WS_VISIBLE to suppress it.
@@ -73,6 +127,7 @@ unsafe extern "system" fn frameless_subclass_proc(
             }
             DefSubclassProc(hwnd, msg, wparam, lparam)
         }
+
         WM_GETMINMAXINFO => {
             if lparam.0 != 0 {
                 let mmi = &mut *(lparam.0 as *mut MINMAXINFO);
@@ -93,6 +148,7 @@ unsafe extern "system" fn frameless_subclass_proc(
             }
             DefSubclassProc(hwnd, msg, wparam, lparam)
         }
+
         WM_NCCALCSIZE => {
             if wparam.0 != 0 && lparam.0 != 0 {
                 let params = &mut *(lparam.0 as *mut NCCALCSIZE_PARAMS);
@@ -129,6 +185,7 @@ unsafe extern "system" fn frameless_subclass_proc(
             }
             LRESULT(0)
         }
+
         WM_NCHITTEST => {
             if IsZoomed(hwnd).as_bool() {
                 return LRESULT(HTCLIENT as isize);
@@ -158,44 +215,34 @@ unsafe extern "system" fn frameless_subclass_proc(
             }
             LRESULT(HTCLIENT as isize)
         }
+
         WM_NCDESTROY => {
             let _ = RemoveWindowSubclass(hwnd, Some(frameless_subclass_proc), uid);
             SUBCLASSED_HWND.store(0, Ordering::Release);
             DefSubclassProc(hwnd, msg, wparam, lparam)
         }
+
         _ => DefSubclassProc(hwnd, msg, wparam, lparam),
     }
 }
 
 unsafe fn ensure_frameless_subclass(hwnd: HWND) {
-    if SUBCLASSED_HWND.swap(hwnd.0 as isize, Ordering::AcqRel) == hwnd.0 as isize {
-        return;
-    }
+    let already_installed = SUBCLASSED_HWND.swap(hwnd.0 as isize, Ordering::AcqRel) == hwnd.0 as isize;
+
     let style = GetWindowLongW(hwnd, GWL_STYLE) as u32;
-    let cleaned = (style & !WS_POPUP.0)
-        | WS_CAPTION.0
-        | WS_THICKFRAME.0
-        | WS_MINIMIZEBOX.0
-        | WS_MAXIMIZEBOX.0
-        | WS_SYSMENU.0;
+    let cleaned = normalize_frameless_style(style);
     if cleaned != style {
         SetWindowLongW(hwnd, GWL_STYLE, cleaned as i32);
     }
-    let _ = SetWindowSubclass(
-        hwnd,
-        Some(frameless_subclass_proc),
-        FRAMELESS_SUBCLASS_ID,
-        0,
-    );
-    let _ = SetWindowPos(
-        hwnd,
-        None,
-        0,
-        0,
-        0,
-        0,
-        SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
-    );
+
+    if !already_installed {
+        let _ = SetWindowSubclass(
+            hwnd,
+            Some(frameless_subclass_proc),
+            FRAMELESS_SUBCLASS_ID,
+            0,
+        );
+    }
 }
 
 /// Centers the window cleanly inside the monitor work area (`rcWork`) on initial display so
@@ -247,75 +294,124 @@ pub fn extract_hwnd(window: &slint::Window) -> Option<HWND> {
     }
 }
 
-pub fn apply_window_style(window: &slint::Window, backdrop: BackdropMode, theme: &ThemePreset) {
+/// Applies Windows 11 frameless chrome, rounded corners, immersive dark mode, and DWM System
+/// Backdrop (`Solid`, `Mica`, or `Acrylic`) to a live Dashboard `HWND`.
+///
+/// Returns `true` when the native `HWND` existed and styles were applied, or `false` if winit has
+/// not yet realized the window (callers must NOT cache style state on `false`).
+pub fn apply_window_style(window: &slint::Window, backdrop: BackdropMode, theme: &ThemePreset) -> bool {
     let handle = window.window_handle();
+    let Some(hwnd) = extract_hwnd(window) else {
+        return false;
+    };
 
-    if let Some(hwnd) = extract_hwnd(window) {
-        unsafe {
-            ensure_frameless_subclass(hwnd);
-            let corner_pref = DWMWCP_ROUND;
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_WINDOW_CORNER_PREFERENCE,
-                &corner_pref as *const _ as *const c_void,
-                std::mem::size_of_val(&corner_pref) as u32,
-            );
-            let dark_val = BOOL(if theme.is_dark { 1 } else { 0 });
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_USE_IMMERSIVE_DARK_MODE,
-                &dark_val as *const _ as *const c_void,
-                std::mem::size_of_val(&dark_val) as u32,
-            );
+    CURRENT_BACKDROP_IS_GLASS.store(backdrop != BackdropMode::VibrantSolid, Ordering::Release);
 
-            let margins = match backdrop {
-                BackdropMode::VibrantSolid => MARGINS {
-                    cxLeftWidth: 0,
-                    cxRightWidth: 0,
-                    cyTopHeight: 1,
-                    cyBottomHeight: 0,
-                },
-                BackdropMode::Mica | BackdropMode::Acrylic => MARGINS {
-                    cxLeftWidth: -1,
-                    cxRightWidth: -1,
-                    cyTopHeight: -1,
-                    cyBottomHeight: -1,
-                },
-            };
-            let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);
+    unsafe {
+        // 1. Install frameless subclass & strip WS_SYSMENU/WS_POPUP so DWM never draws ghost
+        //    native `— □ ✕` caption buttons behind translucent Acrylic/Mica headers.
+        ensure_frameless_subclass(hwnd);
 
-            let sbt = match backdrop {
-                BackdropMode::Mica => DWMSBT_MAINWINDOW,
-                BackdropMode::Acrylic => DWMSBT_TRANSIENTWINDOW,
-                BackdropMode::VibrantSolid => DWMSBT_NONE,
-            };
+        // 2. Explicitly disable winit's legacy `DwmEnableBlurBehindWindow(TRUE, empty_rgn)`.
+        //    When `Window { background: transparent; }` is set, winit 0.30 enables legacy DWM
+        //    blur-behind with an empty region (`CreateRectRgn(0, 0, -1, -1)`), which overrides
+        //    `DWMSBT_MAINWINDOW` (Mica) on Windows 11 and punches a sharp, unblurred transparency
+        //    hole straight to the desktop wallpaper. Disabling it lets official DWM System
+        //    Backdrops (Mica & Acrylic) composite cleanly via `DwmExtendFrameIntoClientArea`.
+        let disable_bb = DWM_BLURBEHIND {
+            dwFlags: DWM_BB_ENABLE,
+            fEnable: BOOL(0),
+            hRgnBlur: HRGN::default(),
+            fTransitionOnMaximized: BOOL(0),
+        };
+        let _ = DwmEnableBlurBehindWindow(hwnd, &disable_bb);
 
-            if DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_SYSTEMBACKDROP_TYPE,
-                &sbt as *const _ as *const c_void,
-                std::mem::size_of_val(&sbt) as u32,
-            )
-            .is_err()
-            {
-                // Fallback for older Windows builds (< 22621)
-                match backdrop {
-                    BackdropMode::Mica => {
-                        let _ = apply_mica(&handle, Some(theme.is_dark));
-                    }
-                    BackdropMode::Acrylic => {
-                        let _ = apply_acrylic(&handle, Some((
-                            theme.window_bg.r,
-                            theme.window_bg.g,
-                            theme.window_bg.b,
-                            215,
-                        )));
-                    }
-                    BackdropMode::VibrantSolid => {}
+        // 3. Hardware Windows 11 rounded corners + matching Dark/Light DWM material polarity
+        //    (must precede DWMWA_SYSTEMBACKDROP_TYPE so Mica/Acrylic initializes in the right tone).
+        let corner_pref = DWMWCP_ROUND;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            &corner_pref as *const _ as *const c_void,
+            std::mem::size_of_val(&corner_pref) as u32,
+        );
+        let dark_val = BOOL(if theme.is_dark { 1 } else { 0 });
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_IMMERSIVE_DARK_MODE,
+            &dark_val as *const _ as *const c_void,
+            std::mem::size_of_val(&dark_val) as u32,
+        );
+
+        // 4. Extend DWM glass sheet into client area ONLY for Mica/Acrylic.
+        //    For Solid, keep a 1px bottom-only margin (zero top-edge caption strip) so DWM
+        //    preserves full drop shadows while keeping the client area 100% opaque.
+        let margins = match backdrop {
+            BackdropMode::VibrantSolid => MARGINS {
+                cxLeftWidth: 0,
+                cxRightWidth: 0,
+                cyTopHeight: 0,
+                cyBottomHeight: 1,
+            },
+            BackdropMode::Mica | BackdropMode::Acrylic => MARGINS {
+                cxLeftWidth: -1,
+                cxRightWidth: -1,
+                cyTopHeight: -1,
+                cyBottomHeight: -1,
+            },
+        };
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);
+
+        // 5. Apply official Windows 11 DWM System Backdrop Type (with pre-22621 fallback).
+        let sbt = match backdrop {
+            BackdropMode::Mica => DWMSBT_MAINWINDOW,
+            BackdropMode::Acrylic => DWMSBT_TRANSIENTWINDOW,
+            BackdropMode::VibrantSolid => DWMSBT_NONE,
+        };
+
+        if DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_SYSTEMBACKDROP_TYPE,
+            &sbt as *const _ as *const c_void,
+            std::mem::size_of_val(&sbt) as u32,
+        )
+        .is_err()
+        {
+            // Fallback for older Windows builds (< 22621)
+            match backdrop {
+                BackdropMode::Mica => {
+                    let _ = clear_acrylic(&handle);
+                    let _ = apply_mica(&handle, Some(theme.is_dark));
+                }
+                BackdropMode::Acrylic => {
+                    let _ = clear_mica(&handle);
+                    let _ = apply_acrylic(
+                        &handle,
+                        Some((theme.window_bg.r, theme.window_bg.g, theme.window_bg.b, 215)),
+                    );
+                }
+                BackdropMode::VibrantSolid => {
+                    let _ = clear_mica(&handle);
+                    let _ = clear_acrylic(&handle);
                 }
             }
         }
+
+        // 6. Commit non-client frame & backdrop changes immediately so Frame 1 reflects them.
+        let _ = SetWindowPos(
+            hwnd,
+            None,
+            0,
+            0,
+            0,
+            0,
+            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+        );
+        let _ = InvalidateRect(Some(hwnd), None, false);
     }
+
+    window.request_redraw();
+    true
 }
 
 pub fn drag_window(window: &slint::Window) {

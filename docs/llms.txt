@@ -5,7 +5,7 @@
 ## Quick Facts
 
 - **Developer:** Jinsu J (@jinsu-2005)
-- **Current Version:** v1.0.0
+- **Current Version:** v1.0.1
 - **Platform:** Windows 11 (x64)
 - **Website:** https://jinsu-2005.github.io/NetSpeedDash/
 - **Repository:** https://github.com/jinsu-2005/NetSpeedDash
@@ -23,13 +23,14 @@
 4. **Built-In Speed Test:** One-click download, upload, ping, and jitter test via Cloudflare Edge with live dial, waveform, and local test history.
 5. **18 Built-In Offline Languages:** English (`en`), Simplified Chinese (`zh-CN`), Russian (`ru-RU`), Spanish (`es-ES`), Portuguese Brazil (`pt-BR`), German (`de-DE`), Japanese (`ja-JP`), French (`fr-FR`), Polish (`pl-PL`), Korean (`ko-KR`), Turkish (`tr-TR`), Traditional Chinese (`zh-TW`), Italian (`it-IT`), Hungarian (`hu-HU`), Dutch (`nl-NL`), Tamil (`ta-IN`), Hindi (`hi-IN`), and Slovenian (`sl-SI`).
 
-## Downloads (Windows 11 x64 — v1.0.0)
+## Downloads (Windows 11 x64 — v1.0.1)
 
-- **Windows Installer (.exe):** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.0.exe
-- **Portable Archive (.zip):** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Portable-1.0.0-x64.zip
+- **Windows Installer (.exe):** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.1.exe
+- **Portable Archive (.zip):** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Portable-1.0.1-x64.zip
 - **SHA-256 Checksums:** https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/SHA256SUMS.txt
 - **All GitHub Releases:** https://github.com/jinsu-2005/NetSpeedDash/releases
-- **Microsoft Store:** Coming soon (MSIX submission in progress)
+- **Microsoft Store (Web):** https://apps.microsoft.com/detail/9NQ01VDRCK4G
+- **Microsoft Store (Windows App):** ms-windows-store://pdp/?productid=9NQ01VDRCK4G
 
 ## Privacy & Code Signing Policy
 

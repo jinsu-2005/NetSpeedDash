@@ -111,7 +111,7 @@ export component UsageView inherits Rectangle {
                             height: 24px;
                             clicked => { root.show-tab-info = false; Actions.select-tracker-mode("windows"); }
                         }
-                        PillButton {
+                        if (!AppState.is-msstore-build): PillButton {
                             label: L10n.live-active-apps;
                             active: AppState.usage-tracker-mode == "live_apps";
                             height: 24px;
@@ -274,8 +274,8 @@ export component UsageView inherits Rectangle {
         }
     }
 
-    // === TAB 3: DEDICATED LIVE ACTIVE APPS (Task Manager Style, 1s live only while open) ===
-    if (AppState.usage-tracker-mode == "live_apps"): VerticalLayout {
+    // === TAB 3: DEDICATED LIVE ACTIVE APPS (Task Manager Style, 1s live only while open; non-Store builds) ===
+    if (!AppState.is-msstore-build && AppState.usage-tracker-mode == "live_apps"): VerticalLayout {
         vertical-stretch: 1;
         spacing: 10px;
 
@@ -989,8 +989,8 @@ export component UsageView inherits Rectangle {
                     }
                 }
 
-                // === APP TRACKER ONLY: Per-App Breakdown (shows full period top apps OR clicked slice) ===
-                if (AppState.usage-tracker-mode == "app"): VerticalLayout {
+                // === APP TRACKER ONLY: Per-App Breakdown (shows full period top apps OR clicked slice; non-Store builds) ===
+                if (!AppState.is-msstore-build && AppState.usage-tracker-mode == "app"): VerticalLayout {
                     spacing: 8px;
 
                     Rectangle { height: 4px; }
@@ -1166,7 +1166,7 @@ export component UsageView inherits Rectangle {
                     vertical-alignment: center;
                 }
             }
-            HorizontalLayout {
+            if (!AppState.is-msstore-build): HorizontalLayout {
                 spacing: 8px;
                 Text {
                     text: L10n.live-active-apps;

@@ -7,7 +7,8 @@
 <br><br>
 
 <p>
-  <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.0-38bdf8?style=flat-square&logo=github" alt="Release v1.0.0"></a>
+  <a href="https://apps.microsoft.com/detail/9NQ01VDRCK4G"><img src="https://img.shields.io/badge/Microsoft%20Store-Available%20Now-0078d4?style=flat-square&logo=microsoftstore&logoColor=white" alt="Get from Microsoft Store"></a>
+  <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest"><img src="https://img.shields.io/badge/release-v1.0.1-38bdf8?style=flat-square&logo=github" alt="Release v1.0.1"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2011%20x64-0078d4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11 x64">
   <img src="https://img.shields.io/badge/built%20with-Rust-f97316?style=flat-square&logo=rust&logoColor=white" alt="Built with Rust">
   <a href="FEATURES.md#supported-languages-18-built-in-100-offline"><img src="https://img.shields.io/badge/languages-18%20offline-a78bfa?style=flat-square" alt="18 Offline Languages"></a>
@@ -17,6 +18,8 @@
 
 <p>
   <a href="https://jinsu-2005.github.io/NetSpeedDash/"><strong>Website</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="https://apps.microsoft.com/detail/9NQ01VDRCK4G"><strong>Microsoft Store</strong></a>
   &nbsp;&bull;&nbsp;
   <a href="FEATURES.md"><strong>All Features &amp; Advantages</strong></a>
   &nbsp;&bull;&nbsp;
@@ -51,9 +54,9 @@ NetSpeedDash uses a **Dual-Track Windows 11 Distribution Strategy** so both Micr
 
 | Distribution Track | Package | Best For | Signing &amp; Updates |
 | :--- | :--- | :--- | :--- |
-| **Track 1 — Microsoft Store** | **Store App (`MSIX`)** *(Coming soon)* | Everyday Windows 11 users | Signed &amp; auto-updated by Microsoft Store |
-| **Track 2 — Direct Installer** | [`NetSpeedDash-Setup-1.0.0.exe`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Non-Store Windows 11, LTSC, enterprise &amp; power users | [SignPath Foundation](CODE_SIGNING_POLICY.md) code signing + `SHA256SUMS.txt` |
-| **Track 2 — Portable Archive** | [`NetSpeedDash-Portable-1.0.0-x64.zip`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Zero-install USB / portable setups | Contains release binaries + portable `data\` folder |
+| **Track 1 — Microsoft Store** | [**Get from Microsoft Store**](https://apps.microsoft.com/detail/9NQ01VDRCK4G) &middot; [Open Store App](ms-windows-store://pdp/?productid=9NQ01VDRCK4G) | Everyday Windows 11 users | Signed &amp; auto-updated by Microsoft Store |
+| **Track 2 — Direct Installer** | [`NetSpeedDash-Setup-1.0.1.exe`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Non-Store Windows 11, LTSC, enterprise &amp; power users | [SignPath Foundation](CODE_SIGNING_POLICY.md) code signing + `SHA256SUMS.txt` |
+| **Track 2 — Portable Archive** | [`NetSpeedDash-Portable-1.0.1-x64.zip`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) | Zero-install USB / portable setups | Contains release binaries + portable `data\` folder |
 | **Track 2 — WinGet** | `winget install JinsuJ.NetSpeedDash` *(manifest pending `v1.0.0`)* | Automated terminal installs | Points directly to signed GitHub Release installer |
 
 > Verify SHA-256 checksums anytime with [`SHA256SUMS.txt`](https://github.com/jinsu-2005/NetSpeedDash/releases/latest) and inspect the [Code signing policy](#code-signing-policy) below.
@@ -232,10 +235,10 @@ cargo test --release
 # 2. Microsoft Store MSIX build verification (disables external updater & UAC task scheduling)
 cargo check --features msstore --bins
 
-# 3. Inno Setup installer -> dist\NetSpeedDash-Setup-1.0.0.exe
+# 3. Inno Setup installer -> dist\NetSpeedDash-Setup-1.0.1.exe
 .\scripts\build_installer.ps1
 
-# 4. Microsoft Store MSIX package -> dist\NetSpeedDash-1.0.0-x64.msix
+# 4. Microsoft Store MSIX package -> dist\NetSpeedDash-1.0.1-x64.msix
 .\packaging\msix\build-msix.ps1
 ```
 

@@ -247,7 +247,7 @@ export component DashboardWindow inherits Window {
 
     private property <float> surface-alpha: AppState.backdrop-mode == "solid"
         ? 1.0
-        : ThemeTokens.window-opacity.clamp(0.35, 1.0);
+        : ThemeTokens.window-opacity.clamp(0.20, 1.0);
 
     root-fs := FocusScope {
         width: 100%;
@@ -274,12 +274,13 @@ export component DashboardWindow inherits Window {
             reject
         }
 
+        // Fill edge-to-edge so Windows 11 hardware DWMWCP_ROUND clips all four corners crisply
+        // with native border & drop shadow (eliminating the 8px vs 12px corner transparency halo).
         Rectangle {
             width: 100%;
             height: 100%;
-            border-radius: AppState.is-maximized ? 0px : 12px;
-            border-width: 1px;
-            border-color: ThemeTokens.card-border;
+            border-radius: 0px;
+            border-width: 0px;
             background: @linear-gradient(
                 150deg,
                 ThemeTokens.window-bg.with-alpha(surface-alpha) 0%,

@@ -114,12 +114,12 @@
       </ul>
 
       <h2>Verify Downloads in PowerShell</h2>
-      <pre>Get-AuthenticodeSignature .\NetSpeedDash-Setup-1.0.0.exe | Format-List Status, SignerCertificate
+      <pre>Get-AuthenticodeSignature .\NetSpeedDash-Setup-1.0.1.exe | Format-List Status, SignerCertificate
 Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\NetSpeedDash\netspeeddash.exe" | Format-List Status, SignerCertificate
 Get-AuthenticodeSignature "$env:LOCALAPPDATA\Programs\NetSpeedDash\netspeeddash-widget.exe" | Format-List Status, SignerCertificate
 
-Get-FileHash .\NetSpeedDash-Setup-1.0.0.exe -Algorithm SHA256
-Get-FileHash .\NetSpeedDash-Portable-1.0.0-x64.zip -Algorithm SHA256</pre>
+Get-FileHash .\NetSpeedDash-Setup-1.0.1.exe -Algorithm SHA256
+Get-FileHash .\NetSpeedDash-Portable-1.0.1-x64.zip -Algorithm SHA256</pre>
     </main>
   </div>
 </body>

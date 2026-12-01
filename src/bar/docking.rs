@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 use windows::core::{w, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, FILETIME, HWND, LPARAM, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
@@ -19,12 +20,11 @@ use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, FindWindowW, GetAncestor, GetClassNameW, GetForegroundWindow, GetSystemMetrics,
     GetWindow, GetWindowLongW, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
-    PostMessageW, EVENT_OBJECT_HIDE, EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_REORDER,
-    EVENT_OBJECT_SHOW, EVENT_SYSTEM_CAPTUREEND, EVENT_SYSTEM_CAPTURESTART,
-    EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND, EVENT_SYSTEM_MINIMIZESTART, GA_ROOT,
-    GWL_EXSTYLE, GW_HWNDPREV, OBJID_CLIENT, OBJID_WINDOW, SM_CXSCREEN, SM_CXVIRTUALSCREEN,
-    SM_CYSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, WINEVENT_OUTOFCONTEXT,
-    WINEVENT_SKIPOWNPROCESS, WM_APP, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
+    PostMessageW, EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND,
+    EVENT_SYSTEM_MINIMIZESTART, GA_ROOT, GWL_EXSTYLE, GW_HWNDPREV, OBJID_WINDOW, SM_CXSCREEN,
+    SM_CXVIRTUALSCREEN, SM_CYSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
+    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_APP, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_EX_TRANSPARENT,
 };
 
 pub const WM_APP_REDOCK: u32 = WM_APP + 101;
@@ -39,6 +39,12 @@ static REDOCK_GEOM_QUEUED: AtomicBool = AtomicBool::new(false);
 pub fn clear_redock_queued_flags() {
     REDOCK_Z_QUEUED.store(false, Ordering::Release);
     REDOCK_GEOM_QUEUED.store(false, Ordering::Release);
+}
+
+#[inline]
+pub fn set_hook_target_hwnd(target_hwnd: HWND) {
+    HOOK_TARGET_HWND.store(target_hwnd.0 as isize, Ordering::Release);
+    clear_redock_queued_flags();
 }
 
 pub struct WinEventHookGuard(HWINEVENTHOOK);
@@ -70,26 +76,11 @@ unsafe extern "system" fn win_event_callback(
     if event == EVENT_SYSTEM_FOREGROUND
         || event == EVENT_SYSTEM_MINIMIZESTART
         || event == EVENT_SYSTEM_MINIMIZEEND
-        || event == EVENT_SYSTEM_CAPTURESTART
-        || event == EVENT_SYSTEM_CAPTUREEND
-        || event == EVENT_OBJECT_REORDER
     {
-        if event == EVENT_OBJECT_REORDER
-            && id_object != OBJID_WINDOW.0
-            && id_object != OBJID_CLIENT.0
-        {
-            return;
-        }
         if !REDOCK_Z_QUEUED.swap(true, Ordering::AcqRel) {
-            let _ = unsafe { PostMessageW(Some(target_hwnd), WM_APP_REDOCK, WPARAM(0), LPARAM(0)) };
-        }
-        return;
-    }
-
-    if (event == EVENT_OBJECT_SHOW || event == EVENT_OBJECT_HIDE) && id_object == OBJID_WINDOW.0 {
-        if !hwnd.is_invalid() && hwnd != target_hwnd && !REDOCK_Z_QUEUED.swap(true, Ordering::AcqRel)
-        {
-            let _ = unsafe { PostMessageW(Some(target_hwnd), WM_APP_REDOCK, WPARAM(0), LPARAM(0)) };
+            // LPARAM(1) signals a real foreground/minimize transition so any elevated-shell-band
+            // suppression clears immediately when Start/Search/Quick Settings closes.
+            let _ = unsafe { PostMessageW(Some(target_hwnd), WM_APP_REDOCK, WPARAM(0), LPARAM(1)) };
         }
         return;
     }
@@ -121,11 +112,12 @@ pub fn install_dock_event_hooks(target_hwnd: HWND) -> Vec<WinEventHookGuard> {
     let mut guards = Vec::new();
     let flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
 
+    // Strictly high-signal hooks only: NEVER hook desktop-wide EVENT_OBJECT_REORDER,
+    // EVENT_OBJECT_SHOW/HIDE, or EVENT_SYSTEM_CAPTURE*, which fire hundreds of times per second
+    // during Start/Search/Quick Settings animations and create Z-order feedback storms.
     for (min_ev, max_ev) in [
         (EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND),
         (EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND),
-        (EVENT_SYSTEM_CAPTURESTART, EVENT_SYSTEM_CAPTUREEND),
-        (EVENT_OBJECT_SHOW, EVENT_OBJECT_REORDER),
         (EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE),
     ] {
         let h = unsafe {
@@ -291,8 +283,7 @@ pub fn should_hide_for_network_state(
 }
 
 /// Fast `<0.002ms` Z-order check returning `true` if `own_hwnd` currently sits above `shell_tray`
-/// in the `TOPMOST` window band. When clicking Start, Search, Quick Settings, or the Taskbar raises
-/// `Shell_TrayWnd` ahead of `own_hwnd`, this immediately returns `false` so we re-assert `HWND_TOPMOST`.
+/// in the `TOPMOST` window band.
 pub fn is_hwnd_above_shell_tray(own_hwnd: HWND, shell_tray: HWND) -> bool {
     if own_hwnd.is_invalid() || shell_tray.is_invalid() {
         return true;
@@ -302,7 +293,7 @@ pub fn is_hwnd_above_shell_tray(own_hwnd: HWND, shell_tray: HWND) -> bool {
     }
     let mut cur = unsafe { GetWindow(shell_tray, GW_HWNDPREV) }.unwrap_or(HWND::default());
     let mut hops = 0usize;
-    while !cur.is_invalid() && hops < 512 {
+    while !cur.is_invalid() && hops < 128 {
         if cur == own_hwnd {
             return true;
         }
@@ -310,6 +301,96 @@ pub fn is_hwnd_above_shell_tray(own_hwnd: HWND, shell_tray: HWND) -> bool {
         hops += 1;
     }
     false
+}
+
+#[inline]
+pub fn current_foreground_hwnd_raw() -> isize {
+    unsafe { GetForegroundWindow() }.0 as isize
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ZOrderAction {
+    /// Already above `Shell_TrayWnd`, rate-limited, or suppressed while Windows 11's shell
+    /// holds `Shell_TrayWnd` in an elevated Z-band (Start, Search, Quick Settings, Tray flyout).
+    Skip,
+    /// Issue ONE single non-activating `SetWindowPos(HWND_TOPMOST)` call (never `HWND_NOTOPMOST`).
+    RaiseSingleTopmost,
+}
+
+/// Bounded, shell-band-aware Z-order controller preventing Win32 `SetWindowPos` fighting loops
+/// and CPU spikes when Windows 11 elevates `Shell_TrayWnd` above `ZBID_DESKTOP` during Start,
+/// Search, Quick Settings, or System Tray interactions.
+#[derive(Debug, Default)]
+pub struct DockedZOrderPolicy {
+    shell_band_obscured: bool,
+    obscured_fg_hwnd: isize,
+    last_attempt: Option<Instant>,
+}
+
+impl DockedZOrderPolicy {
+    const MIN_RETRY_INTERVAL: Duration = Duration::from_millis(150);
+    const OBSCURED_PROBE_INTERVAL: Duration = Duration::from_millis(2000);
+
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn reset(&mut self) {
+        self.shell_band_obscured = false;
+        self.obscured_fg_hwnd = 0;
+        self.last_attempt = None;
+    }
+
+    pub fn is_shell_band_obscured(&self) -> bool {
+        self.shell_band_obscured
+    }
+
+    pub fn decide(
+        &mut self,
+        now: Instant,
+        above_tray: bool,
+        fg_hwnd: isize,
+        foreground_changed: bool,
+    ) -> ZOrderAction {
+        if above_tray {
+            self.shell_band_obscured = false;
+            self.obscured_fg_hwnd = 0;
+            return ZOrderAction::Skip;
+        }
+
+        if self.shell_band_obscured {
+            let fg_shifted = foreground_changed || fg_hwnd != self.obscured_fg_hwnd;
+            if !fg_shifted {
+                let due = self
+                    .last_attempt
+                    .is_none_or(|t| now.saturating_duration_since(t) >= Self::OBSCURED_PROBE_INTERVAL);
+                if !due {
+                    return ZOrderAction::Skip;
+                }
+            } else {
+                self.shell_band_obscured = false;
+            }
+        } else if !foreground_changed {
+            if let Some(prev) = self.last_attempt {
+                if now.saturating_duration_since(prev) < Self::MIN_RETRY_INTERVAL {
+                    return ZOrderAction::Skip;
+                }
+            }
+        }
+
+        self.last_attempt = Some(now);
+        ZOrderAction::RaiseSingleTopmost
+    }
+
+    pub fn record_result(&mut self, above_tray_after: bool, fg_hwnd: isize) {
+        if above_tray_after {
+            self.shell_band_obscured = false;
+            self.obscured_fg_hwnd = 0;
+        } else {
+            self.shell_band_obscured = true;
+            self.obscured_fg_hwnd = fg_hwnd;
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -736,9 +817,9 @@ pub fn virtual_desktop_bounds() -> RECT {
     }
 }
 
-/// Snaps a floating widget rectangle magnetically within `14px` of the bounds edges.
+/// Snaps a floating widget rectangle magnetically within `6px` of the bounds edges.
 pub fn snap_floating_pos(raw_x: i32, raw_y: i32, w: i32, h: i32, bounds: &RECT) -> (i32, i32) {
-    const SNAP_PX: i32 = 14;
+    const SNAP_PX: i32 = 6;
     let min_x = bounds.left;
     let max_x = (bounds.right - w).max(min_x);
     let min_y = bounds.top;
@@ -762,8 +843,204 @@ pub fn snap_floating_pos(raw_x: i32, raw_y: i32, w: i32, h: i32, bounds: &RECT) 
     (x, y)
 }
 
+/// Gentle, non-sticky taskbar-aware magnetic snap for Floating mode:
+/// - Horizontally snaps within `6px` of monitor edges.
+/// - Vertically, when the widget fits inside the taskbar height (`h <= taskbar_h`):
+///   - Snaps gently within `±8px` of the exact vertical center of the taskbar (`tb.top + (tb_h - h) / 2`),
+///     so centering on the taskbar is effortless while dragging out remains completely smooth.
+///   - Snaps gently within `±6px` right above the taskbar top edge (`tb.top - h`).
+///   - Skips the bottom screen-edge yank whenever horizontally overlapping the taskbar, preventing
+///     the widget from being pulled flush to the bottom pixel with an uneven top gap.
+/// - Pass `bypass_snap = true` (e.g. while holding `Shift`) for raw pixel-by-pixel placement.
+pub fn snap_floating_pos_with_taskbar(
+    raw_x: i32,
+    raw_y: i32,
+    w: i32,
+    h: i32,
+    bounds: &RECT,
+    taskbar_rect: Option<&RECT>,
+    bypass_snap: bool,
+) -> (i32, i32) {
+    const EDGE_SNAP_PX: i32 = 6;
+    const TB_CENTER_SNAP_PX: i32 = 8;
+    const TB_ABOVE_SNAP_PX: i32 = 6;
+
+    let min_x = bounds.left;
+    let max_x = (bounds.right - w).max(min_x);
+    let min_y = bounds.top;
+    let max_y = (bounds.bottom - h).max(min_y);
+
+    let mut x = raw_x.clamp(min_x, max_x);
+    let mut y = raw_y.clamp(min_y, max_y);
+
+    if bypass_snap {
+        return (x, y);
+    }
+
+    if (x - min_x).abs() <= EDGE_SNAP_PX {
+        x = min_x;
+    } else if (max_x - x).abs() <= EDGE_SNAP_PX {
+        x = max_x;
+    }
+
+    if let Some(tb) = taskbar_rect {
+        let tb_h = tb.bottom - tb.top;
+        let tb_w = tb.right - tb.left;
+        let horiz_overlaps_tb = tb_w > 0 && x + w > tb.left && x < tb.right;
+        if tb_h >= 24 && horiz_overlaps_tb {
+            let above_tb_y = (tb.top - h).clamp(min_y, max_y);
+            if h <= tb_h {
+                let tb_center_y = (tb.top + (tb_h - h) / 2).clamp(min_y, max_y);
+                if (y - tb_center_y).abs() <= TB_CENTER_SNAP_PX {
+                    return (x, tb_center_y);
+                }
+                if (y - above_tb_y).abs() <= TB_ABOVE_SNAP_PX {
+                    return (x, above_tb_y);
+                }
+                if (y - min_y).abs() <= EDGE_SNAP_PX {
+                    y = min_y;
+                }
+                // Deliberately do NOT snap to `max_y` over the taskbar so the user can align
+                // freely or stay dead-center without being pulled flush to the bottom pixel.
+                return (x, y);
+            } else if (y - above_tb_y).abs() <= TB_ABOVE_SNAP_PX {
+                return (x, above_tb_y);
+            }
+        }
+    }
+
+    if (y - min_y).abs() <= EDGE_SNAP_PX {
+        y = min_y;
+    } else if (max_y - y).abs() <= EDGE_SNAP_PX {
+        y = max_y;
+    }
+
+    (x, y)
+}
+
+/// Returns `true` when a compact floating widget sits cleanly inside the taskbar bounds and can
+/// be hosted on a fresh virgin `WS_CHILD | WS_EX_LAYERED` HWND inside `Shell_TrayWnd` so Start,
+/// Search, System Tray, Quick Settings, and Show Desktop never hide or clip it.
+#[inline]
+pub fn floating_fits_inside_taskbar(x: i32, y: i32, w: i32, h: i32, tb: &RECT) -> bool {
+    let tb_w = tb.right - tb.left;
+    let tb_h = tb.bottom - tb.top;
+    if tb_w <= 0 || tb_h < 24 || h > tb_h {
+        return false;
+    }
+    x >= tb.left - 4 && x + w <= tb.right + 4 && y >= tb.top - 2 && y + h <= tb.bottom + 2
+}
+
+/// Locates the Windows Desktop icon host (`WorkerW` hosting `SHELLDLL_DefView`, or `Progman`).
+fn find_desktop_defview_owner() -> HWND {
+    let progman = unsafe { FindWindowW(w!("Progman"), None) }.unwrap_or(HWND::default());
+    if !progman.is_invalid()
+        && unsafe { FindWindowExW(Some(progman), None, w!("SHELLDLL_DefView"), None) }
+            .is_ok_and(|h| !h.is_invalid())
+    {
+        return progman;
+    }
+    let mut worker = HWND::default();
+    for _ in 0..64 {
+        match unsafe { FindWindowExW(None, Some(worker), w!("WorkerW"), None) } {
+            Ok(w) if !w.is_invalid() => {
+                if unsafe { FindWindowExW(Some(w), None, w!("SHELLDLL_DefView"), None) }
+                    .is_ok_and(|h| !h.is_invalid())
+                {
+                    return w;
+                }
+                worker = w;
+            }
+            _ => break,
+        }
+    }
+    progman
+}
+
+/// Returns `true` when Windows Show Desktop (`Win+D` or bottom-right Show Desktop button) has
+/// raised the Desktop window (`WorkerW` hosting `SHELLDLL_DefView`, or `Progman` on Win11 24H2+)
+/// above our non-topmost floating widget.
+pub fn is_desktop_raised_above(own_hwnd: HWND) -> bool {
+    if own_hwnd.is_invalid() {
+        return false;
+    }
+    let desktop = find_desktop_defview_owner();
+    let progman = unsafe { FindWindowW(w!("Progman"), None) }.unwrap_or(HWND::default());
+    if desktop.is_invalid() && progman.is_invalid() {
+        return false;
+    }
+    let mut cur = unsafe { GetWindow(own_hwnd, GW_HWNDPREV) }.unwrap_or(HWND::default());
+    let mut hops = 0usize;
+    while !cur.is_invalid() && hops < 256 {
+        if (!desktop.is_invalid() && cur == desktop) || (!progman.is_invalid() && cur == progman) {
+            return true;
+        }
+        cur = unsafe { GetWindow(cur, GW_HWNDPREV) }.unwrap_or(HWND::default());
+        hops += 1;
+    }
+    false
+}
+
+/// Returns `true` when at least one visible, non-iconic, non-topmost normal application window
+/// sits above the Desktop host (`WorkerW`/`Progman`), indicating Windows Show Desktop has ended
+/// (even if focus briefly stayed on `Shell_TrayWnd` after clicking the Show Desktop button).
+pub fn has_normal_window_above_desktop(own_hwnd: HWND) -> bool {
+    let desktop = find_desktop_defview_owner();
+    if desktop.is_invalid() {
+        return false;
+    }
+    const WS_EX_TOPMOST_BIT: u32 = 0x0000_0008;
+    let mut cur = unsafe { GetWindow(desktop, GW_HWNDPREV) }.unwrap_or(HWND::default());
+    let mut hops = 0usize;
+    while !cur.is_invalid() && hops < 256 {
+        if cur != own_hwnd
+            && unsafe { IsWindowVisible(cur) }.as_bool()
+            && !unsafe { IsIconic(cur) }.as_bool()
+            && !window_is_cloaked(cur)
+        {
+            let ex = unsafe { GetWindowLongW(cur, GWL_EXSTYLE) } as u32;
+            if (ex & (WS_EX_TOPMOST_BIT | WS_EX_TOOLWINDOW.0 | WS_EX_NOACTIVATE.0)) == 0
+                && !is_shell_window(cur)
+            {
+                return true;
+            }
+        }
+        cur = unsafe { GetWindow(cur, GW_HWNDPREV) }.unwrap_or(HWND::default());
+        hops += 1;
+    }
+    false
+}
+
+/// Returns the monitor resolution key (`"{width}x{height}"`) for the monitor containing `hwnd`.
+pub fn resolution_key_for_hwnd(hwnd: HWND) -> String {
+    let hmon = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
+    let mut mon_info = MONITORINFO {
+        cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
+    if unsafe { GetMonitorInfoW(hmon, &mut mon_info) }.as_bool() {
+        let mon_w = (mon_info.rcMonitor.right - mon_info.rcMonitor.left).max(640);
+        let mon_h = (mon_info.rcMonitor.bottom - mon_info.rcMonitor.top).max(480);
+        format!("{mon_w}x{mon_h}")
+    } else {
+        "1920x1080".to_string()
+    }
+}
+
+/// Returns `true` when the active foreground window is a normal user application (i.e. NOT the
+/// Windows Desktop, taskbar, or our own widget), indicating Show Desktop mode is no longer active.
+pub fn is_foreground_normal_app(own_hwnd: HWND) -> bool {
+    let fg = unsafe { GetForegroundWindow() };
+    if fg.is_invalid() || fg == own_hwnd {
+        return false;
+    }
+    !is_shell_window(fg)
+}
+
 #[derive(Debug, Clone)]
 pub struct FloatingGeometry {
+    pub shell_tray: HWND,
+    pub taskbar_rect: Option<RECT>,
     pub monitor_rect: RECT,
     pub work_rect: RECT,
     pub drag_bounds: RECT,
@@ -809,6 +1086,20 @@ pub fn compute_floating_geometry(
     let res_key = format!("{mon_w}x{mon_h}");
 
     let shell_tray = unsafe { FindWindowW(w!("Shell_TrayWnd"), None) }.unwrap_or(HWND::default());
+    let taskbar_rect = if !shell_tray.is_invalid() && unsafe { IsWindowVisible(shell_tray) }.as_bool() {
+        let mut tr = RECT::default();
+        if unsafe { GetWindowRect(shell_tray, &mut tr) }.is_ok()
+            && tr.right > tr.left
+            && tr.bottom > tr.top
+        {
+            Some(tr)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
     let dpi = if !own_hwnd.is_invalid() {
         unsafe { GetDpiForWindow(own_hwnd) }.max(96)
     } else if !shell_tray.is_invalid() {
@@ -820,7 +1111,16 @@ pub fn compute_floating_geometry(
     let should_hide = hide_in_fullscreen && is_fullscreen_active(own_hwnd, shell_tray, &mon);
 
     let (anchor_x, anchor_y) = if let Some(&(sx, sy)) = saved_positions.get(&res_key) {
-        snap_floating_pos(sx, sy, widget_w, widget_h, &drag_bounds)
+        // Clamp saved coordinates inside the virtual desktop without altering custom user offsets.
+        snap_floating_pos_with_taskbar(
+            sx,
+            sy,
+            widget_w,
+            widget_h,
+            &drag_bounds,
+            taskbar_rect.as_ref(),
+            true,
+        )
     } else {
         let margin = ((24.0 * (dpi as f32 / 96.0)).round() as i32).max(16);
         let raw_x = (work.right - widget_w - margin).max(work.left);
@@ -829,6 +1129,8 @@ pub fn compute_floating_geometry(
     };
 
     FloatingGeometry {
+        shell_tray,
+        taskbar_rect,
         monitor_rect: mon,
         work_rect: work,
         drag_bounds,
@@ -932,9 +1234,36 @@ mod tests {
             right: 1920,
             bottom: 1080,
         };
+        let tb = RECT {
+            left: 0,
+            top: 1020,
+            right: 1920,
+            bottom: 1080,
+        };
         let (x, y) = snap_floating_pos(1600, 1050, 110, 36, &monitor);
         assert_eq!(x, 1600);
         assert_eq!(y, 1044); // Bottom edge of monitor (over the taskbar!)
+
+        // Smart taskbar center snap centers a 40px widget inside a 60px taskbar (1020 + 10 = 1030)
+        let (cx, cy) =
+            snap_floating_pos_with_taskbar(1400, 1034, 110, 40, &monitor, Some(&tb), false);
+        assert_eq!(cx, 1400);
+        assert_eq!(cy, 1030);
+        assert!(floating_fits_inside_taskbar(cx, cy, 110, 40, &tb));
+
+        // Moving smoothly out of the ±8px center zone MUST NOT trap the widget inside the taskbar!
+        let (_, moved_up) =
+            snap_floating_pos_with_taskbar(1400, 1015, 110, 40, &monitor, Some(&tb), false);
+        assert_eq!(moved_up, 1015);
+        assert!(!floating_fits_inside_taskbar(1400, moved_up, 110, 40, &tb));
+
+        // Tall Glass Card (108px > 60px taskbar) must never attach inside taskbar
+        assert!(!floating_fits_inside_taskbar(1400, 972, 258, 108, &tb));
+
+        // Holding Shift (bypass_snap = true) preserves exact pixel coordinates
+        let (_, raw_y) =
+            snap_floating_pos_with_taskbar(1400, 1034, 110, 40, &monitor, Some(&tb), true);
+        assert_eq!(raw_y, 1034);
     }
 
     #[test]
@@ -943,5 +1272,49 @@ mod tests {
         assert!(!should_hide_for_network_state(true, true));
         assert!(!should_hide_for_network_state(false, false));
         assert!(!should_hide_for_network_state(false, true));
+    }
+
+    #[test]
+    fn z_order_policy_breaks_start_menu_fighting_loop_and_recovers_immediately_on_close() {
+        let mut policy = DockedZOrderPolicy::new();
+        let t0 = Instant::now();
+        let start_fg: isize = 0x1001;
+        let app_fg: isize = 0x2002;
+
+        // Already above tray -> Skip (zero SetWindowPos)
+        assert_eq!(policy.decide(t0, true, app_fg, false), ZOrderAction::Skip);
+
+        // Start opens -> shell elevates tray above ZBID_DESKTOP -> single attempt allowed
+        assert_eq!(
+            policy.decide(t0, false, start_fg, true),
+            ZOrderAction::RaiseSingleTopmost
+        );
+        // SetWindowPos(HWND_TOPMOST) could not climb above elevated shell band -> record obscured
+        policy.record_result(false, start_fg);
+        assert!(policy.is_shell_band_obscured());
+
+        // Subsequent ticks while Start remains open MUST skip (breaks 5% CPU loop!)
+        for ms in [50u64, 200, 500, 1000, 1500] {
+            assert_eq!(
+                policy.decide(t0 + Duration::from_millis(ms), false, start_fg, false),
+                ZOrderAction::Skip,
+                "must suppress fighting at +{ms}ms while Start is open"
+            );
+        }
+
+        // Slow 2s gentle fallback probe still works if a tray popup closes without fg shift
+        assert_eq!(
+            policy.decide(t0 + Duration::from_millis(2050), false, start_fg, false),
+            ZOrderAction::RaiseSingleTopmost
+        );
+        policy.record_result(false, start_fg);
+
+        // The instant Start closes (foreground shifts back to app), recover IMMEDIATELY!
+        assert_eq!(
+            policy.decide(t0 + Duration::from_millis(2080), false, app_fg, true),
+            ZOrderAction::RaiseSingleTopmost
+        );
+        policy.record_result(true, app_fg);
+        assert!(!policy.is_shell_band_obscured());
     }
 }

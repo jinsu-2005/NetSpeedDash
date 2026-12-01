@@ -173,9 +173,9 @@ export component ThemesStudioView inherits ScrollView {
                 HorizontalLayout {
                     spacing: 6px;
                     for mode in [
+                        { id: "solid", label: L10n.backdrop-solid },
                         { id: "mica", label: L10n.backdrop-mica },
                         { id: "acrylic", label: L10n.backdrop-acrylic },
-                        { id: "solid", label: L10n.backdrop-solid },
                     ]: PillButton {
                         label: mode.label;
                         active: AppState.backdrop-mode == mode.id;
@@ -195,7 +195,7 @@ export component ThemesStudioView inherits ScrollView {
                     padding-bottom: 6px;
                     GlassSlider {
                         label: L10n.surface-opacity;
-                        min-val: 0.35;
+                        min-val: 0.20;
                         max-val: 1.0;
                         value: ThemeTokens.window-opacity;
                         display-text: Math.round(ThemeTokens.window-opacity * 100) + "%";

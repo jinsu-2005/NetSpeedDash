@@ -41,8 +41,8 @@ use crate::network::speed::{
 use crate::network::speedtest::{run_speed_test, SpeedTestPhase, SpeedTestProgress};
 use crate::network::winrt_usage::{get_active_wifi_snapshot, sync_windows_30day_to_db};
 use crate::single_instance::{
-    is_bar_running, is_process_elevated, set_start_with_windows, SingleInstanceGuard,
-    DASHBOARD_MUTEX_NAME,
+    is_bar_running, is_process_elevated, is_start_with_windows_enabled, set_start_with_windows,
+    SingleInstanceGuard, DASHBOARD_MUTEX_NAME,
 };
 use crate::updater::{self, ReleaseInfo, UpdateCheckResult};
 use chart_render::{
@@ -1039,8 +1039,9 @@ fn sync_theme_tokens_and_vibrancy(win: &DashboardWindow, st: &mut DashState) {
 
     let style_key = (st.config.backdrop_mode, theme.is_dark);
     if st.last_applied_style != Some(style_key) {
-        apply_window_style(win.window(), st.config.backdrop_mode, &theme);
-        st.last_applied_style = Some(style_key);
+        if apply_window_style(win.window(), st.config.backdrop_mode, &theme) {
+            st.last_applied_style = Some(style_key);
+        }
     }
     sync_color_picker_quick_swatches(win, &theme);
 
@@ -1674,15 +1675,20 @@ fn refresh_selected_bucket_apps(st: &mut DashState) {
                 .unwrap_or_default();
         }
 
-        let ex = extra_strings_for(Language::from_id(&st.config.language));
-        if st.usage_app_rows.is_empty() && !st.config.enable_per_app_tracker {
-            st.usage_app_notice = ex.notice_per_app_off.to_string();
-        } else if st.usage_app_rows.is_empty() && !bar_running {
-            st.usage_app_notice = ex.notice_per_app_paused.to_string();
-        } else if st.usage_app_rows.is_empty() && !bar_etw_active {
-            st.usage_app_notice = ex.notice_per_app_inactive.to_string();
-        } else {
+        if updater::is_msstore_build() {
+            st.usage_app_rows.clear();
             st.usage_app_notice.clear();
+        } else {
+            let ex = extra_strings_for(Language::from_id(&st.config.language));
+            if st.usage_app_rows.is_empty() && !st.config.enable_per_app_tracker {
+                st.usage_app_notice = ex.notice_per_app_off.to_string();
+            } else if st.usage_app_rows.is_empty() && !bar_running {
+                st.usage_app_notice = ex.notice_per_app_paused.to_string();
+            } else if st.usage_app_rows.is_empty() && !bar_etw_active {
+                st.usage_app_notice = ex.notice_per_app_inactive.to_string();
+            } else {
+                st.usage_app_notice.clear();
+            }
         }
     } else if st.usage_tracker_mode == "windows" && idx >= 0 {
         // Windows Tracker: pure Windows 30-day Wi-Fi network slicing
@@ -2153,6 +2159,14 @@ pub fn run_dashboard(initial_tab: &str) -> Result<(), String> {
     }
 
     let mut config = AppConfig::load_or_default();
+    config.start_with_windows = is_start_with_windows_enabled();
+    #[cfg(feature = "msstore")]
+    {
+        if config.enable_per_app_tracker {
+            config.enable_per_app_tracker = false;
+            let _ = config.save_atomic();
+        }
+    }
     if !config.enable_app_tracker && config.enable_per_app_tracker {
         config.enable_per_app_tracker = false;
         let _ = config.save_atomic();
@@ -2285,22 +2299,79 @@ pub fn run_dashboard(initial_tab: &str) -> Result<(), String> {
     }
     spawn_elevated_task_probe(&win);
 
-    // Re-apply DWM backdrop cleanly once the Win32 HWND completes its first layout pass (20ms)
+    // Ensure the lightweight taskbar/floating widget is running when the user opens NetSpeedDash
+    // (especially on first Microsoft Store / Portable launch, where no post-install hook ran).
     {
         let weak = win.as_weak();
-        let st_borrow = st_rc.borrow();
-        st_borrow.backdrop_timer.start(
-            TimerMode::SingleShot,
-            Duration::from_millis(20),
-            move || {
-                if let Some(w) = weak.upgrade() {
-                    with_ui_state(|st_rc| {
-                        let st = st_rc.borrow();
-                        let theme = st.config.resolve_theme();
-                        apply_window_style(w.window(), st.config.backdrop_mode, &theme);
-                        center_window_on_work_area(w.window());
+        let _ = thread::Builder::new()
+            .name("auto-launch-widget".to_string())
+            .spawn(move || {
+                if !is_bar_running() {
+                    if let Ok(exe) = std::env::current_exe() {
+                        if launch_bar_widget_smart(&exe).is_ok() {
+                            thread::sleep(Duration::from_millis(350));
+                        }
+                    }
+                    let bar_up = is_bar_running();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let Some(w) = weak.upgrade() {
+                            w.global::<AppState>().set_bar_running(bar_up);
+                        }
                     });
                 }
+            });
+    }
+
+    // Deterministic DWM backdrop bootstrap:
+    // winit creates the native HWND lazily inside `win.run()`. Poll at 16ms ONLY until the HWND
+    // exists (typically tick #1), immediately apply frameless styles + disable winit's legacy
+    // DwmEnableBlurBehindWindow + center once, then run one final verification pass ~112ms later
+    // (after Windows completes initial ShowWindow composition) and stop the timer permanently.
+    {
+        use std::cell::Cell;
+        let weak = win.as_weak();
+        let phase = Rc::new(Cell::new(0u8)); // 0 = wait HWND, 1 = verify countdown, 2 = done
+        let ticks = Rc::new(Cell::new(0u16));
+        let st_borrow = st_rc.borrow();
+        st_borrow.backdrop_timer.start(
+            TimerMode::Repeated,
+            Duration::from_millis(16),
+            move || {
+                let Some(w) = weak.upgrade() else {
+                    return;
+                };
+                with_ui_state(|st_rc| {
+                    let mut st = st_rc.borrow_mut();
+                    let cur_phase = phase.get();
+                    if cur_phase == 0 {
+                        let theme = st.config.resolve_theme();
+                        if apply_window_style(w.window(), st.config.backdrop_mode, &theme) {
+                            st.last_applied_style = Some((st.config.backdrop_mode, theme.is_dark));
+                            center_window_on_work_area(w.window());
+                            phase.set(1);
+                            ticks.set(0);
+                        } else {
+                            let n = ticks.get().saturating_add(1);
+                            ticks.set(n);
+                            if n >= 60 {
+                                phase.set(2);
+                                st.backdrop_timer.stop();
+                            }
+                        }
+                    } else if cur_phase == 1 {
+                        let n = ticks.get().saturating_add(1);
+                        ticks.set(n);
+                        if n >= 7 {
+                            let theme = st.config.resolve_theme();
+                            let _ = apply_window_style(w.window(), st.config.backdrop_mode, &theme);
+                            st.last_applied_style = Some((st.config.backdrop_mode, theme.is_dark));
+                            phase.set(2);
+                            st.backdrop_timer.stop();
+                        }
+                    } else {
+                        st.backdrop_timer.stop();
+                    }
+                });
             },
         );
     }
@@ -2816,7 +2887,7 @@ pub fn run_dashboard(initial_tab: &str) -> Result<(), String> {
                     let mut st = st_rc.borrow_mut();
                     st.usage_tracker_mode = match mode.as_str() {
                         "windows" => "windows".to_string(),
-                        "live_apps" => "live_apps".to_string(),
+                        "live_apps" if !updater::is_msstore_build() => "live_apps".to_string(),
                         _ => "app".to_string(),
                     };
                     st.usage_selected_bucket_idx = -1;
@@ -3128,17 +3199,12 @@ pub fn run_dashboard(initial_tab: &str) -> Result<(), String> {
                 #[cfg(feature = "msstore")]
                 {
                     let mut st = st_rc.borrow_mut();
-                    st.config.enable_app_tracker = true;
-                    st.config.enable_per_app_tracker = true;
-                    w.global::<AppState>().set_app_tracker_enabled(true);
-                    w.global::<AppState>().set_per_app_tracker_enabled(true);
+                    st.config.enable_per_app_tracker = false;
+                    w.global::<AppState>().set_per_app_tracker_enabled(false);
+                    let _ = st.config.save_atomic();
                     push_telemetry_config(&st);
-                    let _ = send_ipc_message(BAR_PIPE_NAME, &IpcMessage::StartEtw);
-                    refresh_selected_bucket_apps(&mut st);
-                    sync_usage_chart_visuals(&w, &st);
+                    let _ = send_ipc_message(BAR_PIPE_NAME, &IpcMessage::StopEtw);
                     sync_bar_runtime_status_ui(&w, &st);
-                    let s = strings_for(Language::from_id(&st.config.language));
-                    show_toast(&w, &st, s.toast_per_app_enabled);
                     return;
                 }
 
@@ -4269,7 +4335,7 @@ pub fn run_dashboard(initial_tab: &str) -> Result<(), String> {
         actions.on_set_window_opacity(move |op| {
             if let Some(w) = weak.upgrade() {
                 let mut st = st_rc.borrow_mut();
-                st.config.window_opacity = op.clamp(0.35, 1.0);
+                st.config.window_opacity = op.clamp(0.20, 1.0);
                 sync_theme_tokens_and_vibrancy(&w, &mut st);
                 push_telemetry_config(&st);
             }

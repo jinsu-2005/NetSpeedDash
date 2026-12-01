@@ -3,9 +3,12 @@ pub mod menu;
 pub mod renderer;
 
 use crate::bar::docking::{
-    clear_redock_queued_flags, compute_floating_geometry, install_dock_event_hooks,
-    is_hwnd_above_shell_tray, should_hide_for_network_state, should_hide_for_occlusion_fast,
-    snap_floating_pos, TaskbarDockTracker, WM_APP_REDOCK,
+    clear_redock_queued_flags, compute_floating_geometry, current_foreground_hwnd_raw,
+    floating_fits_inside_taskbar, has_normal_window_above_desktop, install_dock_event_hooks,
+    is_desktop_raised_above, is_foreground_normal_app, is_hwnd_above_shell_tray,
+    resolution_key_for_hwnd, set_hook_target_hwnd, should_hide_for_network_state,
+    should_hide_for_occlusion_fast, snap_floating_pos_with_taskbar, DockedZOrderPolicy,
+    TaskbarDockTracker, ZOrderAction, WM_APP_REDOCK,
 };
 use crate::bar::menu::{show_context_menu, MenuAction};
 use crate::bar::renderer::TaskbarRenderer;
@@ -32,27 +35,31 @@ use chrono::Local;
 use std::collections::{HashMap, VecDeque};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 use windows::core::{w, HSTRING};
-use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{HANDLE, HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::ScreenToClient;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentProcess;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, ReleaseCapture, SetCapture, TrackMouseEvent, TME_LEAVE, TRACKMOUSEEVENT,
-    VK_CONTROL,
+    VK_CONTROL, VK_LBUTTON, VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DispatchMessageW, GetCursorPos, GetMessageW,
-    GetWindowLongPtrW, GetWindowLongW, KillTimer, PostMessageW, PostQuitMessage, RegisterClassExW,
-    RegisterWindowMessageW, SetTimer, SetWindowLongPtrW, SetWindowLongW, SetWindowPos, ShowWindow,
-    TranslateMessage, CS_DBLCLKS, GWLP_USERDATA, GWL_EXSTYLE, HWND_NOTOPMOST, HWND_TOPMOST, MSG,
-    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOREDRAW, SWP_NOSENDCHANGING, SWP_NOSIZE,
-    SWP_NOZORDER, SWP_SHOWWINDOW, SW_HIDE, WM_APP, WM_CAPTURECHANGED, WM_DESTROY,
-    WM_DISPLAYCHANGE, WM_DPICHANGED, WM_ENDSESSION, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP,
-    WM_MOUSEMOVE, WM_QUERYENDSESSION, WM_RBUTTONUP, WM_TIMER, WM_WINDOWPOSCHANGED, WNDCLASSEXW,
-    WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetCursorPos, GetMessageW,
+    GetParent, GetTopWindow, GetWindowLongPtrW, GetWindowLongW, GetWindowRect, IsWindow, KillTimer,
+    LoadCursorW, PostMessageW, PostQuitMessage, RegisterClassExW, RegisterWindowMessageW,
+    SetParent, SetTimer, SetWindowLongPtrW, SetWindowLongW, SetWindowPos, ShowWindow,
+    TranslateMessage, CS_DBLCLKS, GWLP_USERDATA, GWL_EXSTYLE, GWL_STYLE, HWND_NOTOPMOST, HWND_TOP,
+    HWND_TOPMOST, IDC_ARROW, MSG, SC_MINIMIZE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOOWNERZORDER, SWP_NOSENDCHANGING, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SW_HIDE,
+    WM_ACTIVATE, WM_APP, WM_CAPTURECHANGED, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED,
+    WM_ENDSESSION, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_QUERYENDSESSION, WM_RBUTTONUP, WM_SHOWWINDOW, WM_SYSCOMMAND, WM_TIMER, WM_WINDOWPOSCHANGED,
+    WNDCLASSEXW, WS_CHILD, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+    WS_EX_TRANSPARENT, WS_POPUP,
 };
 
 #[link(name = "kernel32")]
@@ -74,7 +81,23 @@ const BAR_CLASS: &str = "NetSpeedDashBarClass";
 const TIMER_SPEED_ID: usize = 1;
 const TIMER_DOCK_ID: usize = 2;
 const TIMER_TRIM_ID: usize = 3;
-const TIMER_Z_BURST_ID: usize = 4;
+/// Short-lived 60 FPS drag tracker active ONLY while the user holds the left mouse button to drag
+/// the Floating Widget; guarantees uninterrupted dragging even when detaching from `Shell_TrayWnd`
+/// resets cross-process thread input capture. Killed immediately on drop (0% CPU at rest).
+const TIMER_DRAG_ID: usize = 4;
+
+#[inline]
+fn bar_trace_enabled() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var("NETSPEED_TRACE_BAR").as_deref() == Ok("1"))
+}
+
+#[inline]
+fn trace_bar(msg: impl FnOnce() -> String) {
+    if bar_trace_enabled() {
+        log_debug(&format!("[bar-trace] {}", msg()));
+    }
+}
 
 const WM_APP_CONFIG_UPDATED: u32 = WM_APP + 102;
 const WM_APP_SHUTDOWN: u32 = WM_APP + 103;
@@ -86,6 +109,69 @@ const WM_APP_LIVE_APPS_WATCH: u32 = WM_APP + 108;
 
 static TASKBAR_CREATED_MSG: AtomicU32 = AtomicU32::new(0);
 static WATCHDOG_ARMED: AtomicBool = AtomicBool::new(false);
+/// Always points to the currently active widget HWND so PipeServer & WinEvent hooks seamlessly
+/// follow fresh-HWND host transitions between `Shell_TrayWnd` child mode and top-level popup mode.
+static ACTIVE_BAR_HWND: AtomicIsize = AtomicIsize::new(0);
+
+/// Creates a brand-new virgin widget HWND.
+///
+/// Why virgin HWNDs matter on Windows 11:
+/// Once `UpdateLayeredWindow` binds a DWM redirection surface to a top-level `WS_POPUP`, mutating
+/// that same HWND in-place via `SetParent(Shell_TrayWnd)` corrupts its layered composition surface.
+/// Creating a fresh virgin HWND and applying `WS_CHILD` + `SetParent` BEFORE the very first
+/// `UpdateLayeredWindow` call guarantees a clean child composition surface 100% of the time.
+fn create_widget_hwnd(
+    hinst: HINSTANCE,
+    parent_tray: Option<HWND>,
+    topmost: bool,
+) -> Result<(HWND, Option<HWND>), String> {
+    let cls_name = HSTRING::from(BAR_CLASS);
+    let want_topmost = parent_tray.is_none() && topmost;
+    let ex = if want_topmost {
+        WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE
+    } else {
+        WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+    };
+    let hwnd = unsafe {
+        CreateWindowExW(
+            ex,
+            windows::core::PCWSTR(cls_name.as_ptr()),
+            w!("NetSpeedDash Widget"),
+            WS_POPUP,
+            0,
+            0,
+            100,
+            36,
+            None,
+            None,
+            Some(hinst),
+            None,
+        )
+    }
+    .map_err(|e| format!("CreateWindowExW failed: {e}"))?;
+
+    if let Some(shell_tray) = parent_tray {
+        if !shell_tray.is_invalid() && unsafe { IsWindow(Some(shell_tray)) }.as_bool() {
+            unsafe {
+                let style = GetWindowLongW(hwnd, GWL_STYLE) as u32;
+                let child_style = (style & !WS_POPUP.0) | WS_CHILD.0;
+                SetWindowLongW(hwnd, GWL_STYLE, child_style as i32);
+                let _ = SetParent(hwnd, Some(shell_tray));
+            }
+            if unsafe { GetParent(hwnd) }.ok() == Some(shell_tray) {
+                return Ok((hwnd, Some(shell_tray)));
+            }
+            // SetParent was declined by OS/UIPI: tear down child attempt and return clean popup.
+            unsafe {
+                let _ = SetParent(hwnd, None);
+                let _ = DestroyWindow(hwnd);
+            }
+            return create_widget_hwnd(hinst, None, true);
+        }
+    }
+
+    Ok((hwnd, None))
+}
 
 fn spawn_shutdown_watchdog() {
     if WATCHDOG_ARMED.swap(true, Ordering::AcqRel) {
@@ -123,6 +209,8 @@ fn install_bar_panic_hook() {
 
 struct BarState {
     hwnd: HWND,
+    hinst: HINSTANCE,
+    self_ptr: isize,
     config: AppConfig,
     incoming_config: Arc<Mutex<Option<AppConfig>>>,
     speed_monitor: SpeedMonitor,
@@ -148,6 +236,7 @@ struct BarState {
     pending_deltas: HashMap<(i64, String), (u64, u64)>,
     last_db_flush: Instant,
     tracking_mouse: bool,
+    drag_pending: bool,
     is_dragging: bool,
     drag_start_cursor: POINT,
     drag_start_win: (i32, i32),
@@ -155,13 +244,20 @@ struct BarState {
     last_res_key: String,
     last_rect: (i32, i32, i32, i32),
     last_taskbar_top: i32,
+    last_taskbar_rect: Option<RECT>,
     last_monitor_rect: RECT,
     last_dpi: u32,
     is_hidden: bool,
     click_through_active: bool,
     menu_open: bool,
     applied_topmost: bool,
-    z_burst_remaining: u8,
+    /// Temporary `HWND_TOPMOST` override active ONLY while Show Desktop (`Win+D` / bottom-right
+    /// button) has elevated `WorkerW` above non-topmost windows when `always_on_top == false`.
+    /// Immediately cleared back to `HWND_NOTOPMOST` the instant any normal app gains focus.
+    temp_topmost_for_show_desktop: bool,
+    docked_parent: HWND,
+    parent_attach_denied_for: HWND,
+    z_policy: DockedZOrderPolicy,
     in_z_reassert: bool,
 }
 
@@ -194,6 +290,9 @@ impl BarState {
     }
 
     fn sync_etw_tracker(&mut self) {
+        #[cfg(feature = "msstore")]
+        let want_etw = false;
+        #[cfg(not(feature = "msstore"))]
         let want_etw = self.config.enable_app_tracker && self.config.enable_per_app_tracker;
         if want_etw && self.etw_tracker.is_none() {
             let _ = is_pid_loopback_excluded_check;
@@ -406,17 +505,389 @@ impl BarState {
         self.applied_topmost = true;
     }
 
-    /// Forces win32k/DWM band arbitration above `Shell_TrayWnd` even when `WS_EX_TOPMOST` is
-    /// already set (Start menu, Search, and System Tray flyouts elevate the tray band transiently).
-    fn raise_topmost_above_tray_no_activate(&mut self) {
+    /// Returns `true` if `self.hwnd` is currently hosted cleanly inside `shell_tray`.
+    #[inline]
+    fn is_hosted_in_tray(&self, shell_tray: HWND) -> bool {
+        !shell_tray.is_invalid()
+            && self.docked_parent == shell_tray
+            && unsafe { IsWindow(Some(shell_tray)) }.as_bool()
+            && unsafe { GetParent(self.hwnd) }.ok() == Some(shell_tray)
+    }
+
+    /// Atomically replaces `self.hwnd` with a brand-new virgin HWND hosted either inside
+    /// `Shell_TrayWnd` (`Some(shell_tray)`) or as a top-level floating popup (`None`).
+    ///
+    /// Ordering invariant (ZERO flicker, ZERO re-entrant `&mut BarState`, ZERO capture loss):
+    /// 1. Create virgin `new_hwnd` (with `GWLP_USERDATA == 0`, so WndProc never re-enters).
+    /// 2. Commit frame, paint via `UpdateLayeredWindow`, and show `new_hwnd` FIRST.
+    /// 3. Clear `GWLP_USERDATA = 0`, kill timers, hide, unparent, and destroy `old_hwnd` WHILE
+    ///    `new_hwnd` STILL has `GWLP_USERDATA == 0` — so any synchronous `WM_CAPTURECHANGED` /
+    ///    `WM_DESTROY` / cross-process `AttachThreadInput` detach is 100% non-re-entrant.
+    /// 4. Bind `GWLP_USERDATA = self_ptr`, update `ACTIVE_BAR_HWND` & WinEvent hook, restart
+    ///    timers, and establish `SetCapture` + `TIMER_DRAG_ID` AFTER detach has completed.
+    #[allow(clippy::too_many_arguments)]
+    fn swap_to_host(
+        &mut self,
+        target_parent: Option<HWND>,
+        mut screen_x: i32,
+        mut screen_y: i32,
+        target_w: i32,
+        target_h: i32,
+        dpi: u32,
+        taskbar_height: i32,
+        wifi_label: &str,
+        transfer_capture: bool,
+    ) -> Result<(i32, i32), String> {
+        let want_topmost = match self.config.widget_mode {
+            WidgetMode::DockedTaskbar => true,
+            // While actively dragging, stay TOPMOST so the widget remains visible over the taskbar
+            // even when `always_on_top == false`; `finish_drag()` restores NOTOPMOST on desktop drop.
+            WidgetMode::Floating => self.config.floating.always_on_top || self.is_dragging,
+        };
+        let requested_tray = target_parent.filter(|&t| self.parent_attach_denied_for != t);
+        let (new_hwnd, actual_parent) =
+            create_widget_hwnd(self.hinst, requested_tray, want_topmost)?;
+
+        if requested_tray.is_some() && actual_parent.is_none() {
+            if let Some(t) = requested_tray {
+                self.parent_attach_denied_for = t;
+            }
+        }
+
+        // When hosting as a child of Shell_TrayWnd, clamp inside the taskbar client rect so rounded
+        // borders are never clipped by 1-2px at the taskbar edges.
+        if actual_parent.is_some() {
+            if let Some(tb) = self.last_taskbar_rect {
+                let max_x = (tb.right - target_w).max(tb.left);
+                let max_y = (tb.bottom - target_h).max(tb.top);
+                screen_x = screen_x.clamp(tb.left, max_x);
+                screen_y = screen_y.clamp(tb.top, max_y);
+            }
+        }
+
+        let (present_x, present_y) = if let Some(shell_tray) = actual_parent {
+            let mut pt = POINT {
+                x: screen_x,
+                y: screen_y,
+            };
+            if unsafe { ScreenToClient(shell_tray, &mut pt) }.as_bool() {
+                (pt.x, pt.y)
+            } else if let Some(tb) = self.last_taskbar_rect {
+                (screen_x - tb.left, screen_y - tb.top)
+            } else {
+                (screen_x, screen_y)
+            }
+        } else {
+            (screen_x, screen_y)
+        };
+
+        // Commit virgin frame geometry before UpdateLayeredWindow
+        unsafe {
+            let z = if actual_parent.is_some() {
+                Some(HWND_TOP)
+            } else if want_topmost {
+                Some(HWND_TOPMOST)
+            } else {
+                Some(HWND_NOTOPMOST)
+            };
+            let _ = SetWindowPos(
+                new_hwnd,
+                z,
+                present_x,
+                present_y,
+                target_w,
+                target_h,
+                SWP_NOACTIVATE | SWP_FRAMECHANGED,
+            );
+        }
+
+        self.renderer.invalidate_present_cache();
+        let (rw, rh) = match self.renderer.render_and_present(
+            new_hwnd,
+            present_x,
+            present_y,
+            &self.config,
+            &self.last_sample,
+            wifi_label,
+            &self.recent_rx,
+            &self.recent_tx,
+            dpi,
+            taskbar_height,
+        ) {
+            Ok(sz) => sz,
+            Err(e) => {
+                unsafe {
+                    if actual_parent.is_some() {
+                        let _ = SetParent(new_hwnd, None);
+                    }
+                    let _ = DestroyWindow(new_hwnd);
+                }
+                return Err(e);
+            }
+        };
+
+        // Make new_hwnd 100% visible BEFORE touching old_hwnd -> zero flicker!
+        unsafe {
+            let z = if actual_parent.is_some() {
+                Some(HWND_TOP)
+            } else if want_topmost {
+                Some(HWND_TOPMOST)
+            } else {
+                Some(HWND_NOTOPMOST)
+            };
+            let show_flags = if actual_parent.is_some() {
+                SWP_NOACTIVATE | SWP_FRAMECHANGED | SWP_SHOWWINDOW
+            } else {
+                SWP_NOACTIVATE | SWP_SHOWWINDOW
+            };
+            let _ = SetWindowPos(new_hwnd, z, present_x, present_y, rw, rh, show_flags);
+        }
+
+        let old_hwnd = self.hwnd;
+        let old_was_child = !self.docked_parent.is_invalid();
+
+        // Neutralize and completely tear down old_hwnd BEFORE binding GWLP_USERDATA / SetCapture
+        // on new_hwnd. Unparenting a cross-process Shell_TrayWnd child detaches implicit Win32
+        // thread input queues and resets capture; doing it first guarantees new_hwnd keeps capture
+        // and prevents any re-entrant WM_CAPTURECHANGED or WM_DESTROY callback.
+        unsafe {
+            SetWindowLongPtrW(old_hwnd, GWLP_USERDATA, 0);
+            let _ = KillTimer(Some(old_hwnd), TIMER_SPEED_ID);
+            let _ = KillTimer(Some(old_hwnd), TIMER_DOCK_ID);
+            let _ = KillTimer(Some(old_hwnd), TIMER_TRIM_ID);
+            let _ = KillTimer(Some(old_hwnd), TIMER_DRAG_ID);
+            let _ = ShowWindow(old_hwnd, SW_HIDE);
+            if old_was_child {
+                let _ = SetParent(old_hwnd, None);
+            }
+            let _ = DestroyWindow(old_hwnd);
+        }
+
+        // Promote new_hwnd to active widget window
+        self.hwnd = new_hwnd;
+        self.docked_parent = actual_parent.unwrap_or_default();
+        self.applied_topmost = actual_parent.is_none() && want_topmost;
+        self.temp_topmost_for_show_desktop = false;
+        self.is_hidden = false;
+        self.tracking_mouse = false;
+        self.click_through_active = false;
+        self.z_policy.reset();
+        self.last_rect = (screen_x, screen_y, rw, rh);
+
+        unsafe {
+            SetWindowLongPtrW(new_hwnd, GWLP_USERDATA, self.self_ptr);
+            ACTIVE_BAR_HWND.store(new_hwnd.0 as isize, Ordering::Release);
+            set_hook_target_hwnd(new_hwnd);
+            SetTimer(
+                Some(new_hwnd),
+                TIMER_SPEED_ID,
+                self.config.refresh_interval_ms.clamp(250, 5000) as u32,
+                None,
+            );
+            SetTimer(Some(new_hwnd), TIMER_DOCK_ID, 500, None);
+            if transfer_capture {
+                SetCapture(new_hwnd);
+                SetTimer(Some(new_hwnd), TIMER_DRAG_ID, 15, None);
+            }
+        }
+        self.sync_click_through_style();
+
+        trace_bar(|| {
+            format!(
+                "swap_to_host ok: parent={actual_parent:?} screen=({screen_x},{screen_y}) present=({present_x},{present_y}) sz=({rw}x{rh}) capture={transfer_capture}"
+            )
+        });
+        Ok((rw, rh))
+    }
+
+    /// Updates the Floating Widget's screen position during an active drag (called from both
+    /// `WM_MOUSEMOVE` and `TIMER_DRAG_ID`). Automatically finalizes the drag the instant
+    /// `VK_LBUTTON` is released, making dragging 100% immune to cross-process capture drops.
+    fn update_drag_position(&mut self) {
+        if !self.is_dragging {
+            return;
+        }
+        let lbutton_down = unsafe { (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0 };
+        if !lbutton_down {
+            self.finish_drag();
+            return;
+        }
+        let mut cur = POINT::default();
+        let _ = unsafe { GetCursorPos(&mut cur) };
+        let dx = cur.x - self.drag_start_cursor.x;
+        let dy = cur.y - self.drag_start_cursor.y;
+        let shift_held = unsafe { (GetAsyncKeyState(VK_SHIFT.0 as i32) as u16 & 0x8000) != 0 };
+        let w = self.last_rect.2;
+        let h = self.last_rect.3;
+        let (nx, ny) = snap_floating_pos_with_taskbar(
+            self.drag_start_win.0 + dx,
+            self.drag_start_win.1 + dy,
+            w,
+            h,
+            &self.last_work_rect,
+            self.last_taskbar_rect.as_ref(),
+            shift_held,
+        );
+        if nx != self.last_rect.0 || ny != self.last_rect.1 {
+            self.last_rect.0 = nx;
+            self.last_rect.1 = ny;
+            unsafe {
+                let _ = SetWindowPos(
+                    self.hwnd,
+                    None,
+                    nx,
+                    ny,
+                    0,
+                    0,
+                    SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER,
+                );
+            }
+        }
+    }
+
+    /// Completes a Floating Widget drag: stops the drag timer, persists the exact monitor position,
+    /// seamlessly swaps to a virgin `Shell_TrayWnd` child HWND if dropped inside the taskbar, or
+    /// restores non-topmost Z-order if dropped on the desktop with `always_on_top == false`.
+    fn finish_drag(&mut self) {
+        let was_dragging = self.is_dragging;
+        self.drag_pending = false;
+        self.is_dragging = false;
+        unsafe {
+            let _ = KillTimer(Some(self.hwnd), TIMER_DRAG_ID);
+            let _ = ReleaseCapture();
+        }
+        if was_dragging {
+            self.last_res_key = resolution_key_for_hwnd(self.hwnd);
+            let pos = (self.last_rect.0, self.last_rect.1);
+            self.config
+                .floating
+                .positions
+                .insert(self.last_res_key.clone(), pos);
+            let _ = self.config.save_atomic();
+            self.update_and_paint(false, false);
+            if self.docked_parent.is_invalid() {
+                self.sync_floating_z_order(true, false, false);
+            }
+        }
+    }
+
+    /// Recovers cleanly if `explorer.exe` restarts and destroys `Shell_TrayWnd` (which sends
+    /// `WM_DESTROY` to our child HWND) so the widget stays alive and re-docks automatically.
+    fn recover_after_parent_destroy(&mut self) -> bool {
+        let want_topmost =
+            self.config.widget_mode == WidgetMode::DockedTaskbar || self.config.floating.always_on_top;
+        let Ok((new_hwnd, _)) = create_widget_hwnd(self.hinst, None, want_topmost) else {
+            return false;
+        };
+        let old_hwnd = self.hwnd;
+        unsafe {
+            SetWindowLongPtrW(old_hwnd, GWLP_USERDATA, 0);
+            let _ = KillTimer(Some(old_hwnd), TIMER_SPEED_ID);
+            let _ = KillTimer(Some(old_hwnd), TIMER_DOCK_ID);
+            let _ = KillTimer(Some(old_hwnd), TIMER_TRIM_ID);
+            let _ = KillTimer(Some(old_hwnd), TIMER_DRAG_ID);
+        }
+        self.hwnd = new_hwnd;
+        self.docked_parent = HWND::default();
+        self.parent_attach_denied_for = HWND::default();
+        self.is_hidden = true;
+        self.drag_pending = false;
+        self.is_dragging = false;
+        self.applied_topmost = want_topmost;
+        self.temp_topmost_for_show_desktop = false;
+        self.z_policy.reset();
+        self.dock_tracker.reset_after_explorer_restart();
+        self.renderer.invalidate_present_cache();
+        unsafe {
+            SetWindowLongPtrW(new_hwnd, GWLP_USERDATA, self.self_ptr);
+            ACTIVE_BAR_HWND.store(new_hwnd.0 as isize, Ordering::Release);
+            set_hook_target_hwnd(new_hwnd);
+            SetTimer(
+                Some(new_hwnd),
+                TIMER_SPEED_ID,
+                self.config.refresh_interval_ms.clamp(250, 5000) as u32,
+                None,
+            );
+            SetTimer(Some(new_hwnd), TIMER_DOCK_ID, 500, None);
+        }
+        log_debug("Shell_TrayWnd parent destroyed (Explorer restart); recovered onto fresh HWND");
+        true
+    }
+
+    fn detach_docked_child_parent(&mut self) {
+        if self.docked_parent.is_invalid() && unsafe { GetParent(self.hwnd) }.is_err() {
+            return;
+        }
+        unsafe {
+            let _ = SetParent(self.hwnd, None);
+        }
+        self.docked_parent = HWND::default();
+    }
+
+    /// Keeps our `WS_CHILD | WS_EX_LAYERED` widget at `HWND_TOP` among `Shell_TrayWnd`'s children
+    /// (above `DesktopWindowContentBridge` XAML Island) with zero top-level Z-band fighting.
+    fn ensure_child_top_in_tray(
+        &mut self,
+        shell_tray: HWND,
+        force_show: bool,
+        explicit_rect: Option<(i32, i32, i32, i32)>,
+    ) {
         if self.in_z_reassert || self.is_hidden {
+            return;
+        }
+        let already_top = unsafe { GetTopWindow(Some(shell_tray)) }.ok() == Some(self.hwnd);
+        if already_top && !force_show && explicit_rect.is_none() {
+            return;
+        }
+        self.in_z_reassert = true;
+        let (x, y, w, h, mut flags) = match explicit_rect {
+            Some((rx, ry, rw, rh)) => (rx, ry, rw, rh, SWP_NOACTIVATE | SWP_NOSENDCHANGING),
+            None => (
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOSENDCHANGING,
+            ),
+        };
+        if force_show {
+            flags |= SWP_FRAMECHANGED | SWP_SHOWWINDOW;
+        }
+        unsafe {
+            let _ = SetWindowPos(self.hwnd, Some(HWND_TOP), x, y, w, h, flags);
+        }
+        self.in_z_reassert = false;
+        trace_bar(|| format!("SetWindowPos(HWND_TOP in tray) force_show={force_show} rect={explicit_rect:?}"));
+    }
+
+    /// Performs at most ONE non-activating `SetWindowPos(HWND_TOPMOST)` call when needed (never
+    /// toggling `HWND_NOTOPMOST`) and records whether Windows 11's shell currently holds an
+    /// elevated Z-band (Start, Search, Quick Settings, Tray) so we never spin in a CPU loop.
+    fn try_raise_above_tray(&mut self, tray: HWND, foreground_changed: bool) {
+        if self.in_z_reassert || self.is_hidden {
+            return;
+        }
+        if !self.docked_parent.is_invalid()
+            && self.docked_parent == tray
+            && unsafe { GetParent(self.hwnd) }.ok() == Some(tray)
+        {
+            self.ensure_child_top_in_tray(tray, false, None);
+            return;
+        }
+        let above_before = is_hwnd_above_shell_tray(self.hwnd, tray) && self.applied_topmost;
+        let fg = current_foreground_hwnd_raw();
+        if self
+            .z_policy
+            .decide(Instant::now(), above_before, fg, foreground_changed)
+            == ZOrderAction::Skip
+        {
             return;
         }
         self.in_z_reassert = true;
         unsafe {
             let _ = SetWindowPos(
                 self.hwnd,
-                Some(HWND_NOTOPMOST),
+                Some(HWND_TOPMOST),
                 0,
                 0,
                 0,
@@ -425,30 +896,145 @@ impl BarState {
                     | SWP_NOSIZE
                     | SWP_NOACTIVATE
                     | SWP_NOOWNERZORDER
-                    | SWP_NOREDRAW,
-            );
-            let _ = SetWindowPos(
-                self.hwnd,
-                Some(HWND_TOPMOST),
-                0,
-                0,
-                0,
-                0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW,
+                    | SWP_NOSENDCHANGING
+                    | SWP_SHOWWINDOW,
             );
         }
         self.applied_topmost = true;
         self.in_z_reassert = false;
+        let above_after = is_hwnd_above_shell_tray(self.hwnd, tray);
+        self.z_policy.record_result(above_after, fg);
+        trace_bar(|| {
+            format!(
+                "SetWindowPos(TOPMOST) fg_chg={foreground_changed} above_after={above_after} obscured={}",
+                self.z_policy.is_shell_band_obscured()
+            )
+        });
     }
 
-    fn arm_z_order_burst(&mut self) {
-        self.z_burst_remaining = 6;
-        unsafe {
-            let _ = SetTimer(Some(self.hwnd), TIMER_Z_BURST_ID, 50, None);
+    /// Unified, single-source-of-truth Z-order controller for Floating mode.
+    ///
+    /// Invariants:
+    /// - Compact Floating widgets parked cleanly inside the taskbar are hosted on a virgin
+    ///   `WS_CHILD | WS_EX_LAYERED` HWND inside `Shell_TrayWnd`, so they share the taskbar's DWM
+    ///   Z-band and NEVER disappear during Start, Search, System Tray, Quick Settings, or Show
+    ///   Desktop (even when `always_on_top == false`).
+    /// - Desktop-placed (or taller) Floating widgets run on a clean top-level `WS_POPUP |
+    ///   WS_EX_LAYERED` HWND:
+    ///   - When `always_on_top == true`: strictly `HWND_TOPMOST`; bounded `DockedZOrderPolicy` if
+    ///     overlapping `Shell_TrayWnd` so Start/Search/Tray never trigger a CPU fighting loop.
+    ///   - When `always_on_top == false`: strictly `HWND_NOTOPMOST` behind normal app windows,
+    ///     while surviving Windows Show Desktop (`Win+D` / bottom-right corner button) by lifting
+    ///     temporarily above `WorkerW`/`Progman` until any normal app window rises above the
+    ///     desktop or gains foreground again.
+    fn sync_floating_z_order(
+        &mut self,
+        force_apply: bool,
+        show_window: bool,
+        foreground_changed: bool,
+    ) {
+        if self.in_z_reassert || self.is_hidden || self.is_dragging {
+            return;
+        }
+        // When a compact floating widget is parked inside Shell_TrayWnd via a virgin WS_CHILD HWND,
+        // it shares the taskbar's DWM Z-band automatically — just keep it above XAML bridge.
+        if !self.docked_parent.is_invalid() && self.is_hosted_in_tray(self.docked_parent) {
+            self.ensure_child_top_in_tray(self.docked_parent, false, None);
+            return;
+        }
+        let show_flag = if show_window {
+            SWP_SHOWWINDOW
+        } else {
+            windows::Win32::UI::WindowsAndMessaging::SET_WINDOW_POS_FLAGS(0)
+        };
+        let base_flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | show_flag;
+
+        if self.config.floating.always_on_top {
+            self.temp_topmost_for_show_desktop = false;
+            if force_apply || show_window || !self.applied_topmost {
+                self.in_z_reassert = true;
+                unsafe {
+                    let _ = SetWindowPos(
+                        self.hwnd,
+                        Some(HWND_TOPMOST),
+                        0,
+                        0,
+                        0,
+                        0,
+                        base_flags | SWP_NOSENDCHANGING,
+                    );
+                }
+                self.applied_topmost = true;
+                self.in_z_reassert = false;
+                return;
+            }
+            // If positioned over the taskbar (e.g. tall Glass Card), re-assert above Shell_TrayWnd
+            // cleanly using our bounded policy (single HWND_TOPMOST, zero CPU loop during Start).
+            let overlaps_tray = self.last_taskbar_rect.is_some_and(|tb| {
+                let (x, y, w, h) = self.last_rect;
+                x + w > tb.left && x < tb.right && y + h > tb.top && y < tb.bottom
+            });
+            if overlaps_tray {
+                if let Some(tray) = self.dock_tracker.shell_tray_hwnd() {
+                    self.try_raise_above_tray(tray, foreground_changed);
+                }
+            }
+            return;
+        }
+
+        // `always_on_top == false`:
+        // 1. If we previously elevated solely for Show Desktop and either a normal app took focus
+        //    OR normal windows rose back above WorkerW/Progman (Show Desktop toggled off), restore
+        //    non-topmost order immediately so normal apps cover the widget cleanly.
+        if self.temp_topmost_for_show_desktop
+            && (is_foreground_normal_app(self.hwnd) || has_normal_window_above_desktop(self.hwnd))
+        {
+            self.temp_topmost_for_show_desktop = false;
+            self.in_z_reassert = true;
+            unsafe {
+                let _ = SetWindowPos(self.hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, base_flags);
+            }
+            self.applied_topmost = false;
+            self.in_z_reassert = false;
+            trace_bar(|| "Floating Show-Desktop temp topmost cleared -> HWND_NOTOPMOST".to_string());
+            return;
+        }
+
+        // 2. If Show Desktop (Win+D or bottom-right button) raised WorkerW/Progman above us,
+        //    promote temporarily to HWND_TOPMOST while Show Desktop is active so clicking desktop
+        //    icons/wallpaper never re-buries or flashes the widget. Cleared immediately in (1).
+        if !self.temp_topmost_for_show_desktop && is_desktop_raised_above(self.hwnd) {
+            self.in_z_reassert = true;
+            unsafe {
+                let _ = SetWindowPos(
+                    self.hwnd,
+                    Some(HWND_TOPMOST),
+                    0,
+                    0,
+                    0,
+                    0,
+                    base_flags | SWP_NOSENDCHANGING,
+                );
+            }
+            self.applied_topmost = true;
+            self.temp_topmost_for_show_desktop = true;
+            self.in_z_reassert = false;
+            trace_bar(|| "Floating Show-Desktop detected -> temporary HWND_TOPMOST".to_string());
+            return;
+        }
+
+        // 3. Steady-state non-topmost enforcement (e.g. toggling Always on Top OFF or showing).
+        if !self.temp_topmost_for_show_desktop && (force_apply || self.applied_topmost || show_window) {
+            self.in_z_reassert = true;
+            unsafe {
+                let _ = SetWindowPos(self.hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, base_flags);
+            }
+            self.applied_topmost = false;
+            self.in_z_reassert = false;
         }
     }
 
-    fn reassert_z_order_only(&mut self) {
+    fn reassert_z_order_only(&mut self, foreground_changed: bool) {
         if self.is_dragging || self.menu_open {
             return;
         }
@@ -470,11 +1056,14 @@ impl BarState {
             if !self.is_hidden {
                 let _ = unsafe { ShowWindow(self.hwnd, SW_HIDE) };
                 self.is_hidden = true;
+                self.z_policy.reset();
+                trace_bar(|| format!("SW_HIDE (net={hide_for_net} fs={hide_for_fs})"));
             }
             return;
         }
 
         if self.is_hidden {
+            self.z_policy.reset();
             self.renderer.invalidate_present_cache();
             self.update_and_paint(false, false);
             return;
@@ -482,37 +1071,18 @@ impl BarState {
 
         if docked {
             if let Some(tray) = self.dock_tracker.shell_tray_hwnd() {
-                if !is_hwnd_above_shell_tray(self.hwnd, tray) || !self.applied_topmost {
-                    self.raise_topmost_above_tray_no_activate();
-                }
-            } else {
-                self.raise_topmost_above_tray_no_activate();
+                self.try_raise_above_tray(tray, foreground_changed);
+            } else if !self.applied_topmost {
+                self.raise_topmost_no_activate();
             }
-            self.arm_z_order_burst();
             return;
         }
 
-        let want_topmost = self.config.floating.always_on_top;
-        if want_topmost {
-            self.raise_topmost_no_activate();
-        } else if self.applied_topmost {
-            unsafe {
-                let _ = SetWindowPos(
-                    self.hwnd,
-                    Some(HWND_NOTOPMOST),
-                    0,
-                    0,
-                    0,
-                    0,
-                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER,
-                );
-            }
-            self.applied_topmost = false;
-        }
+        self.sync_floating_z_order(false, false, foreground_changed);
     }
 
     /// Lightweight 500ms dock health check: skips all rendering & syscalls when position,
-    /// visibility, and Z-order above `Shell_TrayWnd` are already intact!
+    /// visibility, and Z-order are already intact!
     fn check_dock_and_z_order_lightweight(&mut self) {
         self.sync_click_through_style();
         if self.is_dragging || self.menu_open {
@@ -539,9 +1109,13 @@ impl BarState {
                     true,
                     &self.last_monitor_rect,
                 );
-            if hide_fs != self.is_hidden {
+            let parked_stale = !self.docked_parent.is_invalid()
+                && !self.is_hosted_in_tray(self.docked_parent);
+            if hide_fs != self.is_hidden || parked_stale {
                 self.update_and_paint(false, false);
+                return;
             }
+            self.sync_floating_z_order(false, false, false);
             return;
         }
 
@@ -567,7 +1141,11 @@ impl BarState {
             return;
         }
 
+        let parent_stale = self.parent_attach_denied_for != g.shell_tray
+            && (self.docked_parent != g.shell_tray
+                || unsafe { GetParent(self.hwnd) }.ok() != Some(g.shell_tray));
         if self.is_hidden
+            || parent_stale
             || g.dpi != self.last_dpi
             || g.anchor_x != self.last_rect.0
             || g.anchor_y != self.last_rect.1
@@ -576,10 +1154,7 @@ impl BarState {
             return;
         }
 
-        if !is_hwnd_above_shell_tray(self.hwnd, g.shell_tray) || !self.applied_topmost {
-            self.raise_topmost_above_tray_no_activate();
-            self.arm_z_order_burst();
-        }
+        self.try_raise_above_tray(g.shell_tray, false);
     }
 
     fn update_and_paint(&mut self, sample_speed: bool, force_refresh_children: bool) {
@@ -639,7 +1214,8 @@ impl BarState {
             self.last_monitor_rect = fg.monitor_rect;
             self.last_work_rect = fg.drag_bounds;
             self.last_res_key = fg.resolution_key;
-            self.last_taskbar_top = 0;
+            self.last_taskbar_rect = fg.taskbar_rect;
+            self.last_taskbar_top = fg.taskbar_rect.map(|r| r.top).unwrap_or(0);
 
             let (final_w, final_h) = self.renderer.measure_widget_size_for_sample(
                 &self.config,
@@ -650,7 +1226,15 @@ impl BarState {
             let (ax, ay) = if self.is_dragging {
                 (self.last_rect.0, self.last_rect.1)
             } else {
-                snap_floating_pos(fg.anchor_x, fg.anchor_y, final_w, final_h, &fg.drag_bounds)
+                snap_floating_pos_with_taskbar(
+                    fg.anchor_x,
+                    fg.anchor_y,
+                    final_w,
+                    final_h,
+                    &fg.drag_bounds,
+                    fg.taskbar_rect.as_ref(),
+                    true,
+                )
             };
 
             if fg.should_hide && !self.is_dragging {
@@ -661,14 +1245,78 @@ impl BarState {
                 return;
             }
 
+            // Compact floating widgets resting cleanly inside the taskbar bounds are hosted on a
+            // fresh virgin WS_CHILD|WS_EX_LAYERED HWND inside Shell_TrayWnd so Start, Search,
+            // System Tray, Quick Settings, and Show Desktop (even with Always on Top OFF) NEVER
+            // hide or clip them. Dragging or desktop placement uses a pure top-level WS_POPUP HWND.
+            let want_tray_parent = !self.is_dragging
+                && !fg.shell_tray.is_invalid()
+                && self.parent_attach_denied_for != fg.shell_tray
+                && fg
+                    .taskbar_rect
+                    .as_ref()
+                    .is_some_and(|tb| floating_fits_inside_taskbar(ax, ay, final_w, final_h, tb));
+            let target_parent = if want_tray_parent {
+                Some(fg.shell_tray)
+            } else {
+                None
+            };
+            let host_matches = match target_parent {
+                Some(t) => self.is_hosted_in_tray(t),
+                None => self.docked_parent.is_invalid(),
+            };
+
+            let (ax, ay) = if want_tray_parent {
+                if let Some(tb) = fg.taskbar_rect {
+                    (
+                        ax.clamp(tb.left, (tb.right - final_w).max(tb.left)),
+                        ay.clamp(tb.top, (tb.bottom - final_h).max(tb.top)),
+                    )
+                } else {
+                    (ax, ay)
+                }
+            } else {
+                (ax, ay)
+            };
+
+            if !host_matches {
+                if let Err(e) = self.swap_to_host(
+                    target_parent,
+                    ax,
+                    ay,
+                    final_w,
+                    final_h,
+                    fg.dpi,
+                    48,
+                    &wifi_label,
+                    false,
+                ) {
+                    log_debug(&format!("Floating swap_to_host failed: {e}"));
+                }
+                return;
+            }
+
             let was_hidden = self.is_hidden;
             if was_hidden {
                 self.renderer.invalidate_present_cache();
             }
-            if let Ok((rw, rh)) = self.renderer.render_and_present(
+            let (present_x, present_y) = if let Some(shell_tray) = target_parent {
+                let mut pt = POINT { x: ax, y: ay };
+                if unsafe { ScreenToClient(shell_tray, &mut pt) }.as_bool() {
+                    (pt.x, pt.y)
+                } else if let Some(tb) = fg.taskbar_rect {
+                    (ax - tb.left, ay - tb.top)
+                } else {
+                    (ax, ay)
+                }
+            } else {
+                (ax, ay)
+            };
+
+            match self.renderer.render_and_present(
                 self.hwnd,
-                ax,
-                ay,
+                present_x,
+                present_y,
                 &self.config,
                 &self.last_sample,
                 &wifi_label,
@@ -677,48 +1325,26 @@ impl BarState {
                 fg.dpi,
                 48,
             ) {
-                self.last_rect = (ax, ay, rw, rh);
-                let want_topmost = self.config.floating.always_on_top;
-                unsafe {
-                    if want_topmost && (!self.applied_topmost || was_hidden) {
-                        let _ = SetWindowPos(
-                            self.hwnd,
-                            Some(HWND_TOPMOST),
-                            0,
-                            0,
-                            0,
-                            0,
-                            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+                Ok((rw, rh)) => {
+                    self.last_rect = (ax, ay, rw, rh);
+                    self.is_hidden = false;
+                    if let Some(shell_tray) = target_parent {
+                        self.ensure_child_top_in_tray(
+                            shell_tray,
+                            was_hidden,
+                            if was_hidden {
+                                Some((present_x, present_y, rw, rh))
+                            } else {
+                                None
+                            },
                         );
-                        self.applied_topmost = true;
-                    } else if !want_topmost && self.applied_topmost {
-                        let _ = SetWindowPos(
-                            self.hwnd,
-                            Some(HWND_NOTOPMOST),
-                            0,
-                            0,
-                            0,
-                            0,
-                            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
-                        );
-                        self.applied_topmost = false;
-                    } else if was_hidden {
-                        let _ = SetWindowPos(
-                            self.hwnd,
-                            None,
-                            0,
-                            0,
-                            0,
-                            0,
-                            SWP_NOACTIVATE
-                                | SWP_NOMOVE
-                                | SWP_NOSIZE
-                                | SWP_NOZORDER
-                                | SWP_SHOWWINDOW,
-                        );
+                    } else {
+                        self.sync_floating_z_order(was_hidden, was_hidden, false);
                     }
                 }
-                self.is_hidden = false;
+                Err(e) => {
+                    log_debug(&format!("Floating render_and_present failed: {e}"));
+                }
             }
             return;
         }
@@ -745,6 +1371,7 @@ impl BarState {
 
         self.last_dpi = g.dpi;
         self.last_taskbar_top = g.taskbar_rect.top;
+        self.last_taskbar_rect = Some(g.taskbar_rect);
         self.last_monitor_rect = g.monitor_rect;
 
         let (final_w, final_h) = self.renderer.measure_widget_size_for_sample(
@@ -778,14 +1405,60 @@ impl BarState {
             return;
         }
 
+        let target_parent = if !geom_final.shell_tray.is_invalid()
+            && self.parent_attach_denied_for != geom_final.shell_tray
+        {
+            Some(geom_final.shell_tray)
+        } else {
+            None
+        };
+        let host_matches = match target_parent {
+            Some(t) => self.is_hosted_in_tray(t),
+            None => self.docked_parent.is_invalid(),
+        };
+
+        if !host_matches {
+            if let Err(e) = self.swap_to_host(
+                target_parent,
+                geom_final.anchor_x,
+                geom_final.anchor_y,
+                final_w,
+                final_h,
+                geom_final.dpi,
+                geom_final.taskbar_height,
+                &wifi_label,
+                false,
+            ) {
+                log_debug(&format!("Docked swap_to_host failed: {e}"));
+            }
+            return;
+        }
+
         let was_hidden = self.is_hidden;
         if was_hidden {
             self.renderer.invalidate_present_cache();
         }
+        let (present_x, present_y) = if let Some(shell_tray) = target_parent {
+            let mut pt = POINT {
+                x: geom_final.anchor_x,
+                y: geom_final.anchor_y,
+            };
+            if unsafe { ScreenToClient(shell_tray, &mut pt) }.as_bool() {
+                (pt.x, pt.y)
+            } else {
+                (
+                    geom_final.anchor_x - geom_final.taskbar_rect.left,
+                    geom_final.anchor_y - geom_final.taskbar_rect.top,
+                )
+            }
+        } else {
+            (geom_final.anchor_x, geom_final.anchor_y)
+        };
+
         if let Ok((rw, rh)) = self.renderer.render_and_present(
             self.hwnd,
-            geom_final.anchor_x,
-            geom_final.anchor_y,
+            present_x,
+            present_y,
             &self.config,
             &self.last_sample,
             &wifi_label,
@@ -796,11 +1469,21 @@ impl BarState {
         ) {
             self.last_rect = (geom_final.anchor_x, geom_final.anchor_y, rw, rh);
             self.is_hidden = false;
-            if was_hidden
-                || !self.applied_topmost
-                || !is_hwnd_above_shell_tray(self.hwnd, geom_final.shell_tray)
-            {
-                self.raise_topmost_above_tray_no_activate();
+            if let Some(shell_tray) = target_parent {
+                self.ensure_child_top_in_tray(
+                    shell_tray,
+                    was_hidden,
+                    if was_hidden {
+                        Some((present_x, present_y, rw, rh))
+                    } else {
+                        None
+                    },
+                );
+            } else {
+                if was_hidden {
+                    self.z_policy.reset();
+                }
+                self.try_raise_above_tray(geom_final.shell_tray, was_hidden);
             }
         }
     }
@@ -808,12 +1491,18 @@ impl BarState {
     fn apply_new_config(&mut self, mut new_cfg: AppConfig, persist: bool) {
         let old_interval = self.config.refresh_interval_ms;
         let mode_changed = self.config.widget_mode != new_cfg.widget_mode;
+        let always_on_top_changed =
+            self.config.floating.always_on_top != new_cfg.floating.always_on_top;
         let ram_changed = self.config.ultra_widget_ram_mode != new_cfg.ultra_widget_ram_mode;
         if self.config.enable_app_tracker && !new_cfg.enable_app_tracker {
             self.flush_pending_deltas();
         }
         new_cfg.start_with_windows = is_start_with_windows_enabled();
         new_cfg.taskbar.ensure_taskbar_contrast();
+        #[cfg(feature = "msstore")]
+        {
+            new_cfg.enable_per_app_tracker = false;
+        }
         if !new_cfg.enable_app_tracker {
             new_cfg.enable_per_app_tracker = false;
         }
@@ -823,8 +1512,18 @@ impl BarState {
                 .set_ultra_ram_mode(self.config.ultra_widget_ram_mode);
         }
         if mode_changed {
+            self.drag_pending = false;
+            self.is_dragging = false;
+            unsafe {
+                let _ = KillTimer(Some(self.hwnd), TIMER_DRAG_ID);
+            }
+            self.temp_topmost_for_show_desktop = false;
+            self.z_policy.reset();
             self.renderer.invalidate_present_cache();
             self.dock_tracker.reset_after_explorer_restart();
+        }
+        if always_on_top_changed {
+            self.temp_topmost_for_show_desktop = false;
         }
         self.sync_click_through_style();
         self.sync_etw_tracker();
@@ -855,6 +1554,10 @@ impl BarState {
             }
         }
         self.update_and_paint(false, true);
+        if self.config.widget_mode == WidgetMode::Floating && (always_on_top_changed || mode_changed)
+        {
+            self.sync_floating_z_order(true, false, false);
+        }
     }
 }
 
@@ -893,6 +1596,13 @@ pub fn run_bar() {
 
     let mut config = AppConfig::load_or_default();
     config.start_with_windows = is_start_with_windows_enabled();
+    #[cfg(feature = "msstore")]
+    {
+        if config.enable_per_app_tracker {
+            config.enable_per_app_tracker = false;
+            let _ = config.save_atomic();
+        }
+    }
     if !config.enable_app_tracker && config.enable_per_app_tracker {
         config.enable_per_app_tracker = false;
         let _ = config.save_atomic();
@@ -913,14 +1623,22 @@ pub fn run_bar() {
         style: CS_DBLCLKS,
         lpfnWndProc: Some(bar_wnd_proc),
         hInstance: hinst,
+        hCursor: unsafe { LoadCursorW(None, IDC_ARROW).unwrap_or_default() },
         lpszClassName: windows::core::PCWSTR(cls_name.as_ptr()),
         ..Default::default()
     };
     unsafe { RegisterClassExW(&wc) };
 
+    let initial_topmost =
+        config.widget_mode == WidgetMode::DockedTaskbar || config.floating.always_on_top;
+    let initial_ex = if initial_topmost {
+        WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE
+    } else {
+        WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+    };
     let hwnd = match unsafe {
         CreateWindowExW(
-            WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
+            initial_ex,
             windows::core::PCWSTR(cls_name.as_ptr()),
             w!("NetSpeedDash Widget"),
             WS_POPUP,
@@ -972,6 +1690,8 @@ pub fn run_bar() {
 
     let mut state = Box::new(BarState {
         hwnd,
+        hinst,
+        self_ptr: 0,
         config: config.clone(),
         incoming_config: Arc::clone(&incoming_config),
         speed_monitor,
@@ -997,6 +1717,7 @@ pub fn run_bar() {
         pending_deltas: HashMap::new(),
         last_db_flush: Instant::now(),
         tracking_mouse: false,
+        drag_pending: false,
         is_dragging: false,
         drag_start_cursor: POINT::default(),
         drag_start_win: (0, 0),
@@ -1004,13 +1725,17 @@ pub fn run_bar() {
         last_res_key: "1920x1080".to_string(),
         last_rect: (0, 0, 100, 36),
         last_taskbar_top: 0,
+        last_taskbar_rect: None,
         last_monitor_rect: RECT::default(),
         last_dpi: 96,
         is_hidden: true,
         click_through_active: false,
         menu_open: false,
-        applied_topmost: true,
-        z_burst_remaining: 0,
+        applied_topmost: initial_topmost,
+        temp_topmost_for_show_desktop: false,
+        docked_parent: HWND::default(),
+        parent_attach_denied_for: HWND::default(),
+        z_policy: DockedZOrderPolicy::new(),
         in_z_reassert: false,
     });
     state.sync_click_through_style();
@@ -1019,13 +1744,18 @@ pub fn run_bar() {
 
     let state_ptr = Box::into_raw(state);
     unsafe {
+        (*state_ptr).self_ptr = state_ptr as isize;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, state_ptr as isize);
     }
+    ACTIVE_BAR_HWND.store(hwnd.0 as isize, Ordering::Release);
 
-    let hwnd_raw = hwnd.0 as isize;
     let incoming_for_pipe = Arc::clone(&incoming_config);
     let mut pipe_server = PipeServer::start(BAR_PIPE_NAME, move |msg| {
-        let target = HWND(hwnd_raw as *mut _);
+        let raw = ACTIVE_BAR_HWND.load(Ordering::Acquire);
+        if raw == 0 {
+            return;
+        }
+        let target = HWND(raw as *mut _);
         match msg {
             IpcMessage::ConfigUpdated(cfg) => {
                 if let Ok(mut lock) = incoming_for_pipe.lock() {
@@ -1082,15 +1812,16 @@ pub fn run_bar() {
 
     unsafe {
         (*state_ptr).update_and_paint(true, true);
+        let active_hwnd = (*state_ptr).hwnd;
         SetTimer(
-            Some(hwnd),
+            Some(active_hwnd),
             TIMER_SPEED_ID,
             config.refresh_interval_ms.clamp(250, 5000) as u32,
             None,
         );
-        SetTimer(Some(hwnd), TIMER_DOCK_ID, 500, None);
+        SetTimer(Some(active_hwnd), TIMER_DOCK_ID, 500, None);
         // Trim one-time startup pages 900ms after initial paint
-        SetTimer(Some(hwnd), TIMER_TRIM_ID, 900, None);
+        SetTimer(Some(active_hwnd), TIMER_TRIM_ID, 900, None);
     }
 
     let mut msg = MSG::default();
@@ -1104,13 +1835,17 @@ pub fn run_bar() {
     spawn_shutdown_watchdog();
 
     unsafe {
-        let _ = ShowWindow(hwnd, SW_HIDE);
-        let _ = KillTimer(Some(hwnd), TIMER_SPEED_ID);
-        let _ = KillTimer(Some(hwnd), TIMER_DOCK_ID);
-        let _ = KillTimer(Some(hwnd), TIMER_TRIM_ID);
-        let _ = KillTimer(Some(hwnd), TIMER_Z_BURST_ID);
+        let final_hwnd = (*state_ptr).hwnd;
+        ACTIVE_BAR_HWND.store(0, Ordering::Release);
+        let _ = ShowWindow(final_hwnd, SW_HIDE);
+        (*state_ptr).detach_docked_child_parent();
+        let _ = KillTimer(Some(final_hwnd), TIMER_SPEED_ID);
+        let _ = KillTimer(Some(final_hwnd), TIMER_DOCK_ID);
+        let _ = KillTimer(Some(final_hwnd), TIMER_TRIM_ID);
+        let _ = KillTimer(Some(final_hwnd), TIMER_DRAG_ID);
         (*state_ptr).flush_pending_deltas();
-        SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+        SetWindowLongPtrW(final_hwnd, GWLP_USERDATA, 0);
+        let _ = DestroyWindow(final_hwnd);
         drop(Box::from_raw(state_ptr));
     }
 
@@ -1148,6 +1883,8 @@ unsafe extern "system" fn bar_wnd_proc(
 
         if tc_msg != 0 && msg == tc_msg {
             log_debug("TaskbarCreated broadcast received; resetting taskbar child HWNDs and re-docking");
+            state.docked_parent = HWND::default();
+            state.parent_attach_denied_for = HWND::default();
             state.dock_tracker.reset_after_explorer_restart();
             state.renderer.invalidate_present_cache();
             state.update_and_paint(false, true);
@@ -1163,55 +1900,54 @@ unsafe extern "system" fn bar_wnd_proc(
                 } else if wparam.0 == TIMER_TRIM_ID {
                     let _ = KillTimer(Some(hwnd), TIMER_TRIM_ID);
                     trim_widget_working_set();
-                } else if wparam.0 == TIMER_Z_BURST_ID {
-                    if state.z_burst_remaining == 0
-                        || state.is_hidden
-                        || state.is_dragging
-                        || state.menu_open
-                        || state.config.widget_mode != WidgetMode::DockedTaskbar
-                    {
-                        state.z_burst_remaining = 0;
-                        let _ = KillTimer(Some(hwnd), TIMER_Z_BURST_ID);
-                    } else {
-                        state.z_burst_remaining = state.z_burst_remaining.saturating_sub(1);
-                        if let Some(tray) = state.dock_tracker.shell_tray_hwnd() {
-                            if !is_hwnd_above_shell_tray(state.hwnd, tray) || !state.applied_topmost
-                            {
-                                state.raise_topmost_above_tray_no_activate();
-                            }
-                        } else {
-                            state.raise_topmost_above_tray_no_activate();
-                        }
-                        if state.z_burst_remaining == 0 {
-                            let _ = KillTimer(Some(hwnd), TIMER_Z_BURST_ID);
-                        }
-                    }
+                } else if wparam.0 == TIMER_DRAG_ID {
+                    state.update_drag_position();
                 }
                 LRESULT(0)
             }
-            WM_WINDOWPOSCHANGED => {
-                if !state.in_z_reassert
-                    && !state.is_hidden
-                    && !state.is_dragging
-                    && !state.menu_open
-                    && state.config.widget_mode == WidgetMode::DockedTaskbar
-                {
-                    if let Some(tray) = state.dock_tracker.shell_tray_hwnd() {
-                        if !is_hwnd_above_shell_tray(hwnd, tray) {
-                            let _ = PostMessageW(Some(hwnd), WM_APP_REDOCK, WPARAM(0), LPARAM(0));
-                        }
-                    }
+            WM_SHOWWINDOW => {
+                trace_bar(|| format!("WM_SHOWWINDOW show={} status={}", wparam.0, lparam.0));
+                DefWindowProcW(hwnd, msg, wparam, lparam)
+            }
+            WM_ACTIVATE => {
+                trace_bar(|| format!("WM_ACTIVATE state={}", wparam.0 & 0xFFFF));
+                DefWindowProcW(hwnd, msg, wparam, lparam)
+            }
+            WM_SYSCOMMAND => {
+                // Ignore Show Desktop / MinimizeAll requests so the floating widget never minimizes
+                if (wparam.0 & 0xFFF0) == (SC_MINIMIZE as usize) {
+                    return LRESULT(0);
                 }
+                DefWindowProcW(hwnd, msg, wparam, lparam)
+            }
+            WM_WINDOWPOSCHANGED => {
+                // Never repost WM_APP_REDOCK here: doing so creates a Win32 Z-order fighting loop
+                // whenever Windows 11 elevates Shell_TrayWnd during Start/Search/Quick Settings.
+                trace_bar(|| {
+                    format!(
+                        "WM_WINDOWPOSCHANGED hidden={} in_reassert={} obscured={}",
+                        state.is_hidden,
+                        state.in_z_reassert,
+                        state.z_policy.is_shell_band_obscured()
+                    )
+                });
                 DefWindowProcW(hwnd, msg, wparam, lparam)
             }
             WM_APP_REDOCK => {
                 clear_redock_queued_flags();
+                let foreground_changed = lparam.0 != 0;
+                trace_bar(|| {
+                    format!(
+                        "WM_APP_REDOCK kind={} fg_chg={foreground_changed}",
+                        wparam.0
+                    )
+                });
                 if wparam.0 == 0 {
-                    state.reassert_z_order_only();
+                    state.reassert_z_order_only(foreground_changed);
                 } else if state.config.widget_mode == WidgetMode::DockedTaskbar {
                     state.update_and_paint(false, true);
                 } else if !state.is_dragging {
-                    state.reassert_z_order_only();
+                    state.reassert_z_order_only(foreground_changed);
                 }
                 LRESULT(0)
             }
@@ -1227,9 +1963,12 @@ unsafe extern "system" fn bar_wnd_proc(
                 LRESULT(0)
             }
             WM_APP_START_ETW => {
-                state.config.enable_app_tracker = true;
-                state.config.enable_per_app_tracker = true;
-                state.sync_etw_tracker();
+                #[cfg(not(feature = "msstore"))]
+                {
+                    state.config.enable_app_tracker = true;
+                    state.config.enable_per_app_tracker = true;
+                    state.sync_etw_tracker();
+                }
                 LRESULT(0)
             }
             WM_APP_STOP_ETW => {
@@ -1277,8 +2016,10 @@ unsafe extern "system" fn bar_wnd_proc(
                 LRESULT(0)
             }
             WM_LBUTTONDBLCLK => {
-                if state.is_dragging {
+                if state.is_dragging || state.drag_pending {
                     state.is_dragging = false;
+                    state.drag_pending = false;
+                    let _ = KillTimer(Some(state.hwnd), TIMER_DRAG_ID);
                     let _ = ReleaseCapture();
                 }
                 state.flush_pending_deltas();
@@ -1290,24 +2031,39 @@ unsafe extern "system" fn bar_wnd_proc(
                 {
                     let mut cur = POINT::default();
                     let _ = GetCursorPos(&mut cur);
-                    state.is_dragging = true;
+                    let mut wr = RECT::default();
+                    let start_win = if GetWindowRect(hwnd, &mut wr).is_ok() {
+                        (wr.left, wr.top)
+                    } else {
+                        (state.last_rect.0, state.last_rect.1)
+                    };
+                    state.drag_pending = true;
+                    state.is_dragging = false;
                     state.drag_start_cursor = cur;
-                    state.drag_start_win = (state.last_rect.0, state.last_rect.1);
+                    state.drag_start_win = start_win;
                     SetCapture(hwnd);
                 }
                 LRESULT(0)
             }
-            WM_LBUTTONUP | WM_CAPTURECHANGED => {
+            WM_LBUTTONUP => {
+                if state.drag_pending || state.is_dragging {
+                    state.finish_drag();
+                }
+                LRESULT(0)
+            }
+            WM_CAPTURECHANGED => {
+                // If capture was interrupted mid-drag while the user still holds LBUTTON (e.g.
+                // transient shell toast or cross-process detach), let TIMER_DRAG_ID carry the drag
+                // seamlessly until LBUTTON is actually released.
                 if state.is_dragging {
-                    state.is_dragging = false;
+                    let lbutton_down =
+                        (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0;
+                    if !lbutton_down {
+                        state.finish_drag();
+                    }
+                } else if state.drag_pending {
+                    state.drag_pending = false;
                     let _ = ReleaseCapture();
-                    let pos = (state.last_rect.0, state.last_rect.1);
-                    state
-                        .config
-                        .floating
-                        .positions
-                        .insert(state.last_res_key.clone(), pos);
-                    let _ = state.config.save_atomic();
                 }
                 LRESULT(0)
             }
@@ -1390,36 +2146,59 @@ unsafe extern "system" fn bar_wnd_proc(
                         }
                     }
                 }
-                state.reassert_z_order_only();
+                state.reassert_z_order_only(true);
                 trim_widget_working_set();
                 LRESULT(0)
             }
             WM_MOUSEMOVE => {
-                if state.is_dragging {
-                    let mut cur = POINT::default();
-                    let _ = GetCursorPos(&mut cur);
-                    let dx = cur.x - state.drag_start_cursor.x;
-                    let dy = cur.y - state.drag_start_cursor.y;
-                    let w = state.last_rect.2;
-                    let h = state.last_rect.3;
-                    let (nx, ny) = snap_floating_pos(
-                        state.drag_start_win.0 + dx,
-                        state.drag_start_win.1 + dy,
-                        w,
-                        h,
-                        &state.last_work_rect,
-                    );
-                    state.last_rect.0 = nx;
-                    state.last_rect.1 = ny;
-                    let _ = SetWindowPos(
-                        hwnd,
-                        None,
-                        nx,
-                        ny,
-                        0,
-                        0,
-                        SWP_NOACTIVATE | SWP_NOSIZE | SWP_NOZORDER,
-                    );
+                if state.drag_pending || state.is_dragging {
+                    if state.drag_pending {
+                        let mut cur = POINT::default();
+                        let _ = GetCursorPos(&mut cur);
+                        let dx = cur.x - state.drag_start_cursor.x;
+                        let dy = cur.y - state.drag_start_cursor.y;
+                        if dx.abs() < 3 && dy.abs() < 3 {
+                            return LRESULT(0);
+                        }
+                        state.drag_pending = false;
+                        state.is_dragging = true;
+                        // If currently hosted inside Shell_TrayWnd, swap atomically to a fresh
+                        // virgin TOPMOST WS_POPUP HWND, tear down old child cleanly first, then
+                        // bind capture + TIMER_DRAG_ID on the new HWND.
+                        if !state.docked_parent.is_invalid() {
+                            let wifi_label = if state.config.floating.style
+                                == crate::config::FloatingStyle::GlassCard
+                            {
+                                state.wlan_monitor.active_wifi_label()
+                            } else {
+                                String::new()
+                            };
+                            if let Err(e) = state.swap_to_host(
+                                None,
+                                state.drag_start_win.0,
+                                state.drag_start_win.1,
+                                state.last_rect.2,
+                                state.last_rect.3,
+                                state.last_dpi,
+                                48,
+                                &wifi_label,
+                                true,
+                            ) {
+                                log_debug(&format!("Drag-out swap_to_host failed: {e}"));
+                                state.is_dragging = false;
+                                let _ = ReleaseCapture();
+                                return LRESULT(0);
+                            }
+                        } else {
+                            // Elevate temporarily above Shell_TrayWnd while dragging so dragging
+                            // onto the taskbar stays visible even when Always on Top is OFF.
+                            if !state.applied_topmost {
+                                state.raise_topmost_no_activate();
+                            }
+                            SetTimer(Some(state.hwnd), TIMER_DRAG_ID, 15, None);
+                        }
+                    }
+                    state.update_drag_position();
                     return LRESULT(0);
                 }
 
@@ -1441,6 +2220,11 @@ unsafe extern "system" fn bar_wnd_proc(
                 LRESULT(0)
             }
             WM_DESTROY => {
+                // If Shell_TrayWnd was destroyed by an Explorer restart while we were hosted as its
+                // child, recover onto a fresh hidden HWND instead of terminating the widget!
+                if !state.docked_parent.is_invalid() && state.recover_after_parent_destroy() {
+                    return LRESULT(0);
+                }
                 spawn_shutdown_watchdog();
                 state.flush_pending_deltas();
                 PostQuitMessage(0);
