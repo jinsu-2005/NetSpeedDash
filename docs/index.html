@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NetSpeedDash — Free Windows 11 Network Speed Monitor &amp; Usage Tracker</title>
-  <meta name="description" content="Ultra-light Windows 11 taskbar and floating network speed monitor under 3 MB RAM with 0% idle GPU, live graphs, offline Wi-Fi and app usage tracking, built-in speed test, 16 themes, and 18 offline languages.">
-  <meta name="keywords" content="Windows 11 network speed monitor, taskbar speed meter, internet speed taskbar widget, data usage tracker Windows 11, NetSpeedDash, free network monitor, offline speed test">
+  <title>NetSpeedDash — Free Windows 11 Taskbar Network Speed Monitor</title>
+  <meta name="description" content="Free Windows 11 taskbar &amp; floating network speed monitor (&lt;3 MB RAM, 0% idle GPU) with offline Wi-Fi &amp; app data tracking, speed test, and 18 languages.">
+  <meta name="keywords" content="Windows 11 network speed monitor, taskbar speed meter, internet speed taskbar widget, floating speed widget Windows 11, data usage tracker Windows 11, per-app bandwidth monitor, NetSpeedDash, free network monitor, offline speed test">
   <meta name="author" content="Jinsu J (@jinsu-2005)">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0b101b">
+  <meta name="theme-color" content="#0b101b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://jinsu-2005.github.io/NetSpeedDash/">
+  <link rel="manifest" href="site.webmanifest">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/logo.png">
@@ -20,34 +22,79 @@
 
   <!-- OpenGraph & Twitter Cards -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="NetSpeedDash">
-  <meta property="og:title" content="NetSpeedDash — Live Network Speeds on Your Windows 11 Taskbar">
-  <meta property="og:description" content="Under 3 MB RAM, 0% idle GPU, 100% offline Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 built-in languages. Free and open source.">
+  <meta property="og:title" content="NetSpeedDash — Free Windows 11 Taskbar Network Speed Monitor">
+  <meta property="og:description" content="Under 3 MB RAM, 0% idle GPU, 100% offline Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 offline languages. Free and open source.">
   <meta property="og:url" content="https://jinsu-2005.github.io/NetSpeedDash/">
-  <meta property="og:image" content="https://jinsu-2005.github.io/NetSpeedDash/screenshots/live_monitor.webp">
-  <meta property="og:image:alt" content="NetSpeedDash dashboard showing real-time download and upload speed graphs on Windows 11">
+  <meta property="og:image" content="https://jinsu-2005.github.io/NetSpeedDash/assets/og-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NetSpeedDash Windows 11 taskbar speed widget and live download/upload monitor dashboard">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="NetSpeedDash — Windows 11 Network Speed Monitor">
-  <meta name="twitter:description" content="Under 3 MB RAM, 0% idle GPU, 18 offline languages, 16 themes, zero ads or telemetry.">
-  <meta name="twitter:image" content="https://jinsu-2005.github.io/NetSpeedDash/screenshots/live_monitor.webp">
+  <meta name="twitter:title" content="NetSpeedDash — Free Windows 11 Taskbar Network Speed Monitor">
+  <meta name="twitter:description" content="Under 3 MB RAM, 0% idle GPU, 100% offline Wi-Fi &amp; app data tracking, built-in speed test, 16 themes, and 18 languages.">
+  <meta name="twitter:image" content="https://jinsu-2005.github.io/NetSpeedDash/assets/og-preview.png">
+  <meta name="twitter:image:alt" content="NetSpeedDash Windows 11 taskbar speed widget and live download/upload monitor dashboard">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "SoftwareApplication",
+        "@type": "Person",
+        "@id": "https://github.com/jinsu-2005#person",
+        "name": "Jinsu J",
+        "alternateName": "jinsu-2005",
+        "url": "https://github.com/jinsu-2005"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://jinsu-2005.github.io/NetSpeedDash/#website",
         "name": "NetSpeedDash",
+        "alternateName": "NetSpeedDash for Windows 11",
+        "url": "https://jinsu-2005.github.io/NetSpeedDash/",
+        "description": "Official homepage for NetSpeedDash, a free open-source Windows 11 taskbar and floating network speed monitor with offline Wi-Fi and app usage tracking.",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://github.com/jinsu-2005#person"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://jinsu-2005.github.io/NetSpeedDash/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NetSpeedDash",
+            "item": "https://jinsu-2005.github.io/NetSpeedDash/"
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://jinsu-2005.github.io/NetSpeedDash/#software",
+        "name": "NetSpeedDash",
+        "alternateName": ["NetSpeedDash Widget", "NetSpeedDash for Windows 11"],
         "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Network Monitor",
         "operatingSystem": "Windows 11",
+        "softwareRequirements": "Windows 11 (64-bit)",
         "processorRequirements": "x64",
         "softwareVersion": "1.0.1",
         "datePublished": "2026-12-01",
+        "dateModified": "2026-12-18",
+        "isAccessibleForFree": true,
         "memoryRequirements": "< 3 MB RAM default (~1 MB RAM in Ultra RAM mode), 0% idle GPU",
         "description": "Free, open-source Windows 11 taskbar and floating network speed monitor with live bandwidth graphs, 100% offline Wi-Fi and per-app data tracking, built-in speed test, 16 themes, and 18 offline languages.",
         "url": "https://jinsu-2005.github.io/NetSpeedDash/",
+        "image": "https://jinsu-2005.github.io/NetSpeedDash/assets/og-preview.png",
         "downloadUrl": "https://github.com/jinsu-2005/NetSpeedDash/releases/latest/download/NetSpeedDash-Setup-1.0.1.exe",
         "installUrl": "https://apps.microsoft.com/detail/9NQ01VDRCK4G",
+        "codeRepository": "https://github.com/jinsu-2005/NetSpeedDash",
+        "releaseNotes": "https://github.com/jinsu-2005/NetSpeedDash/releases/tag/v1.0.1",
         "sameAs": [
           "https://apps.microsoft.com/detail/9NQ01VDRCK4G",
           "https://github.com/jinsu-2005/NetSpeedDash"
@@ -62,14 +109,14 @@
           "https://jinsu-2005.github.io/NetSpeedDash/screenshots/themes.webp"
         ],
         "author": {
-          "@type": "Person",
-          "name": "Jinsu J",
-          "url": "https://github.com/jinsu-2005"
+          "@id": "https://github.com/jinsu-2005#person"
         },
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD"
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://apps.microsoft.com/detail/9NQ01VDRCK4G"
         },
         "featureList": [
           "Always-on Windows 11 taskbar speed dock and draggable floating widget",
@@ -82,21 +129,22 @@
       },
       {
         "@type": "FAQPage",
+        "@id": "https://jinsu-2005.github.io/NetSpeedDash/#faq",
         "mainEntity": [
           {
             "@type": "Question",
             "name": "How much memory does NetSpeedDash use?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The always-on taskbar speed widget uses under 3 MB of RAM by default with 0% idle GPU, or around 1 MB of RAM in Ultra RAM mode. When you close the analytics dashboard, all dashboard memory is freed immediately."
+              "text": "The always-on taskbar speed widget uses under 3 MB of RAM by default with 0% idle GPU, or around 1 MB in Ultra RAM mode. Closing the analytics window frees 100% of dashboard memory right away."
             }
           },
           {
             "@type": "Question",
-            "name": "Does NetSpeedDash collect or upload any personal data?",
+            "name": "Does NetSpeedDash collect or send any personal data?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Settings, bandwidth logs, and Wi-Fi usage history stay strictly offline on your PC. NetSpeedDash has zero ads and zero telemetry, connecting only when you start a Speed Test or check for updates."
+              "text": "No. Settings, speed test logs, and Wi-Fi usage history remain strictly offline on your PC. NetSpeedDash has zero ads and zero telemetry, connecting only when you start a Speed Test or check for updates."
             }
           },
           {
@@ -104,7 +152,7 @@
             "name": "Which languages are supported?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "All 18 languages are bundled offline: English, Simplified Chinese, Russian, Spanish, Portuguese (Brazil), German, Japanese, French, Polish, Korean, Turkish, Traditional Chinese, Italian, Hungarian, Dutch, Tamil, Hindi, and Slovenian."
+              "text": "All 18 languages ship built-in offline: English, Simplified Chinese, Russian, Spanish, Portuguese (Brazil), German, Japanese, French, Polish, Korean, Turkish, Traditional Chinese, Italian, Hungarian, Dutch, Tamil, Hindi, and Slovenian."
             }
           },
           {
@@ -112,7 +160,23 @@
             "name": "How do I install NetSpeedDash on Windows 11?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Install NetSpeedDash in one click from the Microsoft Store (https://apps.microsoft.com/detail/9NQ01VDRCK4G), or download the Direct Windows Installer (.exe) or Portable archive (.zip) from GitHub Releases."
+              "text": "Install NetSpeedDash in one click from the Microsoft Store (Product ID 9NQ01VDRCK4G), or download the Direct Windows Installer (.exe) or Portable ZIP archive from GitHub Releases."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between Microsoft Store and the Direct GitHub Release?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Both include the full taskbar/floating speed widget, live bandwidth monitor, Wi-Fi & Windows 30-day usage trackers, speed test, 16 themes, and 18 offline languages. The Microsoft Store edition installs and updates automatically with zero admin prompts, while the Direct GitHub edition also includes optional elevated Per-App ETW tracking and a Portable ZIP option."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is NetSpeedDash free and open source?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. NetSpeedDash is completely free open-source software released under GPL-3.0 with a separate Brand Notice."
             }
           }
         ]
@@ -1062,7 +1126,7 @@
         </div>
 
         <div class="hero-frame js-lightbox-item" role="button" tabindex="0" data-lightbox-src="screenshots/data_usage.webp" data-lightbox-alt="NetSpeedDash data usage graph with hourly traffic and per-app breakdown" aria-label="Zoom Data Usage screenshot">
-          <img class="hero-img-dark" src="screenshots/data_usage.webp" alt="NetSpeedDash data usage graph showing hourly traffic and per-app breakdown" width="1280" height="844" decoding="async">
+          <img class="hero-img-dark" src="screenshots/data_usage.webp" alt="NetSpeedDash data usage graph showing hourly traffic and per-app breakdown" width="1280" height="844" decoding="async" fetchpriority="high">
           <img class="hero-img-light" src="screenshots/windows_tracker.webp" alt="NetSpeedDash 30-day Wi-Fi data usage history in Light mode" width="1280" height="845" decoding="async">
         </div>
       </div>
@@ -1358,6 +1422,11 @@
         </details>
 
         <details class="faq-item">
+          <summary>How do I install NetSpeedDash on Windows 11?</summary>
+          <p>Install NetSpeedDash in one click from the <a href="https://apps.microsoft.com/detail/9NQ01VDRCK4G" target="_blank" rel="noopener">Microsoft Store</a> (Product ID 9NQ01VDRCK4G), or download the Direct Windows Installer (.exe) or Portable ZIP archive from <a href="https://github.com/jinsu-2005/NetSpeedDash/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+        </details>
+
+        <details class="faq-item">
           <summary>What is the difference between Microsoft Store and the Direct GitHub Release?</summary>
           <p>Both include the full taskbar/floating speed widget, live bandwidth monitor, Wi-Fi &amp; Windows 30-day usage trackers, speed test, 16 themes, and 18 offline languages. The Microsoft Store edition installs and updates automatically with zero admin prompts, while the Direct GitHub edition also includes optional elevated Per-App ETW tracking and a Portable ZIP option.</p>
         </details>
@@ -1425,7 +1494,7 @@
   <!-- Lightweight Click-to-Zoom Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
     <div class="lightbox-inner">
-      <img class="lightbox-img" id="lightboxImg" src="screenshots/live_monitor.webp" alt="">
+      <img class="lightbox-img" id="lightboxImg" src="screenshots/live_monitor.webp" alt="" loading="lazy" decoding="async">
       <div class="lightbox-bar">
         <span id="lightboxCaption"></span>
         <div class="lightbox-controls">

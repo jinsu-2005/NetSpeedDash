@@ -4,7 +4,11 @@
   <img src="docs/assets/readme-hero.webp" alt="NetSpeedDash — Windows 11 Taskbar Screenshots &amp; Development Stack" width="100%">
 </a>
 
-<br><br>
+<h1>NetSpeedDash — Windows 11 Taskbar &amp; Floating Network Speed Monitor</h1>
+
+<p>
+  Free, open-source Windows 11 taskbar &amp; floating internet speed meter (<strong>&lt;3 MB RAM</strong>, <strong>0% idle GPU</strong>) with 100% local Wi-Fi &amp; per-app data usage tracking, built-in speed test, 16 themes, and 18 offline languages.
+</p>
 
 <p>
   <a href="https://apps.microsoft.com/detail/9NQ01VDRCK4G"><img src="https://img.shields.io/badge/Microsoft%20Store-Available%20Now-0078d4?style=flat-square&logo=microsoftstore&logoColor=white" alt="Get from Microsoft Store"></a>

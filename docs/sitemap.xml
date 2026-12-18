@@ -1,27 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://jinsu-2005.github.io/NetSpeedDash/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/assets/og-preview.png</image:loc>
+      <image:title>NetSpeedDash — Free Windows 11 Taskbar Network Speed Monitor</image:title>
+      <image:caption>NetSpeedDash Windows 11 taskbar speed dock and live network monitor dashboard</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/screenshots/taskbar_widget.webp</image:loc>
+      <image:title>NetSpeedDash Windows 11 Taskbar Speed Widget</image:title>
+      <image:caption>Always-on Windows 11 taskbar speed meter beside the system tray</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/screenshots/live_monitor.webp</image:loc>
+      <image:title>NetSpeedDash Live Network Speed Monitor Dashboard</image:title>
+      <image:caption>Real-time download and upload bandwidth graph on Windows 11</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/screenshots/data_usage.webp</image:loc>
+      <image:title>NetSpeedDash Wi-Fi and Per-App Data Usage Tracker</image:title>
+      <image:caption>100% local hourly, daily, and monthly Wi-Fi and per-app bandwidth analytics</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/screenshots/speed_test.webp</image:loc>
+      <image:title>NetSpeedDash Built-in Internet Speed Test</image:title>
+      <image:caption>Built-in download, upload, ping, and jitter speed test with saved history</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/screenshots/floating_widget.webp</image:loc>
+      <image:title>NetSpeedDash Floating Desktop Speed Widget</image:title>
+      <image:caption>Draggable translucent Windows 11 floating network speed widget</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://jinsu-2005.github.io/NetSpeedDash/screenshots/themes.webp</image:loc>
+      <image:title>NetSpeedDash 16 Themes and Custom Styling</image:title>
+      <image:caption>Dark and Light themes with Solid, Mica, and Acrylic backdrops</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://jinsu-2005.github.io/NetSpeedDash/privacy.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://jinsu-2005.github.io/NetSpeedDash/code-signing.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://jinsu-2005.github.io/NetSpeedDash/llms.txt</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
   </url>
 </urlset>
